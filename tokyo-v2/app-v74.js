@@ -1832,16 +1832,10 @@ async function renderProgressList(rows,box,adminMode=false){
   bindQiniuOpenButtons(box);
   box.querySelectorAll(".delProgress").forEach(b=>b.onclick=async()=>{
     if(!confirm("确定删除这条进度记录吗？"))return;
-    const d=await supabase.from("progress_updates").delete().eq("id",b.dataset.id);
+    const d=await supabase.from("progress_updates").delete().eq("id",b.dataset.id).select("id").maybeSingle();
     if(d.error)return toast("删除失败："+d.error.message);
-    let cleanupError=null;
-    if(b.dataset.path){
-      const rm=isQiniuStorageKey(b.dataset.path)
-        ?await removeQiniuObjectSafe(b.dataset.path)
-        :await removeStorageObjectSafe("progress-files",b.dataset.path,{queueOnFail:true});
-      cleanupError=rm.error||null;
-    }
-    toast(cleanupError?"进度记录已删除，附件已加入待清理队列":"进度记录已删除");
+    if(!d.data)return toast("记录未删除：可能已删除或权限不足，请刷新");
+    toast("进度记录已删除"+(b.dataset.path?"，附件已登记后台安全清理":""));
     await loadProgressPage();
   });
 }
@@ -1973,15 +1967,10 @@ async function loadTeamProgressFeed(){
 
   box.querySelectorAll(".delTeamProgress").forEach(b=>b.onclick=async()=>{
     if(!confirm("确定删除这条队伍进度吗？\n\n该队伍记录、成员关联和附件都会一起清理。"))return;
-    const d=await supabase.from("team_progress_updates").delete().eq("id",b.dataset.id);
+    const d=await supabase.from("team_progress_updates").delete().eq("id",b.dataset.id).select("id").maybeSingle();
     if(d.error)return toast("删除失败："+d.error.message);
-    if(b.dataset.path){
-      const rm=isQiniuStorageKey(b.dataset.path)
-        ?await removeQiniuObjectSafe(b.dataset.path)
-        :await removeStorageObjectSafe("progress-files",b.dataset.path,{queueOnFail:true});
-      if(rm.error)console.warn("队伍附件清理失败",rm.error);
-    }
-    toast("队伍进度已删除");
+    if(!d.data)return toast("记录未删除：可能已删除或权限不足，请刷新");
+    toast("队伍进度记录已删除"+(b.dataset.path?"，附件已登记后台安全清理":""));
     await loadProgressPage();
   });
   applyProgressFeedSearch();
@@ -2435,6 +2424,12 @@ async function initProgress(){
   const form=q("#progressForm");
   if(form)form.onsubmit=async e=>{
     e.preventDefault();
+    if(form.dataset.progressBusy==="1")return;
+    form.dataset.progressBusy="1";
+    const guardBtn=e.submitter||form.querySelector('button[type="submit"]');
+    const guardLabel=guardBtn?.textContent||"";
+    if(guardBtn)guardBtn.disabled=true;
+    try{
     const current=q("#progressCurrent").value.trim(),goal=q("#progressGoal").value.trim(),rawLink=q("#progressLink").value.trim(),file=q("#progressFile").files[0];
     if(!current)return toast("请填写近期进度");
     if(!goal)return toast("请填写下一时期目标");
@@ -2447,23 +2442,17 @@ async function initProgress(){
     if(mergeChoice.mode==="cancel")return;
 
     const btn=e.submitter||form.querySelector("button[type=submit]"),old=btn?.textContent||"提交近期进度";
-    let attachment_path=null,attachment_url=null,attachment_name=null,attachment_size=0,attachment_mime=null;
-    let attachment_backend="supabase";
+    let attachment_path=null,attachment_name=null,attachment_size=0,attachment_mime=null;
+    let rpcStarted=false,saved=false;
     try{
       if(file){
         attachment_name=file.name;attachment_size=file.size;attachment_mime=file.type||null;
-        const cloudCategory="progress";
-        if(cloudCategory){
-          if(btn){btn.disabled=true;btn.textContent="七牛云上传中 0%"}
-          const uploaded=await uploadQiniuFile(file,cloudCategory,p=>{if(btn)btn.textContent="七牛云上传中 "+p+"%"});
-          attachment_path=uploaded.key;attachment_url=uploaded.url;attachment_backend="qiniu";
-        }else{
-          attachment_path=state.user.id+"/"+storageObjectPath("progress",file.name);
-          if(btn){btn.disabled=true;btn.textContent="附件上传中 0%"}
-          await uploadStorageFile("progress-files",attachment_path,file,p=>{if(btn)btn.textContent="附件上传中 "+p+"%"});
-        }
+        if(btn){btn.disabled=true;btn.textContent="七牛云上传中 0%"}
+        const uploaded=await uploadQiniuFile(file,"progress",p=>{if(btn)btn.textContent="七牛云上传中 "+p+"%"});
+        attachment_path=uploaded.key;
       }
       if(btn){btn.disabled=true;btn.textContent="正在提交…"}
+      rpcStarted=true;
       const ins=mergeChoice.mode==="existing"&&mergeChoice.project
         ? await supabase.rpc("replace_personal_progress_v3",{
             p_current_progress:current,
@@ -2485,43 +2474,50 @@ async function initProgress(){
             p_attachment_size:attachment_size,
             p_attachment_mime:attachment_mime
           });
-      if(ins.error){
-        if(attachment_path){
-          if(attachment_backend==="qiniu")await removeQiniuObjectSafe(attachment_path);
-          else await removeStorageObjectSafe("progress-files",attachment_path);
-        }
-        throw ins.error
-      }
-      const oldAttachment=Array.isArray(ins.data)?ins.data[0]?.old_attachment_path:ins.data?.old_attachment_path;
-      if(oldAttachment&&oldAttachment!==attachment_path){
-        const rm=isQiniuStorageKey(oldAttachment)
-          ?await removeQiniuObjectSafe(oldAttachment)
-          :await removeStorageObjectSafe("progress-files",oldAttachment);
-        if(rm.error)console.warn("旧个人进度附件清理失败",rm.error);
-      }
+      if(ins.error)throw ins.error;
+      saved=true;
       const resultRow=Array.isArray(ins.data)?ins.data[0]:ins.data;
       form.reset();q("#progressFilePreview").textContent="";
       __projectDirectoryCache=[];
       if(mergeChoice.mode==="existing"&&mergeChoice.project){
-        toast("个人进度已更新，并合并到"+(mergeChoice.project.project_mode==="team"?"团队项目：":"个人项目：")+mergeChoice.project.name);
+        toast("个人进度已更新，已关联到"+(mergeChoice.project.project_mode==="team"?"团队项目：":"个人项目：")+mergeChoice.project.name);
       }else{
-        toast(resultRow?.created_project?"个人进度已更新，并自动创建新的个人项目":resultRow?.resolved_project_mode==="team"?"个人进度已同步到同名团队项目":"个人进度已同步到个人项目");
+        toast(resultRow?.created_project?"个人进度已更新，并自动创建新的个人项目":resultRow?.resolved_project_mode==="team"?"个人进度已关联同名团队项目（未提交队伍进度）":"个人进度已同步到个人项目");
       }
       await loadProgressPage();
-    }catch(err){toast("提交失败："+(err?.message||String(err)))}
+    }catch(err){
+      if(saved){toast("个人进度已保存，但页面刷新或校验失败，请刷新查看，不必重复提交");}
+      else{
+        if(attachment_path){
+          try{
+            const cleanup=await supabase.rpc("queue_uncommitted_progress_attachment",{p_path:attachment_path});
+            if(cleanup.error)console.warn("未提交附件待人工清理",cleanup.error.message);
+          }catch(cleanupError){console.warn("未提交附件清理暂未登记",cleanupError)}
+        }
+        const knownRollback=/^(22|23|40|42|P0)[0-9A-Z]{3}$/.test(String(err?.code||""));
+        toast(rpcStarted&&!knownRollback?"个人进度提交结果暂未确认，请刷新查看后再决定是否重试":"个人进度提交失败："+(err?.message||String(err)));
+      }
+    }
     finally{if(btn){btn.disabled=false;btn.textContent=old}}
+    }finally{form.dataset.progressBusy="0";if(guardBtn){guardBtn.disabled=false;guardBtn.textContent=guardLabel}}
   };
   const teamForm=q("#teamProgressForm");
   if(teamForm)teamForm.onsubmit=async e=>{
     e.preventDefault();
+    if(teamForm.dataset.progressBusy==="1")return;
+    teamForm.dataset.progressBusy="1";
+    const guardBtn=e.submitter||teamForm.querySelector('button[type="submit"]');
+    const guardLabel=guardBtn?.textContent||"";
+    if(guardBtn)guardBtn.disabled=true;
+    try{
     const competition=q("#teamCompetitionName").value.trim();
     const teamProgress=q("#teamCurrentProgress").value.trim();
     const nextGoal=q("#teamNextGoal").value.trim();
     const rawLink=q("#teamProgressLink").value.trim();
     const file=q("#teamProgressFile")?.files?.[0]||null;
-    const memberIds=[...teamMemberSelection];
+    let memberIds=[...teamMemberSelection];
     let selectedProject=q("#teamProject")?.value||null;
-    const leaderId=q("#teamLeader")?.value||null;
+    let leaderId=q("#teamLeader")?.value||null;
     if(!selectedProject&&!competition)return toast("请选择项目或填写比赛 / 队伍名称");
     if(!selectedProject&&competition){
       const mergeChoice=await chooseExistingTeamProjectForTeamProgress(competition);
@@ -2530,31 +2526,32 @@ async function initProgress(){
         selectedProject=mergeChoice.project.id;
       }
     }
+    if(selectedProject){
+      const matched=(await fetchProjectDirectory(true)).find(x=>x.id===selectedProject&&x.project_mode==="team");
+      if(!matched||(!(matched.member_ids||[]).includes(state.user.id)&&!isAdmin()))return toast("关联项目成员资格已变化，请刷新项目列表");
+      memberIds=[...(matched.member_ids||[])];
+      if(matched.leader_id&&memberIds.includes(matched.leader_id))leaderId=matched.leader_id;
+    }
     if(!teamProgress)return toast("请填写队伍进度");
     if(!selectedProject&&!memberIds.length)return toast("请至少选择一名队伍成员");
     if(!leaderId)return toast("请选择队伍负责人");
-    if(!teamMemberSelection.has(leaderId))return toast("负责人必须是已选队伍成员");
+    if(!memberIds.includes(leaderId))return toast("负责人必须是已选队伍成员");
+    if(!selectedProject&&!memberIds.includes(state.user.id)&&!isAdmin())return toast("请将自己加入队伍成员名单");
     const link_url=rawLink?normalizeShareLink(rawLink):null;
     if(rawLink&&!link_url)return toast("链接格式不正确");
     const btn=e.submitter||teamForm.querySelector("button[type=submit]");
     const old=btn?.textContent||"提交队伍进度";
     let attachment_path=null,attachment_name=null,attachment_size=0,attachment_mime=null;
-    let attachment_backend="supabase";
+    let rpcStarted=false,saved=false;
     try{
       if(file){
         attachment_name=file.name;attachment_size=file.size;attachment_mime=file.type||null;
-        const cloudCategory="team-progress";
-        if(cloudCategory){
-          if(btn){btn.disabled=true;btn.textContent="七牛云上传中 0%"}
-          const uploaded=await uploadQiniuFile(file,cloudCategory,p=>{if(btn)btn.textContent="七牛云上传中 "+p+"%"});
-          attachment_path=uploaded.key;attachment_backend="qiniu";
-        }else{
-          attachment_path=state.user.id+"/"+storageObjectPath("team-progress",file.name);
-          if(btn){btn.disabled=true;btn.textContent="附件上传中 0%"}
-          await uploadStorageFile("progress-files",attachment_path,file,p=>{if(btn)btn.textContent="附件上传中 "+p+"%"});
-        }
+        if(btn){btn.disabled=true;btn.textContent="七牛云上传中 0%"}
+        const uploaded=await uploadQiniuFile(file,"team-progress",p=>{if(btn)btn.textContent="七牛云上传中 "+p+"%"});
+        attachment_path=uploaded.key;
       }
       if(btn){btn.disabled=true;btn.textContent="正在提交…"}
+      rpcStarted=true;
       const rr=await supabase.rpc("upsert_team_progress_v4",{
         p_competition_name:competition,
         p_team_progress:teamProgress,
@@ -2568,49 +2565,44 @@ async function initProgress(){
         p_attachment_size:attachment_size,
         p_attachment_mime:attachment_mime
       });
-      if(rr.error){
-        if(attachment_path){
-          if(attachment_backend==="qiniu")await removeQiniuObjectSafe(attachment_path);
-          else await removeStorageObjectSafe("progress-files",attachment_path);
-        }
-        throw rr.error
-      }
+      if(rr.error)throw rr.error;
+      saved=true;
       const resultRow=Array.isArray(rr.data)?rr.data[0]:rr.data;
       const teamId=resultRow?.team_progress_id;
+      let attachmentCheckOk=true;
       if(file&&teamId){
-        const verify=await supabase.from("team_progress_updates")
-          .select("attachment_path,attachment_name,attachment_mime,attachment_size")
-          .eq("id",teamId)
-          .maybeSingle();
-        const saved=verify.data;
-        if(verify.error||!saved?.attachment_path){
-          if(attachment_path){
-            if(attachment_backend==="qiniu")await removeQiniuObjectSafe(attachment_path);
-            else await removeStorageObjectSafe("progress-files",attachment_path);
-          }
-          throw new Error("队伍附件保存校验失败，请重新选择附件后再提交");
-        }
-      }
-      const oldTeamAttachment=resultRow?.old_attachment_path;
-      if(oldTeamAttachment&&oldTeamAttachment!==attachment_path){
-        const rm=isQiniuStorageKey(oldTeamAttachment)
-          ?await removeQiniuObjectSafe(oldTeamAttachment)
-          :await removeStorageObjectSafe("progress-files",oldTeamAttachment);
-        if(rm.error)console.warn("旧队伍进度附件清理失败",rm.error);
+        try{
+          const verify=await supabase.from("team_progress_updates").select("attachment_path").eq("id",teamId).maybeSingle();
+          attachmentCheckOk=!verify.error&&verify.data?.attachment_path===attachment_path;
+        }catch(_e){attachmentCheckOk=false}
+        if(!attachmentCheckOk)console.warn("队伍进度已保存，附件回读暂未确认；保留文件，不重复提交");
       }
       teamForm.reset();
       const teamPreview=q("#teamProgressFilePreview");if(teamPreview)teamPreview.textContent="";
       await loadTeamMemberOptions(true);
       const verifyMembers=await supabase.from("team_progress_members").select("member_id",{count:"exact",head:true});
-      toast(selectedProject?"队伍进度已更新并同步到已有团队项目":"队伍进度已更新，名单正在同步");
+      toast(!attachmentCheckOk?"队伍进度已保存，附件核验暂未确认，请刷新查看":selectedProject?"队伍进度已更新并同步到已有团队项目":"队伍进度已更新，名单正在同步");
       await loadProgressPage();
       const wantsPersonal=confirm("队伍进度已更新。\n\n你是否还有个人进度需要更新？\n没有个人进度可选择“取消”，本次到此结束。");
       if(wantsPersonal){
         q("#progressCurrent")?.focus();
         q("#progressForm")?.scrollIntoView({behavior:"smooth",block:"start"});
       }
-    }catch(err){toast("队伍进度提交失败："+(err?.message||String(err)))}
+    }catch(err){
+      if(saved){toast("队伍进度已保存，但页面刷新或校验失败，请刷新查看，不必重复提交");}
+      else{
+        if(attachment_path){
+          try{
+            const cleanup=await supabase.rpc("queue_uncommitted_progress_attachment",{p_path:attachment_path});
+            if(cleanup.error)console.warn("未提交附件待人工清理",cleanup.error.message);
+          }catch(cleanupError){console.warn("未提交附件清理暂未登记",cleanupError)}
+        }
+        const knownRollback=/^(22|23|40|42|P0)[0-9A-Z]{3}$/.test(String(err?.code||""));
+        toast(rpcStarted&&!knownRollback?"队伍进度提交结果暂未确认，请刷新查看后再决定是否重试":"队伍进度提交失败："+(err?.message||String(err)));
+      }
+    }
     finally{if(btn){btn.disabled=false;btn.textContent=old}}
+    }finally{teamForm.dataset.progressBusy="0";if(guardBtn){guardBtn.disabled=false;guardBtn.textContent=guardLabel}}
   };
   await loadTeamMemberOptions(true);
   await populateProgressProjectOptions();
