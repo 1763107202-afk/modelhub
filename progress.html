@@ -195,9 +195,9 @@ html[data-theme="light"] .teamPickerDialog{background:#fff;color:#19344f}html[da
     <label>近期个人进度<textarea id="progressCurrent" rows="6" maxlength="5000" required placeholder="这段时间个人完成了什么、目前做到哪一步、遇到哪些问题"></textarea></label>
     <label>下一时期个人目标<textarea id="progressGoal" rows="5" maxlength="5000" required placeholder="下一阶段个人准备完成哪些任务、达到什么目标"></textarea></label>
     <label>相关链接（可选）<input id="progressLink" type="url" placeholder="https://..."></label>
-    <label>附件（可选）<input id="progressFile" type="file"></label>
+    <label>附件（可选）<input id="progressFile" type="file" accept=".zip,.rar,.7z,.mp4,.mov,.webm,.m4v,.avi,.mkv,.ogg,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.csv,.txt,.jpg,.jpeg,.png,.gif,.webp"></label>
     <div id="progressFilePreview" class="progressFilePreview"></div><small id="progressAttachmentNotePersonal" class="progressAttachmentNote">未选择附件 · 草稿不包含附件</small>
-    <small class="profileHint">支持图片、视频、PPT、PDF、Word、压缩包及其他常用文件；每次提交可附带 1 个文件和 1 个链接。</small>
+    <small class="profileHint">支持图片、视频、PPT、PDF、Word、Excel、文本及 ZIP/RAR/7Z 压缩包；单个附件最大 500 MB，每次提交可附带 1 个文件和 1 个链接。</small>
     <div class="progressDraftRow"><span id="progressDraftStatusPersonal" role="status">输入内容将暂存于本标签页</span><button id="progressDraftClearPersonal" type="button">清空草稿</button></div><button class="btn pri" type="submit">核对并提交个人进度</button>
   </form>
 
@@ -218,8 +218,8 @@ html[data-theme="light"] .teamPickerDialog{background:#fff;color:#19344f}html[da
       <small id="teamLeaderHint" class="profileHint">负责人必须从已选队伍成员中选择；提交后会同步到项目负责人。</small>
       <small class="profileHint">这里只显示正式成员。搜索不会取消已勾选成员；上方“本次将计入”名单就是提交后进入队伍进度统计的成员。</small>
     </div>
-    <label>附件（可选）<input id="teamProgressFile" type="file"></label>
-    <div id="teamProgressFilePreview" class="progressFilePreview"></div><small id="progressAttachmentNoteTeam" class="progressAttachmentNote">未选择附件 · 草稿不包含附件</small>
+    <label>附件（可选）<input id="teamProgressFile" type="file" accept=".zip,.rar,.7z,.mp4,.mov,.webm,.m4v,.avi,.mkv,.ogg,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.csv,.txt,.jpg,.jpeg,.png,.gif,.webp"></label>
+    <div id="teamProgressFilePreview" class="progressFilePreview"></div><small id="progressAttachmentNoteTeam" class="progressAttachmentNote">未选择附件 · 草稿不包含附件</small><small class="profileHint">支持与个人进度相同的文件格式，单个附件最大 500 MB。</small>
     <div class="progressDraftRow"><span id="progressDraftStatusTeam" role="status">输入内容将暂存于本标签页</span><button id="progressDraftClearTeam" type="button">清空草稿</button></div><button class="btn pri" type="submit">核对并提交队伍进度</button>
   </form>
 </div>
@@ -340,7 +340,7 @@ html[data-theme="light"] .teamPickerDialog{background:#fff;color:#19344f}html[da
   }
 })();
 </script>
-<div id="siteFooter"></div><script src="./cache-loader.js?v=2026.11.23.progress-independent-14d"></script><dialog id="progressBulkDialog" class="progressBulkDialog"><form id="progressBulkForm"><h2>一键提醒未更新成员</h2><p>仅列出超过 14 天未更新的正式成员。通知将逐人发送并尝试微信推送，同时向 QQ 群发送一条提醒汇总；不会自动定时推送。</p><div id="progressBulkChoices" class="progressBulkChoices"></div><p id="progressBulkStatus" role="status">请确认接收成员。</p><div class="progressBulkFooter"><button type="button" id="progressBulkCancel" class="btn sec">取消</button><button type="submit" id="progressBulkSend" class="btn pri">确认发送</button></div></form></dialog><style>
+<div id="siteFooter"></div><script src="./cache-loader.js?v=2026.12.02.progress-upload-500mb"></script><dialog id="progressBulkDialog" class="progressBulkDialog"><form id="progressBulkForm"><h2>一键提醒未更新成员</h2><p>仅列出超过 14 天未更新的正式成员。通知将逐人发送并尝试微信推送，同时向 QQ 群发送一条提醒汇总；不会自动定时推送。</p><div id="progressBulkChoices" class="progressBulkChoices"></div><p id="progressBulkStatus" role="status">请确认接收成员。</p><div class="progressBulkFooter"><button type="button" id="progressBulkCancel" class="btn sec">取消</button><button type="submit" id="progressBulkSend" class="btn pri">确认发送</button></div></form></dialog><style>
 .progressBulkActions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}.progressBulkActions[hidden]{display:none}
 .progressBulkDialog{border:1px solid #6388a8;border-radius:16px;background:#112235;color:#edf6ff;width:min(590px,calc(100% - 30px));max-height:85vh;overflow:auto;padding:24px}.progressBulkDialog::backdrop{background:#0009}.progressBulkDialog form{display:flex;flex-direction:column;gap:13px}
 .progressBulkChoices{display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow:auto}.progressBulkChoices label{display:flex;gap:10px;align-items:center;padding:9px;border:1px solid #496583;border-radius:9px}
