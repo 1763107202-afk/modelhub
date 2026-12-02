@@ -309,7 +309,8 @@ function profileAuthzOnly(row){
   if(!row)return null;
   return {
     role:row.role||"member",
-    membership_status:row.membership_status||"formal"
+    membership_status:row.membership_status||"formal",
+    competition_member:row.competition_member===true
   };
 }
 function authzRole(){return state.authz?.role||"member"}
@@ -427,7 +428,7 @@ function updateAuthUI(){
   q("#authOpen").classList.toggle("hidden",on);q("#logout").classList.toggle("hidden",!on);q("#badge").classList.toggle("hidden",!on);const no=q("#notifyOpen");if(no)no.classList.toggle("hidden",!on);
   const who=state.profile?.full_name||state.user?.email||"";
   const memberStatus=membershipStatus();
-  q("#badge").textContent=on?who+(state.profile?.major?" · "+state.profile.major:"")+(memberStatus==="freshman"&&!isAdmin()?" · 大一新生":"")+(isAdmin()?" · "+roleName(authzRole()):""):"";
+  q("#badge").textContent=on?who+(state.profile?.major?" · "+state.profile.major:"")+(memberStatus==="freshman"&&!isAdmin()?" · 大一新生":state.authz?.competition_member?" · 竞赛成员":"")+(isAdmin()?" · "+roleName(authzRole()):""):"";
   q("#adminNav").classList.toggle("hidden",!isAdmin());const aq=q("#adminQuick");if(aq)aq.classList.toggle("hidden",!isAdmin());document.querySelectorAll(".adminSep").forEach(x=>x.classList.toggle("hidden",!isAdmin()));
   const freshmanRestricted=on&&memberStatus==="freshman"&&!isAdmin();
   document.querySelectorAll('a[href="./progress.html"],a[href$="/progress.html"],a[href="./projects.html"],a[href$="/projects.html"]').forEach(a=>a.classList.toggle("hidden",freshmanRestricted));
@@ -914,7 +915,8 @@ async function loadProfile(preferCache=false){
       if(cachedAuthz?.uid===state.user.id&&cachedAuthz.authz&&Date.now()-Number(cachedAuthz.savedAt||0)<AUTHZ_CACHE_TTL){
         state.authz={
           role:cachedAuthz.authz.role||"member",
-          membership_status:cachedAuthz.authz.membership_status||"formal"
+          membership_status:cachedAuthz.authz.membership_status||"formal",
+          competition_member:cachedAuthz.authz.competition_member===true
         };
       }else{
         state.authz=null;
@@ -928,7 +930,7 @@ async function loadProfile(preferCache=false){
 
   const profileKey=authScopedKey("profile:current");
   const r=await singleFlight(profileKey,()=>supabase.from("profiles")
-    .select("id,email,role,full_name,major,phone,qq,membership_status,created_at")
+    .select("id,email,role,full_name,major,phone,qq,membership_status,competition_member,created_at")
     .eq("id",state.user.id)
     .maybeSingle());
   if(r.error){
@@ -2862,7 +2864,7 @@ function renderOwnProfileIdentity(){
   const name=p.full_name||"未填写姓名";
   const major=p.major||"未填写专业";
   const email=p.email||state.user?.email||"—";
-  const membership=membershipStatus()==="freshman"?"大一新生":"正式成员";
+  const membership=membershipStatus()==="freshman"?"大一新生":state.authz?.competition_member?"竞赛成员":"正式成员";
   const avatar=(name||"?").trim().slice(0,1).toUpperCase();
 
   q("#profileAvatar")&&(q("#profileAvatar").textContent=avatar);
@@ -3031,7 +3033,7 @@ async function initProfile(){
     const oldText=btn?.textContent||"保存个人资料";
     if(btn){btn.disabled=true;btn.textContent="正在保存…"}
     try{
-      const r=await supabase.from("profiles").update({full_name,major,phone:phone||null,qq:qq||null}).eq("id",state.user.id).select("id,email,role,full_name,major,phone,qq,membership_status,created_at").single();
+      const r=await supabase.from("profiles").update({full_name,major,phone:phone||null,qq:qq||null}).eq("id",state.user.id).select("id,email,role,full_name,major,phone,qq,membership_status,competition_member,created_at").single();
       if(r.error)throw r.error;
       state.profile=profileDisplayOnly(r.data);
       state.authz=profileAuthzOnly(r.data);

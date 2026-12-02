@@ -117,7 +117,7 @@ async function load(){
   const canSeeAssignments=targetId===user.id||roleIsAdmin(me.role);
 
   let target=null;
-  const p=await supabase.from("profiles").select("id,full_name,major,phone,qq,email,membership_status").eq("id",targetId).maybeSingle();
+  const p=await supabase.from("profiles").select("id,full_name,major,phone,qq,email,membership_status,competition_member").eq("id",targetId).maybeSingle();
   if(!p.error&&p.data)target=p.data;
   if(!target){
     const d=await supabase.rpc("get_formal_member_directory");
@@ -125,7 +125,7 @@ async function load(){
   }
   if(!target){showGate("未找到成员","没有找到该成员，或当前账号没有查看该成员资料的权限。");return}
 
-  q("#memberName").textContent=target.full_name||"实验室成员";
+  q("#memberName").textContent=(target.full_name||"实验室成员")+(target.competition_member?" · 竞赛成员":"");
   q("#memberMajor").textContent=target.major||"专业信息未填写";
   q("#memberPhone").textContent=target.phone||"未填写";
   q("#memberQQ").textContent=target.qq||"未填写";
