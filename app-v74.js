@@ -1665,11 +1665,59 @@ function bindQiniuOpenButtons(scope=document){
     btn.onclick=()=>openQiniuKey(btn.dataset.key||"",btn);
   });
 }
+const QINIU_UPLOAD_ARCHIVES=[".zip",".rar",".7z"];
+const QINIU_UPLOAD_VIDEOS=[".mp4",".mov",".webm",".m4v",".avi",".mkv",".ogg"];
+const QINIU_UPLOAD_DOCS=[".pdf",".doc",".docx",".ppt",".pptx",".xls",".xlsx",".csv",".txt"];
+const QINIU_UPLOAD_IMAGES=[".jpg",".jpeg",".png",".gif",".webp"];
+const QINIU_UPLOAD_COMMON=[...QINIU_UPLOAD_ARCHIVES,...QINIU_UPLOAD_VIDEOS,...QINIU_UPLOAD_DOCS,...QINIU_UPLOAD_IMAGES];
+const QINIU_UPLOAD_RULES={
+  submission:[150,QINIU_UPLOAD_ARCHIVES],
+  progress:[500,QINIU_UPLOAD_COMMON],
+  "team-progress":[500,QINIU_UPLOAD_COMMON],
+  "admin-tutorial":[200,[...QINIU_UPLOAD_ARCHIVES,...QINIU_UPLOAD_VIDEOS,...QINIU_UPLOAD_DOCS]],
+  "admin-resource":[100,QINIU_UPLOAD_COMMON],
+  "admin-share":[100,QINIU_UPLOAD_COMMON],
+  "admin-exam":[100,QINIU_UPLOAD_COMMON],
+  "admin-image":[10,QINIU_UPLOAD_IMAGES],
+  "admin-work":[15,QINIU_UPLOAD_IMAGES],
+  video:[200,QINIU_UPLOAD_VIDEOS],
+  archive:[150,QINIU_UPLOAD_ARCHIVES]
+};
+function qiniuUploadValidation(file,category){
+  const rule=QINIU_UPLOAD_RULES[category];
+  if(!rule)return "不支持的上传业务类型";
+  if(!file||typeof file.name!=="string"||!file.name||file.name.length>180)return "文件名无效（最多180个字符）";
+  const ext=(file.name.match(/\.[^.]+$/)?.[0]||"").toLowerCase();
+  if(!rule[1].includes(ext))return "不支持此文件格式，请选择支持的文件"+(rule[1].includes(".zip")?"或压缩为 ZIP":"");
+  if(!Number.isSafeInteger(file.size)||file.size<=0)return "文件为空或大小无效，请重新选择";
+  if(file.size>rule[0]*1024*1024)return "附件不能超过 "+rule[0]+" MB（当前 "+(file.size/1048576).toFixed(2)+" MB）";
+  return "";
+}
+async function qiniuTokenErrorMessage(error){
+  const response=error?.context;
+  const status=response?.status;
+  if(response&&typeof response.json==="function"){
+    try{
+      const body=await (typeof response.clone==="function"?response.clone():response).json();
+      // Only surface known validation/authentication messages, not internal server exceptions.
+      if([400,401,403,413,429].includes(status)&&typeof body?.error==="string"&&body.error.trim())
+        return body.error.trim().slice(0,240);
+    }catch(_e){}
+  }
+  if(status===401)return "登录状态已失效，请重新登录后再上传";
+  if(status===403)return "当前账号没有该类附件的上传权限";
+  if(status===429)return "上传请求过于频繁，请稍后重试";
+  if(status===400||status===413)return "上传参数、文件格式或大小不符合要求，请检查附件";
+  if(status>=500)return "附件上传服务异常，请稍后重试（HTTP "+status+"）";
+  return "无法获取上传凭证，请检查网络后重试"+(status?"（HTTP "+status+"）":"");
+}
 async function uploadQiniuFile(file,category,onProgress){
+  const validationError=qiniuUploadValidation(file,category);
+  if(validationError)throw new Error(validationError);
   const sess=await supabase.auth.getSession();
   if(!sess.data.session?.access_token)throw new Error("登录状态已失效，请重新登录后再上传");
   const tokenReq=await supabase.functions.invoke("qiniu-upload-token",{body:{fileName:file.name,fileSize:file.size,category}});
-  if(tokenReq.error)throw new Error(tokenReq.error.message||"七牛上传凭证获取失败");
+  if(tokenReq.error)throw new Error(await qiniuTokenErrorMessage(tokenReq.error));
   const cfg=tokenReq.data||{};
   if(!cfg.token||!cfg.key||!cfg.uploadUrl)throw new Error(cfg.error||"七牛上传凭证无效");
   if(!/^https:\/\/upload\.(?:qiniup|qiniu)\.com(?:\/|$)/.test(cfg.uploadUrl))throw new Error("未授权的文件上传域名");
@@ -3285,6 +3333,7 @@ async function initProgress(){
     if(!projectName)return toast("请填写项目名称");
     const link_url=rawLink?normalizeShareLink(rawLink):null;
     if(rawLink&&!link_url)return toast("链接格式不正确");
+    if(file){const err=qiniuUploadValidation(file,"progress");if(err)return toast(err);}
 
     if(window.JUSTProgressUX43?.review&&!(await window.JUSTProgressUX43.review("personal")))return;
     const mergeChoice=await chooseExistingProjectForPersonalProgress(projectName);
@@ -3373,6 +3422,7 @@ async function initProgress(){
     const nextGoal=q("#teamNextGoal").value.trim();
     const rawLink=q("#teamProgressLink").value.trim();
     const file=q("#teamProgressFile")?.files?.[0]||null;
+    if(file){const err=qiniuUploadValidation(file,"team-progress");if(err)return toast(err);}
     let memberIds=[...teamMemberSelection];
     let selectedProject=q("#teamProject")?.value||null;
     let leaderId=q("#teamLeader")?.value||null;
@@ -3510,11 +3560,13 @@ async function initProgress(){
   if(teamFile)teamFile.onchange=()=>{
     const f=teamFile.files[0],box=q("#teamProgressFilePreview");
     if(box)box.textContent=f?f.name+" · "+bytesText(f.size):"";
+    if(f){const err=qiniuUploadValidation(f,"team-progress");if(err){if(box)box.textContent+=" · "+err;toast(err);}}
   };
   const fileInput=q("#progressFile");
   if(fileInput)fileInput.onchange=()=>{
     const f=fileInput.files[0],box=q("#progressFilePreview");
-    box.textContent=f?f.name+" · "+bytesText(f.size):"";
+    if(box)box.textContent=f?f.name+" · "+bytesText(f.size):"";
+    if(f){const err=qiniuUploadValidation(f,"progress");if(err){if(box)box.textContent+=" · "+err;toast(err);}}
   };
   window.JUSTProgressUX43?.init(state.user.id);
   await loadProgressPage();
