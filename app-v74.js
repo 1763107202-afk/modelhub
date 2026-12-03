@@ -569,7 +569,7 @@ function bindGlobalSearch(){
 
     results.innerHTML=rows.map(x=>{
       const meta=typeMeta[x.result_type]||["内容","⌕"];
-      const href=spaceSafeLink(x.href||"");
+      const href=spaceSafeLink(x.result_type==="project"&&x.result_id?"./projects.html?project="+encodeURIComponent(x.result_id):(x.href||""));
       if(!href)return "";
       return '<a class="globalSearchItem" href="'+esc(href)+'"><span class="globalSearchItemIcon">'+meta[1]+'</span><span class="globalSearchItemBody"><b>'+esc(x.title||"未命名内容")+'</b><small>'+esc(meta[0]+(x.subtitle?" · "+x.subtitle:""))+'</small></span><span class="globalSearchArrow">›</span></a>';
     }).join("");
@@ -3062,26 +3062,30 @@ async function initProjects(){
   const memberMap=new Map(memberRows.map(x=>[x.id,x]));
   const canManage=x=>isAdmin()||x.leader_id===state.user.id;
 
+  const directoryInput=q("#projectDirectorySearch");
+  if(directoryInput&&!directoryInput.dataset.initialized){
+    directoryInput.dataset.initialized="true";
+    const linkedId=new URLSearchParams(location.search).get("project");
+    if(linkedId)directoryInput.dataset.projectId=linkedId;
+  }
   const renderProjects=()=>{
     const box=q("#projectGrid");
     if(!box)return;
     const searchInput=q("#projectDirectorySearch");
     const meta=q("#projectSearchMeta");
-    const keyword=(searchInput?.value||"").trim().toLowerCase();
+    const normalize=s=>String(s||"").normalize("NFKC").trim().toLowerCase();
+    const tokens=normalize(searchInput?.value).split(/\s+/).filter(Boolean);
+    const type=q("#projectDirectoryType")?.value||"",mode=q("#projectDirectoryMode")?.value||"",status=q("#projectDirectoryStatus")?.value||"",scope=q("#projectDirectoryScope")?.value||"";
+    const linkedId=searchInput?.dataset.projectId||"";
+    const filtered=Boolean(tokens.length||type||mode||status||scope||linkedId);
     const visibleProjects=projects.filter(x=>{
-      if(!keyword)return true;
-      const haystack=[
-        x.name,x.leader_name,x.description,x.stage,
-        ...(x.member_names||[]),
-        ...(x.pending_member_names||[])
-      ].filter(Boolean).join(" ").toLowerCase();
-      return haystack.includes(keyword);
+      if(linkedId&&x.id!==linkedId)return false;
+      if(type&&x.project_type!==type||mode&&x.project_mode!==mode||status&&x.status!==status)return false;
+      if(scope==="mine"&&x.leader_id!==state.user.id&&!(x.member_ids||[]).includes(state.user.id))return false;
+      const haystack=normalize([x.name,x.leader_name,x.description,x.stage,projectTypeName(x.project_type),projectStatusName(x.status),x.project_mode==="team"?"团队项目":"个人项目",...(x.member_names||[]),...(x.pending_member_names||[])].filter(Boolean).join(" "));
+      return tokens.every(token=>haystack.includes(token));
     });
-    if(meta){
-      meta.textContent=keyword
-        ?"找到 "+visibleProjects.length+" 个项目"
-        :"可搜索项目、负责人、已注册成员和未注册成员";
-    }
+    if(meta)meta.textContent=(linkedId?"全站搜索定位 · ":"")+"显示 "+visibleProjects.length+" / "+projects.length+" 个项目"+(filtered?" · 已应用筛选":"");
     box.innerHTML=visibleProjects.length?visibleProjects.map(x=>{
       const statusClass=x.status==="completed"?"completed":x.status==="paused"?"paused":x.status==="archived"?"archived":"";
       const members=(x.member_names||[]);
@@ -3093,7 +3097,7 @@ async function initProjects(){
       '<div class="projectMembersV2">'+members.map(n=>'<span class="projectChip">'+esc(n)+'</span>').join("")+pending.map(n=>'<span class="projectChip pending">'+esc(n)+' · 未注册</span>').join("")+'</div>'+
       '<div class="projectStats"><div class="projectStat"><span>当前阶段</span><b>'+esc(x.stage||"未填写")+'</b></div><button class="projectStat projectProgressBtn" type="button" data-id="'+esc(x.id)+'" data-kind="personal"><span>个人进度</span><b>'+esc(x.personal_progress_count||0)+' 条</b></button><button class="projectStat projectProgressBtn" type="button" data-id="'+esc(x.id)+'" data-kind="team"><span>队伍进度</span><b>'+esc(x.team_progress_count||0)+' 条</b></button></div>'+
       '<div class="actions"><a class="btn sec" href="./progress.html?project='+encodeURIComponent(x.id)+'">更新进度</a><a class="btn ghost" href="./member.html?id='+encodeURIComponent(x.leader_id||state.user.id)+'">负责人主页</a>'+(canJoin?'<button class="btn pri joinProject" data-id="'+esc(x.id)+'">加入项目</button>':'')+(canManage(x)?'<button class="btn ghost editProject" data-id="'+esc(x.id)+'">编辑</button><button class="btn danger deleteProject" data-id="'+esc(x.id)+'">删除</button>':'')+'</div></article>';
-    }).join(""):(keyword?'<div class="empty">没有找到匹配“'+esc(searchInput?.value||"")+'”的项目或成员。</div>':'<div class="empty">目前还没有项目。可以新建竞赛、仿真论文、科研、专利、机械设计或课程设计项目。</div>');
+    }).join(""):(filtered?'<div class="empty">没有符合当前搜索或筛选条件的项目，请尝试调整条件或重置。</div>':'<div class="empty">目前还没有项目。可以新建竞赛、仿真论文、科研、专利、机械设计或课程设计项目。</div>');
 
     box.querySelectorAll(".projectProgressBtn").forEach(b=>b.onclick=async()=>{
       const projectId=b.dataset.id,kind=b.dataset.kind;
@@ -3197,7 +3201,19 @@ async function initProjects(){
     q("#projectDialog").showModal();
   };
   const projectDirectorySearch=q("#projectDirectorySearch");
-  if(projectDirectorySearch)projectDirectorySearch.oninput=renderProjects;
+  const clearProjectLocation=()=>{
+    if(projectDirectorySearch)delete projectDirectorySearch.dataset.projectId;
+    const url=new URL(location.href);
+    if(url.searchParams.has("project")){url.searchParams.delete("project");history.replaceState(history.state,"",url)}
+  };
+  if(projectDirectorySearch)projectDirectorySearch.oninput=()=>{clearProjectLocation();renderProjects()};
+  const directoryFilters=["#projectDirectoryType","#projectDirectoryMode","#projectDirectoryStatus","#projectDirectoryScope"];
+  for(const selector of directoryFilters){const el=q(selector);if(el)el.onchange=()=>{clearProjectLocation();renderProjects()}}
+  if(q("#projectDirectoryReset"))q("#projectDirectoryReset").onclick=()=>{
+    clearProjectLocation();if(projectDirectorySearch)projectDirectorySearch.value="";
+    for(const selector of directoryFilters){const el=q(selector);if(el)el.value=""}
+    renderProjects();
+  };
   q("#newProjectBtn").onclick=()=>openProjectDialog(null);
   q("#projectCancel").onclick=()=>q("#projectDialog").close();
   q("#projectForm").onsubmit=async e=>{
