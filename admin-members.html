@@ -69,7 +69,7 @@ body{background:var(--ma-bg)}.wrap{width:min(1540px,calc(100% - 48px))}.topin{mi
 #adminView .workspace{background:var(--ma-surface);border:1px solid var(--ma-line);border-radius:12px;overflow:hidden}#adminView .workspaceHead{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 12px;gap:12px}#adminView .workspaceHead h2{font-size:17px;margin:0;font-weight:700}#adminView .resultCount{font-size:12px;color:var(--ma-muted)}
 #adminView .toolbar{grid-template-columns:minmax(160px,1.4fr) minmax(125px,1fr) minmax(120px,.8fr) minmax(150px,1fr) auto;gap:8px;margin:0;padding:0 18px 14px;border:0;border-radius:0;background:transparent!important;box-shadow:none}#adminView .toolbar input,#adminView .toolbar select{min-width:0;height:38px;padding:7px 10px;font-size:13px;border-radius:7px}
 #adminView .btn{font-weight:600;border-radius:7px;transition:background .14s ease,border-color .14s ease}#adminView .btn.pri{background:#275fa6;color:#fff}#adminView .btn:focus-visible,#adminView summary:focus-visible{outline:2px solid var(--ma-accent);outline-offset:2px}
-#adminView .tablewrap{border:0;border-radius:0;background:transparent;box-shadow:none;overflow:auto}#adminView .tablewrap>table{min-width:880px;table-layout:fixed}#adminView .tablewrap>table th,#adminView .tablewrap>table td{min-width:0;max-width:none;padding:12px 14px;border-color:var(--ma-line);font-size:13px;vertical-align:top;overflow-wrap:anywhere}#adminView .tablewrap>table th{background:var(--ma-bg);color:var(--ma-muted);font-size:12px;font-weight:600}#adminView .tablewrap>table th:nth-child(1){width:16%}#adminView .tablewrap>table th:nth-child(2){width:16%}#adminView .tablewrap>table th:nth-child(3){width:6%}#adminView .tablewrap>table th:nth-child(4){width:15%}#adminView .tablewrap>table th:nth-child(5){width:20%}#adminView .tablewrap>table th:nth-child(6){width:27%}#adminView .tablewrap>table tbody tr:hover{background:rgba(120,150,185,.055)}#adminView .tablewrap>table tr:last-child td{border-bottom:0}
+#adminView .tablewrap{border:0;border-radius:0;background:transparent;box-shadow:none;overflow:auto}#adminView .tablewrap>table{min-width:880px;table-layout:fixed}#adminView .tablewrap>table th,#adminView .tablewrap>table td{min-width:0;max-width:none;padding:12px 14px;border-color:var(--ma-line);font-size:13px;vertical-align:top;overflow-wrap:anywhere}#adminView .tablewrap>table th{background:var(--ma-bg);color:var(--ma-muted);font-size:12px;font-weight:600}#adminView .tablewrap>table th:nth-child(1){width:16%}#adminView .tablewrap>table th:nth-child(2){width:17%}#adminView .tablewrap>table th:nth-child(3){width:18%}#adminView .tablewrap>table th:nth-child(4){width:23%}#adminView .tablewrap>table th:nth-child(5){width:26%}#adminView .tablewrap>table tbody tr:hover{background:rgba(120,150,185,.055)}#adminView .tablewrap>table tr:last-child td{border-bottom:0}
 #adminView .member{gap:9px;align-items:flex-start}#adminView .member>div:last-child{min-width:0}#adminView .avatar{width:32px;height:32px;flex:none;border-radius:8px;background:#263c55;font-size:14px;color:#e9f2ff;font-weight:650}#adminView .identityTag{display:inline-block;margin-top:3px;color:var(--ma-muted);font-size:11px}#adminView .identityTag.competition{color:var(--ma-accent)}#adminView .identityTag.freshman{color:var(--ma-green)}#adminView .muted{font-size:11px;line-height:1.55;color:var(--ma-muted)}
 #adminView .actions{display:flex;align-items:flex-start;flex-wrap:wrap;white-space:normal;gap:5px;margin:0}#adminView .actions .btn{font-size:12px;padding:5px 8px;line-height:1.55;white-space:nowrap;min-height:30px}#adminView .actions .promoteBtn{border:1px solid var(--ma-accent);background:transparent;color:var(--ma-accent)}#adminView .actions .promoteBtn[data-category="competition"]{border-color:var(--ma-green);color:var(--ma-green)}#adminView .promotionRow{flex:0 0 100%;display:flex;gap:5px;flex-wrap:wrap}#adminView .accountMenu{flex:0 0 100%;font-size:12px;color:var(--ma-muted)}#adminView .accountMenu summary{cursor:pointer;padding:5px 0;user-select:none;width:max-content;max-width:100%}#adminView .accountActions{display:flex;flex-wrap:wrap;gap:5px;padding:4px 0}#adminView .foot{padding:18px 0 25px;font-size:12px}
 @media(max-width:1000px){.wrap{width:calc(100% - 32px)}#adminView .compactPageHero{display:block}#adminView .statusbar{justify-content:flex-start;margin-top:8px!important}#adminView .toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}#adminView .toolbar #searchInput{grid-column:1/-1}#adminView .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -109,7 +109,8 @@ html[data-theme="light"] #adminView #exportBtn{background:#255eab!important;colo
 #adminView .tablewrap>table{min-width:980px}
 #adminView .tablewrap>table th{position:sticky;top:0;background:var(--wb-soft)!important;color:var(--wb-sub)!important;z-index:4;font-size:12px!important}
 #adminView .tablewrap>table td{padding:10px 13px;vertical-align:middle;border-bottom:1px solid var(--wb-line)!important;font-size:13px!important}
-#adminView .tablewrap>table th:nth-child(1){width:16%}#adminView .tablewrap>table th:nth-child(2){width:17%}#adminView .tablewrap>table th:nth-child(3){width:5%}#adminView .tablewrap>table th:nth-child(4){width:17%}#adminView .tablewrap>table th:nth-child(5){width:21%}#adminView .tablewrap>table th:nth-child(6){width:24%}
+#adminView .tablewrap>table th:nth-child(1){width:16%}#adminView .tablewrap>table th:nth-child(2){width:17%}#adminView .tablewrap>table th:nth-child(3){width:18%}#adminView .tablewrap>table th:nth-child(4){width:23%}#adminView .tablewrap>table th:nth-child(5){width:26%}
+#adminView .tablewrap>table th:nth-child(4),#adminView .tablewrap>table td:nth-child(4){text-align:left}
 #adminView .member{align-items:center}
 #adminView .member>div:last-child>b{display:block!important;font-size:14px;line-height:1.4;color:var(--wb-ink)!important}
 #adminView .member .identityTag{display:inline-flex!important;align-items:center;font-size:11px!important;line-height:1.4;padding:2px 6px;border-radius:4px;background:var(--wb-soft)!important;color:var(--wb-sub)!important;margin:3px 0}
@@ -193,7 +194,7 @@ html[data-theme="light"] #adminView #exportBtn{background:#255eab!important;colo
 
   <section class="tablewrap">
     <table>
-      <thead><tr><th>成员</th><th>专业</th><th>作业</th><th>进度</th><th>最近动态</th><th>操作</th></tr></thead>
+      <thead><tr><th>成员</th><th>专业</th><th>进度</th><th>最近动态</th><th>操作</th></tr></thead>
       <tbody id="memberBody"></tbody>
     </table>
     <div id="empty" class="empty hidden">没有符合条件的成员。</div>
@@ -625,7 +626,6 @@ function render(){
     return '<tr>'+
       '<td><div class="member"><div class="avatar">'+esc(initial)+'</div><div><b>'+esc(m.full_name||"未填写姓名")+'</b><div class="identityTag '+memberCategory(m)+'">'+memberCategoryLabel(m)+'</div>'+(m.progress_exempt?'<span class="teacherFlag">指导老师 · 免考核</span>':'')+'<div class="muted">'+esc(m.id.slice(0,8))+'…</div></div></div></td>'+
       '<td>'+esc(m.major||"未填写")+'</td>'+
-      '<td><b>'+arr.length+'</b></td>'+
       '<td><b>'+parr.length+'</b>'+cycleDisplay(m)+'</td>'+
       '<td>'+(m.membership_status==="freshman"
         ? (latest?'<b>'+esc(latest.exams?.title||"未关联试卷")+'</b><div class="muted">新生作业 · '+fmt(latest.created_at)+'</div>':'<span class="muted">暂无作业</span>')
@@ -860,7 +860,7 @@ async function enter(){
   if(!["admin","super_admin"].includes(state.profile?.role)&&!state.profile?.progress_exempt){showLogin("当前账号没有成员后台访问权限。");return}
   showAdmin();
   q("#adminBadge").textContent=(state.profile.full_name||state.profile.email)+" · "+(state.profile.role==="super_admin"?"主管理员":state.profile.progress_exempt?"指导老师":"副管理员 · 只读");q("#exportBtn").classList.toggle("hidden",isDeputyAdmin());
-  try{await loadAdminData();setupAdminRealtime()}catch(e){q("#memberBody").innerHTML='<tr><td colspan="6" class="muted">加载失败：'+esc(e.message)+'</td></tr>'}
+  try{await loadAdminData();setupAdminRealtime()}catch(e){q("#memberBody").innerHTML='<tr><td colspan="5" class="muted">加载失败：'+esc(e.message)+'</td></tr>'}
 }
 q("#themeToggle").onclick=()=>window.JUSTTheme?.toggle();
 q("#loginBtn").onclick=async()=>{
@@ -1024,6 +1024,6 @@ q("#exportBtn").onclick=async()=>{
 supabase.auth.onAuthStateChange(async(_event,session)=>{state.user=session?.user||null;if(!state.user)showLogin()});
 await enter();
 </script>
-<script src="./cache-loader.js?v=2026.12.03.member-workbench-v2" data-app="false"></script>
+<script src="./cache-loader.js?v=2026.12.03.member-list-compact" data-app="false"></script>
 </body>
 </html>
