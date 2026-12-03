@@ -116,7 +116,7 @@ html[data-theme="light"] #adminView #exportBtn{background:#255eab!important;colo
 #adminView .member .identityTag{display:inline-flex!important;align-items:center;font-size:11px!important;line-height:1.4;padding:2px 6px;border-radius:4px;background:var(--wb-soft)!important;color:var(--wb-sub)!important;margin:3px 0}
 #adminView .member .identityTag.competition{color:var(--wb-accent)!important}
 #adminView .member .identityTag.freshman{color:var(--wb-green)!important}
-#adminView .teacherFlag{display:inline-flex;margin-left:4px;color:var(--wb-amber)!important;font-size:11px}
+#adminView .member .identityTag.teacher{color:var(--wb-amber)!important}
 #adminView .member .muted{font-size:10px!important;color:var(--wb-sub)!important}
 #adminView .muted{color:var(--wb-sub)!important}
 #adminView .cycleStack{display:grid;gap:2px;justify-content:center;text-align:left;font-size:11px;line-height:1.45;margin-top:3px}
@@ -566,7 +566,8 @@ function initialProgressReference(m){
   return promotedLater?formal:new Date("2026-09-21T00:00:00+08:00");
 }
 function memberCategory(m){return m?.membership_status==="freshman"?"freshman":m?.competition_member?"competition":"formal"}
-function memberCategoryLabel(m){return ({freshman:"大一新生",formal:"正式成员",competition:"竞赛成员"})[memberCategory(m)]}
+function isGuidingTeacher(m){return m?.id==="cf11c958-920b-4669-8bee-1931e4585ae7"}
+function memberCategoryLabel(m){return isGuidingTeacher(m)?"指导老师":({freshman:"大一新生",formal:"正式成员",competition:"竞赛成员"})[memberCategory(m)]}
 function cycleDisplay(m){
   if(m.progress_exempt)return '<div class="cycleStack"><span>免考核</span></div>';
   if(m.membership_status==="freshman")return '<div class="cycleStack"><span>不纳入考核</span></div>';
@@ -624,7 +625,7 @@ function render(){
     const arr=byUser.get(m.id)||[], latest=arr[0], parr=byProgress.get(m.id)||[], latestProgress=parr[0];
     const initial=(m.full_name||m.email||"?").trim().slice(0,1).toUpperCase();
     return '<tr>'+
-      '<td><div class="member"><div class="avatar">'+esc(initial)+'</div><div><b>'+esc(m.full_name||"未填写姓名")+'</b><div class="identityTag '+memberCategory(m)+'">'+memberCategoryLabel(m)+'</div>'+(m.progress_exempt?'<span class="teacherFlag">指导老师 · 免考核</span>':'')+'<div class="muted">'+esc(m.id.slice(0,8))+'…</div></div></div></td>'+
+      '<td><div class="member"><div class="avatar">'+esc(initial)+'</div><div><b>'+esc(m.full_name||"未填写姓名")+'</b><div class="identityTag '+(isGuidingTeacher(m)?"teacher":memberCategory(m))+'">'+memberCategoryLabel(m)+'</div>'+'<div class="muted">'+esc(m.id.slice(0,8))+'…</div></div></div></td>'+
       '<td>'+esc(m.major||"未填写")+'</td>'+
       '<td><b>'+parr.length+'</b>'+cycleDisplay(m)+'</td>'+
       '<td>'+(m.membership_status==="freshman"
@@ -1024,6 +1025,6 @@ q("#exportBtn").onclick=async()=>{
 supabase.auth.onAuthStateChange(async(_event,session)=>{state.user=session?.user||null;if(!state.user)showLogin()});
 await enter();
 </script>
-<script src="./cache-loader.js?v=2026.12.03.member-list-compact" data-app="false"></script>
+<script src="./cache-loader.js?v=2026.12.03.teacher-label" data-app="false"></script>
 </body>
 </html>
