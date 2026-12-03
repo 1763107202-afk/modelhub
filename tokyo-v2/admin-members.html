@@ -227,7 +227,7 @@ html[data-theme="light"] #adminView #exportBtn{background:#255eab!important;colo
   <section class="workspace" aria-label="成员名单">
     <header class="workspaceHead"><h2>成员名单</h2><span id="resultCount" class="resultCount" aria-live="polite">正在加载成员</span></header>
     <section class="toolbar glass">
-    <input id="searchInput" placeholder="搜索姓名或专业">
+    <input id="searchInput" type="search" autocomplete="off" aria-label="搜索姓名或专业" placeholder="搜索姓名或专业">
     <select id="majorFilter"><option value="">全部专业</option></select>
     <select id="membershipFilter" aria-label="成员分类">
       <option value="">全部成员</option>
@@ -354,6 +354,7 @@ html[data-theme="light"] #adminView #exportBtn{background:#255eab!important;colo
 </dialog>
 
 <script type="module">
+import {clearSearchValue, guardSearchInputs, readSearchValue} from "./search-input.js?v=2026.12.03.search-autofill";
 import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const supabase=createClient("https://qqkudaaxudxbfyeepyqw.supabase.co","sb_publishable_Fc_a5wM_PDh_FsaCW2UjzQ_oI98Dhef");
 const q=s=>document.querySelector(s);
@@ -626,7 +627,7 @@ function cycleDisplay(m){
   return '<div class="cycleStack">'+tag("个人",c.personal_overdue,c.personal_updated)+tag("团队",c.team_overdue,c.team_updated,c.team_required)+'</div>';
 }
 function render(){
-  const byUser=aggregate(), byProgress=aggregateProgress(), term=q("#searchInput").value.trim().toLowerCase(), mf=q("#majorFilter").value, membership=q("#membershipFilter").value, progressStatus=q("#progressStatusFilter")?.value||"";
+  const byUser=aggregate(), byProgress=aggregateProgress(), term=readSearchValue(q("#searchInput")).trim().toLowerCase(), mf=q("#majorFilter").value, membership=q("#membershipFilter").value, progressStatus=q("#progressStatusFilter")?.value||"";
   const progressCutoff=Date.now()-14*24*60*60*1000;
   const matchesProgressStatus=m=>{
     if(!progressStatus)return true;
@@ -856,6 +857,7 @@ q("#loginBtn").onclick=async()=>{
   await enter();
 };
 q("#logoutBtn").onclick=async()=>{await supabase.auth.signOut();state.user=null;state.profile=null;showLogin("已退出登录。")};
+guardSearchInputs();
 q("#searchInput").oninput=render;
 q("#majorFilter").onchange=render;
 q("#membershipFilter").onchange=()=>{
@@ -866,7 +868,11 @@ q("#progressStatusFilter").onchange=()=>{
   if(q("#progressStatusFilter").value&&q("#membershipFilter").value==="freshman")q("#membershipFilter").value="";
   render();
 };
-q("#resetFilters").onclick=()=>{for(const id of ["#searchInput","#majorFilter","#membershipFilter","#progressStatusFilter"])q(id).value="";render()};
+q("#resetFilters").onclick=()=>{
+  clearSearchValue(q("#searchInput"));
+  for(const id of ["#majorFilter","#membershipFilter","#progressStatusFilter"])q(id).value="";
+  render();
+};
 q("#closeDetail").onclick=()=>q("#detailDialog").close();
 q("#cancelEdit").onclick=()=>q("#editDialog").close();
 q("#cancelPassword").onclick=()=>q("#passwordDialog").close();
@@ -952,7 +958,7 @@ q("#exportBtn").onclick=async()=>{
 
     const membership=q("#membershipFilter").value;
     const major=q("#majorFilter").value.trim();
-    const term=q("#searchInput").value.trim();
+    const term=readSearchValue(q("#searchInput")).trim();
     const membershipLabel=membership==="freshman"?"大一新生":membership==="competition"?"竞赛成员":membership==="formal"?"正式成员":"全部成员";
     const safe=s=>String(s).replace(/[\\/:*?"<>|]/g,"-").replace(/\s+/g," ").trim();
     const now=new Date();
@@ -1010,6 +1016,6 @@ q("#exportBtn").onclick=async()=>{
 supabase.auth.onAuthStateChange(async(_event,session)=>{state.user=session?.user||null;if(!state.user)showLogin()});
 await enter();
 </script>
-<script src="./cache-loader.js?v=tokyo-v2-20261203.project-progress" data-app="false"></script>
+<script src="./cache-loader.js?v=tokyo-v2-20261203.search-autofill" data-app="false"></script>
 </body>
 </html>

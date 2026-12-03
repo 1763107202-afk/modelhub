@@ -1,3 +1,4 @@
+import {clearSearchValue, guardSearchInputs, readSearchValue} from "./search-input.js?v=2026.12.03.search-autofill";
 /* UX45: accessible team project picker. No persistence, auth or mutation logic here. */
 (function(){
 "use strict";
@@ -68,18 +69,19 @@ function open(){
   btn.classList.toggle("is-active",selected);
   btn.setAttribute("aria-selected",String(selected));
  });
- const search=byId("teamProjectPickerSearch");if(search)search.value="";
+ const search=byId("teamProjectPickerSearch");clearSearchValue(search);
  draw();
  if(!dlg.open)dlg.showModal();
  if(search)search.focus({preventScroll:true});
 }
 function init(){
+ guardSearchInputs();
  const select=byId("teamProject"),button=byId("teamProjectPickerOpen"),dlg=dialog();
  if(!select||!button||!dlg)return;
  select.hidden=true;select.setAttribute("aria-hidden","true");select.tabIndex=-1;
  button.hidden=false;button.addEventListener("click",open);
  byId("teamProjectPickerClose")?.addEventListener("click",()=>dlg.close());
- byId("teamProjectPickerSearch")?.addEventListener("input",event=>{state.query=event.target.value;draw()});
+ byId("teamProjectPickerSearch")?.addEventListener("input",event=>{state.query=readSearchValue(event.target);draw()});
  byId("teamProjectPickerTabs")?.querySelectorAll("[data-filter]").forEach(btn=>btn.addEventListener("click",()=>{
   state.filter=btn.dataset.filter;
   byId("teamProjectPickerTabs").querySelectorAll("[data-filter]").forEach(x=>{const active=x===btn;x.classList.toggle("is-active",active);x.setAttribute("aria-selected",String(active))});

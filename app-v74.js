@@ -1,3 +1,4 @@
+import {clearSearchValue, guardSearchInputs, readSearchValue} from "./search-input.js?v=2026.12.03.search-autofill";
 import {createClient} from "./vendor/supabase-js-2.119.0.esm.js";
 let __tusModulePromise=null;
 async function getTusModule(){
@@ -539,11 +540,18 @@ function bindGlobalSearch(){
     exam:["任务","📄"]
   };
   const close=()=>results.classList.add("hidden");
+  const resetSearch=()=>{
+    clearTimeout(timer);
+    seq++;
+    clearSearchValue(input);
+    clear.classList.add("hidden");
+    close();
+  };
   const dialog=q("#globalSearchDialog");
   const openSearch=()=>{if(dialog&&!dialog.open)dialog.showModal();input.focus()};
   q("#globalSearchLaunch")?.addEventListener("click",openSearch);
   q("#globalSearchClose")?.addEventListener("click",()=>dialog?.close());
-  dialog?.addEventListener("close",()=>{seq++;close();input.value="";clear.classList.add("hidden")});
+  dialog?.addEventListener("close",resetSearch);
   document.addEventListener("keydown",event=>{
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){
       event.preventDefault();openSearch();
@@ -552,7 +560,7 @@ function bindGlobalSearch(){
   const renderMessage=(msg)=>{results.innerHTML='<div class="globalSearchMessage">'+esc(msg)+'</div>';results.classList.remove("hidden")};
 
   const run=async()=>{
-    const keyword=input.value.trim();
+    const keyword=readSearchValue(input).trim();
     clear.classList.toggle("hidden",!keyword);
     const mySeq=++seq;
     if(!keyword){close();return}
@@ -579,8 +587,9 @@ function bindGlobalSearch(){
     clearTimeout(timer);
     timer=setTimeout(run,180);
   });
-  input.addEventListener("focus",()=>{if(input.value.trim())run()});
+  input.addEventListener("focus",()=>{if(readSearchValue(input).trim())run()});
   input.addEventListener("keydown",e=>{
+    if(e.isComposing || e.keyCode===229)return;
     if(e.key==="Escape"){input.blur();close()}
     if(e.key==="Enter"){
       e.preventDefault();
@@ -588,7 +597,7 @@ function bindGlobalSearch(){
       if(first)first.click(); else run();
     }
   });
-  clear.onclick=()=>{input.value="";clear.classList.add("hidden");close();input.focus()};
+  clear.onclick=()=>{resetSearch();input.focus()};
   document.addEventListener("pointerdown",e=>{if(!root.contains(e.target))close()});
 }
 
@@ -2201,7 +2210,7 @@ async function initTutorials(){
   const search=q("#tutorialSearch");
   const count=q("#tutorialCount");
   const render=()=>{
-    const keyword=(search?.value||"").trim().toLowerCase();
+    const keyword=readSearchValue(search).trim().toLowerCase();
     const data=all.filter(x=>{
       const type=x.resource_type||"video";
       const typeOk=activeType==="all"||type===activeType;
@@ -2337,7 +2346,7 @@ async function initFiles(){
   const all=[...fileRows,...shareRows].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
   const select=q("#fileFilter"),search=q("#fileSearch");
   const render=()=>{
-    const f=select?.value||"all",term=(search?.value||"").trim().toLowerCase();
+    const f=select?.value||"all",term=readSearchValue(search).trim().toLowerCase();
     let data=f==="all"?all:all.filter(x=>x.category===f);
     if(term)data=data.filter(x=>{
       const hay=[x.title,x.description,x.file_name,x.external_url,x.publisher_name,labFileTypeName(x.category),x._source==="share"?"资料分享":"资料库"].filter(Boolean).join(" ").toLowerCase();
@@ -2576,7 +2585,7 @@ async function loadTeamMemberOptions(resetSelection=false){
   }).join(""):'<div class="empty">当前没有正式成员。</div>';
 
   const filter=()=>{
-    const key=(search?.value||"").trim().toLowerCase();
+    const key=readSearchValue(search).trim().toLowerCase();
     let shown=0;
     box.querySelectorAll(".teamMemberChoice").forEach(el=>{
       const ok=!key||(el.dataset.search||"").includes(key);
@@ -2586,7 +2595,7 @@ async function loadTeamMemberOptions(resetSelection=false){
     let empty=q("#teamMemberSearchEmpty");
     if(!shown&&rows.length){
       if(!empty){empty=document.createElement("div");empty.id="teamMemberSearchEmpty";empty.className="teamMemberSearchEmpty";box.appendChild(empty)}
-      empty.textContent='没有找到匹配“'+(search?.value||"")+'”的正式成员';
+      empty.textContent='没有找到匹配“'+readSearchValue(search)+'”的正式成员';
       empty.classList.remove("hidden");
     }else if(empty)empty.classList.add("hidden");
   };
@@ -2595,7 +2604,7 @@ async function loadTeamMemberOptions(resetSelection=false){
     if(x.checked)teamMemberSelection.add(x.value);else teamMemberSelection.delete(x.value);
     renderPreview();
   }));
-  if(search){search.oninput=filter;search.value="";}
+  if(search){search.oninput=filter;clearSearchValue(search);}
   renderPreview();
   filter();
 }
@@ -2604,7 +2613,7 @@ function applyProgressFeedSearch(){
   const clear=q("#progressFeedSearchClear");
   const summary=q("#progressFeedSearchResult");
   if(!input)return;
-  const keyword=input.value.trim().toLowerCase();
+  const keyword=readSearchValue(input).trim().toLowerCase();
   const personalCards=[...document.querySelectorAll("#progressFeed .progressCard")];
   const teamCards=[...document.querySelectorAll("#teamProgressFeed .teamProgressCard")];
   const filterCards=cards=>{
@@ -2629,7 +2638,7 @@ function bindProgressFeedSearch(){
   const input=q("#progressFeedSearch"),clear=q("#progressFeedSearchClear");
   if(!input)return;
   input.oninput=applyProgressFeedSearch;
-  if(clear)clear.onclick=()=>{input.value="";applyProgressFeedSearch();input.focus()};
+  if(clear)clear.onclick=()=>{clearSearchValue(input);applyProgressFeedSearch();input.focus()};
   applyProgressFeedSearch();
 }
 async function loadTeamProgressFeed(){
@@ -3096,7 +3105,7 @@ async function initProjects(){
     const searchInput=q("#projectDirectorySearch");
     const meta=q("#projectSearchMeta");
     const normalize=s=>String(s||"").normalize("NFKC").trim().toLowerCase();
-    const tokens=normalize(searchInput?.value).split(/\s+/).filter(Boolean);
+    const tokens=normalize(readSearchValue(searchInput)).split(/\s+/).filter(Boolean);
     const type=q("#projectDirectoryType")?.value||"",mode=q("#projectDirectoryMode")?.value||"",status=q("#projectDirectoryStatus")?.value||"",scope=q("#projectDirectoryScope")?.value||"";
     const linkedId=searchInput?.dataset.projectId||"";
     const filtered=Boolean(tokens.length||type||mode||status||scope||linkedId);
@@ -3192,7 +3201,7 @@ async function initProjects(){
 
   const renderPicker=(selectedIds=new Set())=>{
     if(!picker)return;
-    const key=(search?.value||"").trim().toLowerCase();
+    const key=readSearchValue(search).trim().toLowerCase();
     const rows=memberRows.filter(m=>!key||([m.full_name,m.major].join(" ").toLowerCase().includes(key)));
     picker.innerHTML=rows.length?rows.map(m=>'<label class="memberPick"><input type="checkbox" class="projectMemberCheck" value="'+esc(m.id)+'" '+(selectedIds.has(m.id)?'checked':'')+'><span><b>'+esc(m.full_name||"成员")+'</b> <small class="projectMeta">'+esc(m.major||"")+'</small></span></label>').join(""):'<div class="empty">没有匹配成员</div>';
   };
@@ -3223,7 +3232,7 @@ async function initProjects(){
       if(isPersonal){pendingNames=[];renderPending()}
     };
     q("#projectMode").onchange=toggle;toggle();
-    if(search){search.value="";search.oninput=()=>renderPicker(new Set([...picker.querySelectorAll(".projectMemberCheck:checked")].map(i=>i.value)))}
+    if(search){clearSearchValue(search);search.oninput=()=>renderPicker(new Set([...picker.querySelectorAll(".projectMemberCheck:checked")].map(i=>i.value)))}
     q("#projectDialog").showModal();
   };
   const projectDirectorySearch=q("#projectDirectorySearch");
@@ -3236,7 +3245,7 @@ async function initProjects(){
   const directoryFilters=["#projectDirectoryType","#projectDirectoryMode","#projectDirectoryStatus","#projectDirectoryScope"];
   for(const selector of directoryFilters){const el=q(selector);if(el)el.onchange=()=>{clearProjectLocation();renderProjects()}}
   if(q("#projectDirectoryReset"))q("#projectDirectoryReset").onclick=()=>{
-    clearProjectLocation();if(projectDirectorySearch)projectDirectorySearch.value="";
+    clearProjectLocation();clearSearchValue(projectDirectorySearch);
     for(const selector of directoryFilters){const el=q(selector);if(el)el.value=""}
     renderProjects();
   };
@@ -4759,7 +4768,7 @@ async function initSpace(){
  const gate=q("#spaceGate"),content=q("#spaceContent");
  if(!spaceAllowed()){if(spaceState.pruneTimer){clearInterval(spaceState.pruneTimer);spaceState.pruneTimer=null}gate.innerHTML=state.user?'<div class="notice">进度空间仅正式成员开放。</div>':'<div class="notice">登录后查看实验室进度空间。 <button id="spaceLogin" class="btn sec">登录</button></div>';content.hidden=true;q("#spaceLogin")?.addEventListener("click",()=>q("#authOpen")?.click());return}
  gate.innerHTML="";content.hidden=false;
- q("#spaceSearch").oninput=e=>{spaceState.keyword=e.target.value.trim().toLowerCase();spaceState.visibleCount=10;spaceRenderFeed()};
+ q("#spaceSearch").oninput=e=>{spaceState.keyword=readSearchValue(e.target).trim().toLowerCase();spaceState.visibleCount=10;spaceRenderFeed()};
  q("#spaceFilter").onchange=e=>{spaceState.filter=e.target.value;spaceState.visibleCount=10;spaceRenderFeed()};
  q("#spaceInboxOpen").onclick=()=>{q("#spaceInbox").hidden=false;q("#spaceFeedSection").hidden=true;q("#spaceInboxOpen").hidden=true;q("#spaceMobileInboxOpen").hidden=true;spaceRenderInbox()};
  q("#spaceMobileInboxOpen").onclick=()=>q("#spaceInboxOpen").click();
@@ -4866,7 +4875,7 @@ function spaceRenderInbox(){
   if(!c)return;
   await spaceMarkRead([c.id]);
   q("#spaceInbox").hidden=true;q("#spaceFeedSection").hidden=false;q("#spaceInboxOpen").hidden=false;
-  spaceState.filter="all";q("#spaceFilter").value="all";spaceState.keyword="";q("#spaceSearch").value="";
+  spaceState.filter="all";q("#spaceFilter").value="all";spaceState.keyword="";clearSearchValue(q("#spaceSearch"));
   spaceRenderFeed();spaceJump(c.progress_type,c.progress_id,true);
  });
 }
@@ -4882,7 +4891,7 @@ function spaceJump(type,id,expand=true,noteId=null){
   const index=spaceVisibleItems().findIndex(x=>x.id===id&&x.type===type);
   if(index>=0){
     spaceState.keyword="";spaceState.filter="all";spaceState.visibleCount=Math.max(spaceState.visibleCount,index+1);
-    q("#spaceSearch").value="";q("#spaceFilter").value="all";
+    clearSearchValue(q("#spaceSearch"));q("#spaceFilter").value="all";
     spaceRenderFeed();
     target=[...q("#spaceFeed").querySelectorAll("[data-post-id]")].find(x=>x.dataset.postId===id&&x.dataset.postType===type);
   }
@@ -5139,40 +5148,8 @@ function spaceRenderFeed(){
 
 async function runPage(){if(page==="home")return initHome();if(page==="works")return initWorks();if(page==="exams")return initExams();if(page==="tutorials")return initTutorials();if(page==="files")return initFiles();if(page==="progress")return initProgress();if(page==="space")return initSpace();if(page==="submit")return initSubmit();if(page==="mine")return initMine();if(page==="profile")return initProfile();if(page==="messages")return initMessages();if(page==="projects")return initProjects();if(page==="admin")return initAdmin()}
 
-function protectSearchInputs(){
-  const selector='input[type="search"],input[id*="search" i],input[id*="filter" i],input[placeholder*="搜索"],input[placeholder*="筛选"]';
-  const seen=new WeakSet();
-  function setup(input){
-    if(seen.has(input)||["email","password","hidden","checkbox","radio"].includes(input.type))return;
-    seen.add(input);
-    input.setAttribute("autocomplete","off");
-    input.setAttribute("autocorrect","off");
-    input.setAttribute("autocapitalize","off");
-    input.setAttribute("data-lpignore","true");
-    input.setAttribute("data-1p-ignore","true");
-    input.setAttribute("data-bwignore","true");
-    input.name="lab_query_"+(input.id||Math.random().toString(36).slice(2));
-    let intentional=false;
-    const arm=()=>{intentional=true};
-    input.addEventListener("pointerdown",arm);
-    input.addEventListener("keydown",arm);
-    input.addEventListener("beforeinput",e=>{if(e.inputType&&e.inputType!=="insertReplacementText")arm()});
-    const unwanted=()=>!intentional&&!!input.value;
-    const clear=()=>{if(unwanted()){input.value="";input.dispatchEvent(new Event("input",{bubbles:true}));}};
-    input.addEventListener("input",e=>{if(unwanted()){input.value="";}},true);
-    input.addEventListener("change",clear,true);
-    input.addEventListener("focus",clear,true);
-    clear();
-    for(const delay of [200,800,2000,5000])setTimeout(clear,delay);
-  }
-  const scan=()=>document.querySelectorAll(selector).forEach(setup);
-  scan();
-  new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
-  window.addEventListener("pageshow",scan);
-}
-
 renderChrome();
-protectSearchInputs();
+guardSearchInputs();
 globalThis.JUST_CHROME_READY=true;
 window.dispatchEvent(new CustomEvent("just:chrome-ready"));
 // Older cached theme-init scripts may rerender labels on DOMContentLoaded; keep the compact icon in control.

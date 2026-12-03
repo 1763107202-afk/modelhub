@@ -19,7 +19,7 @@
 <main id="app" class="wrap hidden">
 <section class="hero"><h1>全员账号管理</h1><p>查看全部注册账号，并统一管理成员资料、成员类型、副管理员权限、密码重置和账号删除。</p></section>
 <div class="toolbar">
-<input id="search" type="search" placeholder="搜索姓名 / 邮箱 / 专业">
+<input id="search" type="search" autocomplete="off" placeholder="搜索姓名 / 邮箱 / 专业">
 <select id="membership"><option value="">全部成员类型</option><option value="freshman">大一新生</option><option value="formal">正式成员</option></select>
 <select id="role"><option value="">全部权限</option><option value="student">普通成员</option><option value="admin">副管理员</option><option value="super_admin">主管理员 / 指导老师</option></select>
 <span id="summary" class="pill">正在读取…</span>
@@ -46,6 +46,7 @@
 </dialog>
 
 <script type="module">
+import {guardSearchInputs, readSearchValue} from "./search-input.js?v=2026.12.03.search-autofill";
 import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const supabase=createClient("https://qqkudaaxudxbfyeepyqw.supabase.co","sb_publishable_Fc_a5wM_PDh_FsaCW2UjzQ_oI98Dhef");
 const q=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),fmt=v=>v?new Date(v).toLocaleString("zh-CN",{hour12:false}):"—";
@@ -58,7 +59,7 @@ async function authorize(){
  q("#loginBox").classList.add("hidden");q("#app").classList.remove("hidden");q("#logout").classList.remove("hidden");return true;
 }
 function render(){
- const term=q("#search").value.trim().toLowerCase(),ms=q("#membership").value,role=q("#role").value;
+ const term=readSearchValue(q("#search")).trim().toLowerCase(),ms=q("#membership").value,role=q("#role").value;
  const list=members.filter(m=>(!term||[m.full_name,m.email,m.major].join(" ").toLowerCase().includes(term))&&(!ms||m.membership_status===ms)&&(!role||m.role===role));
  q("#summary").textContent=list.length+" / "+members.length+" 个账号";
  q("#rows").innerHTML=list.map(m=>{
@@ -103,6 +104,6 @@ async function removeUser(id){
  const r=await supabase.functions.invoke("remove-member",{body:{user_id:id}});if(r.error||r.data?.error)return alert("删除失败："+(r.data?.error||r.error?.message));await load();
 }
 q("#loginBtn").onclick=async()=>{q("#loginMsg").textContent="正在验证…";const r=await supabase.auth.signInWithPassword({email:q("#email").value.trim(),password:q("#password").value});if(r.error){q("#loginMsg").textContent="登录失败："+r.error.message;return}if(!(await authorize())){await supabase.auth.signOut();q("#loginMsg").textContent="无权访问";return}await load()};
-q("#refresh").onclick=()=>load().catch(e=>alert(e.message));q("#logout").onclick=async()=>{await supabase.auth.signOut();location.reload()};q("#search").oninput=render;q("#membership").onchange=render;q("#role").onchange=render;q("#editClose").onclick=()=>q("#editDialog").close();q("#editSave").onclick=saveEdit;q("#pwdClose").onclick=()=>q("#pwdDialog").close();q("#pwdSave").onclick=savePwd;
+q("#refresh").onclick=()=>load().catch(e=>alert(e.message));q("#logout").onclick=async()=>{await supabase.auth.signOut();location.reload()};guardSearchInputs();q("#search").oninput=render;q("#membership").onchange=render;q("#role").onchange=render;q("#editClose").onclick=()=>q("#editDialog").close();q("#editSave").onclick=saveEdit;q("#pwdClose").onclick=()=>q("#pwdDialog").close();q("#pwdSave").onclick=savePwd;
 if(await authorize())await load();
 </script><div id="tokyoPreviewBanner" style="position:fixed;z-index:2147483647;bottom:0;left:0;right:0;box-sizing:border-box;padding:10px 12px;background:#07507e;color:white;font:600 12px system-ui;text-align:center">东京 V2 试运行：连接东京数据库；部分操作可能写入数据，高风险账号操作已关闭。原站未切换。 <a href="./staging-status.html" style="color:white;text-decoration:underline">验收入口</a></div></body></html>

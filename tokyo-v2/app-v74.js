@@ -1,3 +1,4 @@
+import {clearSearchValue, guardSearchInputs, readSearchValue} from "./search-input.js?v=2026.12.03.search-autofill";
 import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 let __tusModulePromise=null;
 async function getTusModule(){
@@ -361,10 +362,17 @@ function bindGlobalSearch(){
     exam:["任务","📄"]
   };
   const close=()=>results.classList.add("hidden");
+  const resetSearch=()=>{
+    clearTimeout(timer);
+    seq++;
+    clearSearchValue(input);
+    clear.classList.add("hidden");
+    close();
+  };
   const renderMessage=(msg)=>{results.innerHTML='<div class="globalSearchMessage">'+esc(msg)+'</div>';results.classList.remove("hidden")};
 
   const run=async()=>{
-    const keyword=input.value.trim();
+    const keyword=readSearchValue(input).trim();
     clear.classList.toggle("hidden",!keyword);
     const mySeq=++seq;
     if(!keyword){close();return}
@@ -390,8 +398,9 @@ function bindGlobalSearch(){
     clearTimeout(timer);
     timer=setTimeout(run,180);
   });
-  input.addEventListener("focus",()=>{if(input.value.trim())run()});
+  input.addEventListener("focus",()=>{if(readSearchValue(input).trim())run()});
   input.addEventListener("keydown",e=>{
+    if(e.isComposing || e.keyCode===229)return;
     if(e.key==="Escape"){input.blur();close()}
     if(e.key==="Enter"){
       e.preventDefault();
@@ -399,7 +408,7 @@ function bindGlobalSearch(){
       if(first)first.click(); else run();
     }
   });
-  clear.onclick=()=>{input.value="";clear.classList.add("hidden");close();input.focus()};
+  clear.onclick=()=>{resetSearch();input.focus()};
   document.addEventListener("pointerdown",e=>{if(!root.contains(e.target))close()});
 }
 
@@ -1520,7 +1529,7 @@ async function initTutorials(){
   const search=q("#tutorialSearch");
   const count=q("#tutorialCount");
   const render=()=>{
-    const keyword=(search?.value||"").trim().toLowerCase();
+    const keyword=readSearchValue(search).trim().toLowerCase();
     const data=all.filter(x=>{
       const type=x.resource_type||"video";
       const typeOk=activeType==="all"||type===activeType;
@@ -1655,7 +1664,7 @@ async function initFiles(){
   const all=[...fileRows,...shareRows].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
   const select=q("#fileFilter"),search=q("#fileSearch");
   const render=()=>{
-    const f=select?.value||"all",term=(search?.value||"").trim().toLowerCase();
+    const f=select?.value||"all",term=readSearchValue(search).trim().toLowerCase();
     let data=f==="all"?all:all.filter(x=>x.category===f);
     if(term)data=data.filter(x=>{
       const hay=[x.title,x.description,x.file_name,x.external_url,x.publisher_name,labFileTypeName(x.category),x._source==="share"?"资料分享":"资料库"].filter(Boolean).join(" ").toLowerCase();
@@ -1887,7 +1896,7 @@ async function loadTeamMemberOptions(resetSelection=false){
   }).join(""):'<div class="empty">当前没有正式成员。</div>';
 
   const filter=()=>{
-    const key=(search?.value||"").trim().toLowerCase();
+    const key=readSearchValue(search).trim().toLowerCase();
     let shown=0;
     box.querySelectorAll(".teamMemberChoice").forEach(el=>{
       const ok=!key||(el.dataset.search||"").includes(key);
@@ -1897,7 +1906,7 @@ async function loadTeamMemberOptions(resetSelection=false){
     let empty=q("#teamMemberSearchEmpty");
     if(!shown&&rows.length){
       if(!empty){empty=document.createElement("div");empty.id="teamMemberSearchEmpty";empty.className="teamMemberSearchEmpty";box.appendChild(empty)}
-      empty.textContent='没有找到匹配“'+(search?.value||"")+'”的正式成员';
+      empty.textContent='没有找到匹配“'+readSearchValue(search)+'”的正式成员';
       empty.classList.remove("hidden");
     }else if(empty)empty.classList.add("hidden");
   };
@@ -1906,7 +1915,7 @@ async function loadTeamMemberOptions(resetSelection=false){
     if(x.checked)teamMemberSelection.add(x.value);else teamMemberSelection.delete(x.value);
     renderPreview();
   }));
-  if(search){search.oninput=filter;search.value="";}
+  if(search){search.oninput=filter;clearSearchValue(search);}
   renderPreview();
   filter();
 }
@@ -1915,7 +1924,7 @@ function applyProgressFeedSearch(){
   const clear=q("#progressFeedSearchClear");
   const summary=q("#progressFeedSearchResult");
   if(!input)return;
-  const keyword=input.value.trim().toLowerCase();
+  const keyword=readSearchValue(input).trim().toLowerCase();
   const personalCards=[...document.querySelectorAll("#progressFeed .progressCard")];
   const teamCards=[...document.querySelectorAll("#teamProgressFeed .teamProgressCard")];
   const filterCards=cards=>{
@@ -1940,7 +1949,7 @@ function bindProgressFeedSearch(){
   const input=q("#progressFeedSearch"),clear=q("#progressFeedSearchClear");
   if(!input)return;
   input.oninput=applyProgressFeedSearch;
-  if(clear)clear.onclick=()=>{input.value="";applyProgressFeedSearch();input.focus()};
+  if(clear)clear.onclick=()=>{clearSearchValue(input);applyProgressFeedSearch();input.focus()};
   applyProgressFeedSearch();
 }
 async function loadTeamProgressFeed(){
@@ -2211,7 +2220,7 @@ async function initProjects(){
     const searchInput=q("#projectDirectorySearch");
     const meta=q("#projectSearchMeta");
     const normalize=s=>String(s||"").normalize("NFKC").trim().toLowerCase();
-    const tokens=normalize(searchInput?.value).split(/\s+/).filter(Boolean);
+    const tokens=normalize(readSearchValue(searchInput)).split(/\s+/).filter(Boolean);
     const type=q("#projectDirectoryType")?.value||"",mode=q("#projectDirectoryMode")?.value||"",status=q("#projectDirectoryStatus")?.value||"",scope=q("#projectDirectoryScope")?.value||"";
     const linkedId=searchInput?.dataset.projectId||"";
     const filtered=Boolean(tokens.length||type||mode||status||scope||linkedId);
@@ -2307,7 +2316,7 @@ async function initProjects(){
 
   const renderPicker=(selectedIds=new Set())=>{
     if(!picker)return;
-    const key=(search?.value||"").trim().toLowerCase();
+    const key=readSearchValue(search).trim().toLowerCase();
     const rows=memberRows.filter(m=>!key||([m.full_name,m.major].join(" ").toLowerCase().includes(key)));
     picker.innerHTML=rows.length?rows.map(m=>'<label class="memberPick"><input type="checkbox" class="projectMemberCheck" value="'+esc(m.id)+'" '+(selectedIds.has(m.id)?'checked':'')+'><span><b>'+esc(m.full_name||"成员")+'</b> <small class="projectMeta">'+esc(m.major||"")+'</small></span></label>').join(""):'<div class="empty">没有匹配成员</div>';
   };
@@ -2338,7 +2347,7 @@ async function initProjects(){
       if(isPersonal){pendingNames=[];renderPending()}
     };
     q("#projectMode").onchange=toggle;toggle();
-    if(search){search.value="";search.oninput=()=>renderPicker(new Set([...picker.querySelectorAll(".projectMemberCheck:checked")].map(i=>i.value)))}
+    if(search){clearSearchValue(search);search.oninput=()=>renderPicker(new Set([...picker.querySelectorAll(".projectMemberCheck:checked")].map(i=>i.value)))}
     q("#projectDialog").showModal();
   };
   const projectDirectorySearch=q("#projectDirectorySearch");
@@ -2351,7 +2360,7 @@ async function initProjects(){
   const directoryFilters=["#projectDirectoryType","#projectDirectoryMode","#projectDirectoryStatus","#projectDirectoryScope"];
   for(const selector of directoryFilters){const el=q(selector);if(el)el.onchange=()=>{clearProjectLocation();renderProjects()}}
   if(q("#projectDirectoryReset"))q("#projectDirectoryReset").onclick=()=>{
-    clearProjectLocation();if(projectDirectorySearch)projectDirectorySearch.value="";
+    clearProjectLocation();clearSearchValue(projectDirectorySearch);
     for(const selector of directoryFilters){const el=q(selector);if(el)el.value=""}
     renderProjects();
   };
@@ -3626,6 +3635,7 @@ async function enforceRememberLoginPolicy(){
 }
 async function runPage(){if(page==="home")return initHome();if(page==="works")return initWorks();if(page==="exams")return initExams();if(page==="tutorials")return initTutorials();if(page==="files")return initFiles();if(page==="progress")return initProgress();if(page==="submit")return initSubmit();if(page==="mine")return initMine();if(page==="profile")return initProfile();if(page==="projects")return initProjects();if(page==="admin")return initAdmin()}
 renderChrome();
+guardSearchInputs();
 void flushStorageCleanupQueue();
 window.addEventListener("online",()=>{void flushStorageCleanupQueue()});
 setStartupSplashStatus("正在恢复账号状态…");
