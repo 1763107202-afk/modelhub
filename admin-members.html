@@ -85,19 +85,71 @@ html body{background:var(--wb-page)!important;color:var(--wb-ink)!important}
 #adminView .compactPageHero>p{font-size:12px!important;color:var(--wb-sub)!important;max-width:920px}
 #adminView .statusbar .pill{background:var(--wb-panel)!important;border:1px solid var(--wb-line)!important;color:var(--wb-sub)!important}
 #adminView .stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 10px}
-#adminView .stats .stat{min-height:100px;padding:13px 15px;background:var(--wb-panel)!important;border-color:var(--wb-line)!important;border-radius:9px}
-#adminView .stats .stat>span{font-size:12px!important;color:var(--wb-sub)!important;font-weight:600}
-#adminView .stats .stat b{font-size:31px!important;color:var(--wb-ink)!important;line-height:1.1;margin:7px 0 5px}
-#adminView .stats .stat small{color:var(--wb-sub)!important;font-size:11px!important}
-#adminView .stats .competitionMetric{border-top:3px solid var(--wb-accent)!important;padding-top:11px}
-#adminView .stats .assessmentMetric{border-top:3px solid var(--wb-green)!important;padding-top:11px}
-#adminView .storageStrip{gap:0;border:1px solid var(--wb-line);border-radius:9px;background:var(--wb-panel);margin:0 0 14px}
-#adminView .storageStrip .stat{background:transparent!important;border:0!important;border-radius:0;min-height:60px;padding:9px 14px;box-shadow:none!important}
-#adminView .storageStrip .stat+ .stat{border-left:1px solid var(--wb-line)!important}
-#adminView .storageStrip .stat b{font-size:18px!important;color:var(--wb-ink)!important}
-#adminView .storageStrip .storageTrack{height:4px;background:var(--wb-soft)!important;display:block!important;overflow:hidden}
-#adminView #storageBar{display:block!important;min-width:0!important;max-width:100%!important;height:100%!important;background:var(--wb-accent)!important;box-shadow:none!important}
-#adminView .storageStrip .stat small,#adminView .storageStrip .stat span{color:var(--wb-sub)!important;font-size:11px!important}
+#adminView .stats .stat,
+#adminView .storageStrip .stat {
+  padding: 13px 15px;
+  background: var(--wb-panel) !important;
+  border: 1px solid var(--wb-line) !important;
+  border-radius: 9px;
+  box-shadow: none !important;
+}
+#adminView .stats .stat {
+  min-height: 100px;
+}
+#adminView .stats .stat > span,
+#adminView .storageStrip .storageStatTop > span {
+  color: var(--wb-sub) !important;
+  font-size: 12px !important;
+  font-weight: 600;
+}
+#adminView .stats .stat b,
+#adminView .storageStrip .stat b {
+  color: var(--wb-ink) !important;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+#adminView .stats .stat b {
+  font-size: 31px !important;
+  margin: 7px 0 5px;
+}
+#adminView .stats .stat small,
+#adminView .storageStrip .stat small {
+  color: var(--wb-sub) !important;
+  font-size: 11px !important;
+}
+#adminView .storageStrip {
+  gap: 10px;
+  margin: 0 0 14px;
+}
+#adminView .storageStrip .stat {
+  min-height: 76px;
+  gap: 6px 12px;
+}
+#adminView .storageStrip .storageStatTop {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+#adminView .storageStrip .stat b {
+  font-size: 22px !important;
+  align-self: center;
+}
+#adminView .storageStrip .storageTrack {
+  height: 5px;
+  background: var(--wb-soft) !important;
+  display: block !important;
+  overflow: hidden;
+}
+#adminView .storageStrip .storageTrack > i {
+  display: block !important;
+  width: 0;
+  max-width: 100%;
+  height: 100% !important;
+  background: var(--wb-accent) !important;
+  box-shadow: none !important;
+}
+#adminView .storageStrip .storageTrack > i.is-over {
+  background: var(--wb-amber) !important;
+}
 #adminView .workspace{border-color:var(--wb-line)!important;background:var(--wb-panel)!important;border-radius:10px}
 #adminView .workspaceHead{padding:14px 16px 8px}
 #adminView .toolbar{padding:0 16px 12px;grid-template-columns:minmax(200px,1.5fr) minmax(130px,1fr) minmax(115px,.7fr) minmax(150px,.9fr) auto auto;align-items:center}
@@ -132,7 +184,7 @@ html[data-theme="light"] #adminView #exportBtn{background:#255eab!important;colo
 #adminView .tablewrap>table tbody tr:hover{background:var(--wb-soft)!important}
 @media(max-width:1200px){#adminView .toolbar{grid-template-columns:repeat(3,minmax(0,1fr))}#adminView .toolbar #searchInput{grid-column:auto}}
 @media(max-width:800px){#adminView .stats{grid-template-columns:repeat(2,minmax(0,1fr))}#adminView .stats .assessmentMetric{grid-column:1/-1}#adminView .toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}#adminView .toolbar #searchInput{grid-column:1/-1}#adminView .tablewrap{max-height:65vh}}
-@media(max-width:560px){#adminView .storageStrip .stat+ .stat{border-left:0!important;border-top:1px solid var(--wb-line)!important}#adminView .tablewrap>table td:first-child,#adminView .tablewrap>table th:first-child{background:var(--wb-panel)!important}#adminView .tablewrap>table th:first-child{z-index:5}}
+@media(max-width:560px){#adminView .stats .stat b{font-size:27px!important}#adminView .tablewrap>table td:first-child,#adminView .tablewrap>table th:first-child{background:var(--wb-panel)!important}#adminView .tablewrap>table th:first-child{z-index:5}}
 </style></head>
 <body>
 <header class="top">
@@ -168,8 +220,8 @@ html[data-theme="light"] #adminView #exportBtn{background:#255eab!important;colo
     <div class="stat assessmentMetric"><span>个人与团队均按期人数</span><b id="periodProgressCount">—</b><small id="periodProgressHint">最近 14 天 · 正式及竞赛成员去重</small></div>
   </section>
   <section class="storageStrip" aria-label="存储状态">
-    <div class="stat storageStat"><div class="storageStatTop"><span>七牛云实时存储</span><button id="qiniuStorageOpen" class="storageDetailBtn" type="button">管理 ›</button></div><b id="qiniuRealtimePercent">—</b><small id="qiniuRealtimeHint">正在读取七牛云实时用量…</small></div>
-    <div class="stat storageStat"><div class="storageStatTop"><span>Supabase 存储占用率</span><button id="storageHealthOpen" class="storageDetailBtn" type="button">查看详情 ›</button></div><b id="storagePercent">—</b><small id="storageHint">正在统计 Supabase Storage 1 GiB 空间。</small><div class="storageTrack"><i id="storageBar"></i></div></div>
+    <div class="stat storageStat"><div class="storageStatTop"><span>七牛云实时存储</span><button id="qiniuStorageOpen" class="storageDetailBtn" type="button">管理 ›</button></div><b id="qiniuRealtimePercent">—</b><small id="qiniuRealtimeHint">正在读取七牛云实时用量…</small><div class="storageTrack" aria-hidden="true"><i id="qiniuRealtimeBar"></i></div></div>
+    <div class="stat storageStat"><div class="storageStatTop"><span>Supabase 存储占用率</span><button id="storageHealthOpen" class="storageDetailBtn" type="button">查看详情 ›</button></div><b id="storagePercent">—</b><small id="storageHint">正在统计 Supabase Storage 1 GiB 空间。</small><div class="storageTrack" aria-hidden="true"><i id="storageBar"></i></div></div>
   </section>
 
   <section class="workspace" aria-label="成员名单">
@@ -317,6 +369,9 @@ const q=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=v=>v?new Date(v).toLocaleString("zh-CN",{hour12:false}):"—";
 const bytes=n=>{const v=Number(n||0);if(v<1024)return v+" B";if(v<1024**2)return (v/1024).toFixed(1)+" KiB";if(v<1024**3)return (v/1024**2).toFixed(1)+" MiB";return (v/1024**3).toFixed(2)+" GiB"};
+function formatUsagePercent(percent){
+  return percent.toFixed(percent >= 10 ? 1 : 2)+"%";
+}
 function renderAdminMetrics(row){
   if(!row)return;
   state.metrics=row;
@@ -327,7 +382,7 @@ function renderAdminMetrics(row){
   q("#periodProgressHint").textContent="最近 "+days+" 天 · 更新率 "+(formalMembers?(updatedMembers/formalMembers*100).toFixed(1):"—")+"%";
   const used=Number(row.storage_used_bytes||0),limit=Number(row.storage_limit_bytes||1073741824),remaining=Number(row.storage_remaining_bytes||Math.max(limit-used,0));
   const pct=Math.max(0,Math.min(100,Number(row.storage_used_percent||0)));
-  q("#storagePercent").textContent=pct.toFixed(pct>=10?1:2)+"%";
+  q("#storagePercent").textContent=formatUsagePercent(pct);
   q("#storageHint").textContent="已用 "+bytes(used)+" · 剩余 "+bytes(remaining)+" / 1 GiB";
   q("#storageBar").style.width=pct+"%";
   const storageOpen=q("#storageHealthOpen");if(storageOpen)storageOpen.classList.toggle("hidden",isDeputyAdmin());
@@ -403,6 +458,7 @@ let qiniuRealtimeData=null;
 function renderQiniuStorage(data){
   qiniuRealtimeData=data||null;
   if(!data){
+    q("#qiniuRealtimeBar").style.width="0%";
     q("#qiniuRealtimePercent").textContent="—";
     q("#qiniuRealtimeHint").textContent="七牛云实时统计暂时不可用";
     return;
@@ -411,10 +467,13 @@ function renderQiniuStorage(data){
   const freeQuota=Number(data.freeQuotaBytes||10*1024*1024*1024);
   const over=Boolean(data.overFreeQuota)||used>freeQuota;
   const overage=Number(data.overageBytes??Math.max(used-freeQuota,0));
-  q("#qiniuRealtimePercent").textContent=bytes(used);
-  q("#qiniuRealtimeHint").textContent=over
-    ?"已超过免费额度 "+bytes(overage)+" · 当前可能产生存储费用"
-    :"当前仍在七牛免费额度内";
+  const pct = freeQuota > 0 ? used / freeQuota * 100 : 0;
+  q("#qiniuRealtimePercent").textContent = formatUsagePercent(pct);
+  const balance = over ? "超额 "+bytes(overage) : "剩余 "+bytes(Math.max(0, freeQuota-used));
+  q("#qiniuRealtimeHint").textContent = "已用 "+bytes(used)+" · "+balance+" / "+bytes(freeQuota);
+  const bar = q("#qiniuRealtimeBar");
+  bar.style.width = Math.min(100, Math.max(0, pct))+"%";
+  bar.classList.toggle("is-over", over);
   q("#qiniuStoragePercent").textContent=bytes(used);
   q("#qiniuStorageUsedHint").textContent=over
     ?"免费额度 10 GiB · 已超出 "+bytes(overage)
@@ -449,7 +508,7 @@ async function loadQiniuStorage(){
     renderQiniuStorage(r.data||{});
   }catch(err){
     console.error("七牛云实时统计失败",err);
-    q("#qiniuRealtimePercent").textContent="—";
+    renderQiniuStorage(null);
     q("#qiniuRealtimeHint").textContent="实时统计失败，点击“管理”重试";
         if(status)status.textContent="读取失败："+(err?.message||String(err));
   }finally{
@@ -1025,6 +1084,6 @@ q("#exportBtn").onclick=async()=>{
 supabase.auth.onAuthStateChange(async(_event,session)=>{state.user=session?.user||null;if(!state.user)showLogin()});
 await enter();
 </script>
-<script src="./cache-loader.js?v=2026.12.03.teacher-label" data-app="false"></script>
+<script src="./cache-loader.js?v=2026.12.03.project-progress" data-app="false"></script>
 </body>
 </html>

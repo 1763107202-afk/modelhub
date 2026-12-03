@@ -2829,6 +2829,18 @@ function projectTypeName(t){
 function projectStatusName(s){
   return ({active:"进行中",paused:"暂停",completed:"已完成",archived:"已归档"})[s]||"进行中";
 }
+
+function renderProjectCompletion(project){
+  const value = project.status === "completed" ? 100 : project.progress_percent;
+  if (!Number.isInteger(value) || value < 0 || value > 100) {
+    return '<div class="projectCompletion projectCompletionEmpty">'+
+      '<div class="projectCompletionLabel"><span>完成度</span><strong>未填写</strong></div>'+
+      '<div class="projectCompletionBar" aria-hidden="true"></div></div>';
+  }
+  return '<div class="projectCompletion">'+
+    '<div class="projectCompletionLabel"><span>完成度</span><strong>'+value+'%</strong></div>'+
+    '<progress class="projectCompletionBar" max="100" value="'+value+'" aria-label="项目完成度"></progress></div>';
+}
 let __projectDirectoryCache=[];
 async function fetchProjectDirectory(force=false){
   if(!force&&__projectDirectoryCache.length)return __projectDirectoryCache;
@@ -3047,12 +3059,22 @@ async function initProjects(){
   if(gate)gate.innerHTML="";
   if(content)content.classList.remove("hidden");
 
-  let projects,membersReq;
+  let projects, membersReq;
+  let progressEnabled = false;
   try{
-    [projects,membersReq]=await Promise.all([
-      fetchProjectDirectory(true),
+    const [directory, formalMembers] = await Promise.all([
+      supabase.rpc("get_project_directory_v3"),
       fetchFormalMemberDirectoryOnce()
     ]);
+    membersReq = formalMembers;
+    if (directory.error?.code === "PGRST202") {
+      projects = await fetchProjectDirectory(true);
+    } else {
+      if (directory.error) throw directory.error;
+      projects = directory.data || [];
+      __projectDirectoryCache = projects;
+      progressEnabled = true;
+    }
   }catch(err){
     const box=q("#projectGrid");
     if(box)showModuleRetry(box,"项目加载失败："+(err?.message||String(err)),"projects",()=>initProjects());
@@ -3095,6 +3117,7 @@ async function initProjects(){
       return '<article class="projectCardV2"><div class="projectTopV2"><div><span class="statusTag '+statusClass+'">'+esc(projectStatusName(x.status))+'</span><h3>'+esc(x.name)+'</h3><div class="projectMeta">'+esc(projectTypeName(x.project_type))+' · '+(x.project_mode==="personal"?"个人项目":"团队项目")+' · 负责人：'+esc(x.leader_name||"成员")+'</div></div></div>'+
       (x.description?'<p class="projectDesc">'+esc(x.description)+'</p>':'')+
       '<div class="projectMembersV2">'+members.map(n=>'<span class="projectChip">'+esc(n)+'</span>').join("")+pending.map(n=>'<span class="projectChip pending">'+esc(n)+' · 未注册</span>').join("")+'</div>'+
+      (progressEnabled ? renderProjectCompletion(x) : '')+
       '<div class="projectStats"><div class="projectStat"><span>当前阶段</span><b>'+esc(x.stage||"未填写")+'</b></div><button class="projectStat projectProgressBtn" type="button" data-id="'+esc(x.id)+'" data-kind="personal"><span>个人进度</span><b>'+esc(x.personal_progress_count||0)+' 条</b></button><button class="projectStat projectProgressBtn" type="button" data-id="'+esc(x.id)+'" data-kind="team"><span>队伍进度</span><b>'+esc(x.team_progress_count||0)+' 条</b></button></div>'+
       '<div class="actions"><a class="btn sec" href="./progress.html?project='+encodeURIComponent(x.id)+'">更新进度</a><a class="btn ghost" href="./member.html?id='+encodeURIComponent(x.leader_id||state.user.id)+'">负责人主页</a>'+(canJoin?'<button class="btn pri joinProject" data-id="'+esc(x.id)+'">加入项目</button>':'')+(canManage(x)?'<button class="btn ghost editProject" data-id="'+esc(x.id)+'">编辑</button><button class="btn danger deleteProject" data-id="'+esc(x.id)+'">删除</button>':'')+'</div></article>';
     }).join(""):(filtered?'<div class="empty">没有符合当前搜索或筛选条件的项目，请尝试调整条件或重置。</div>':'<div class="empty">目前还没有项目。可以新建竞赛、仿真论文、科研、专利、机械设计或课程设计项目。</div>');
@@ -3184,6 +3207,9 @@ async function initProjects(){
     q("#projectMode").value=x?.project_mode||"personal";
     q("#projectStatus").value=x?.status||"active";
     q("#projectStage").value=x?.stage||"";
+    q("#projectProgressField").classList.toggle("hidden", !progressEnabled);
+    q("#projectProgressPercent").disabled = !progressEnabled;
+    q("#projectProgressPercent").value = x?.status === "completed" ? 100 : (x?.progress_percent ?? "");
     q("#projectDescription").value=x?.description||"";
     const ids=new Set(x?.member_ids||[state.user.id]);
     if(!ids.size)ids.add(state.user.id);
@@ -3218,9 +3244,17 @@ async function initProjects(){
   q("#projectCancel").onclick=()=>q("#projectDialog").close();
   q("#projectForm").onsubmit=async e=>{
     e.preventDefault();
+    const form = e.currentTarget;
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit.disabled) return;
     const mode=q("#projectMode").value;
     const ids=mode==="team"?[...q("#projectMemberPicker").querySelectorAll(".projectMemberCheck:checked")].map(i=>i.value):[state.user.id];
-    const r=await supabase.rpc("save_project_v2",{
+    const input = q("#projectProgressPercent");
+    const percent = input.value === "" ? null : input.valueAsNumber;
+    if (progressEnabled && percent !== null && (!Number.isInteger(percent) || percent < 0 || percent > 100)) {
+      return toast("项目完成度须为 0 到 100 之间的整数");
+    }
+    const payload = {
       p_id:q("#projectId").value||null,
       p_name:q("#projectName").value.trim(),
       p_project_type:q("#projectType").value,
@@ -3230,12 +3264,19 @@ async function initProjects(){
       p_status:q("#projectStatus").value,
       p_member_ids:ids,
       p_pending_member_names:mode==="team"?pendingNames:[]
-    });
-    if(r.error)return toast("项目保存失败："+r.error.message);
-    q("#projectDialog").close();
-    __projectDirectoryCache=[];
-    toast("项目已保存");
-    await initProjects();
+    };
+    if (progressEnabled) payload.p_progress_percent = percent;
+    submit.disabled = true;
+    try {
+      const r = await supabase.rpc(progressEnabled ? "save_project_v3" : "save_project_v2", payload);
+      if (r.error) return toast("项目保存失败："+r.error.message);
+      q("#projectDialog").close();
+      __projectDirectoryCache=[];
+      toast("项目已保存");
+      await initProjects();
+    } finally {
+      submit.disabled = false;
+    }
   };
   renderProjects();
 }
