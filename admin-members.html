@@ -497,7 +497,7 @@ function render(){
   };
   const actionCount=m=>{
     let count=isDeputyAdmin()?2:3; // 副管理员仅主页+作业；完整管理者另含编辑
-    if(canFullyManageMembers()&&m.membership_status==="freshman")count+=1;
+    if(canFullyManageMembers()&&m.membership_status==="freshman")count+=2;
     if(state.profile?.role==="super_admin"&&m.role!=="super_admin")count+=1;
     if(state.profile?.role==="super_admin"&&m.id!==state.user?.id)count+=1;
     if(state.profile?.role==="super_admin"&&m.role!=="super_admin"&&m.id!==state.user?.id)count+=1
@@ -541,7 +541,7 @@ function render(){
       '<td>'+(m.membership_status==="freshman"
         ? (latest?'<b>'+esc(latest.exams?.title||"未关联试卷")+'</b><div class="muted">新生作业 · '+fmt(latest.created_at)+'</div>':'<span class="muted">暂无作业</span>')
         : (latestProgress?'<b>'+esc(latestProgress._kind==="team"?(latestProgress.competition_name||"队伍进度已更新"):(latestProgress.current_progress||"个人进度已更新"))+'</b><div class="muted">'+(latestProgress._kind==="team"?"队伍进度 · ":"个人进度 · ")+fmt(latestProgress.created_at)+'</div>':'<b>初始进度周期</b><div class="muted">'+fmt(initialProgressReference(m))+'</div>'))+'</td>'+
-      '<td><div class="actions"><a class="btn ghost" href="./member.html?id='+encodeURIComponent(m.id)+'">主页</a><a class="btn pri" href="./member-submissions.html?id='+encodeURIComponent(m.id)+'">作业</a>'+(isDeputyAdmin()?"":('<button class="btn sec teacherNoticeBtn" data-id="'+esc(m.id)+'">🔔 提醒 / 评语</button><button class="btn sec editBtn" data-id="'+esc(m.id)+'">编辑资料</button>'+(m.membership_status==="freshman"?'<button class="btn pri promoteBtn" data-id="'+esc(m.id)+'">转为正式成员</button>':"")+(state.profile?.role==="super_admin"&&m.role!=="super_admin"?'<button class="btn '+(m.role==="admin"?"danger":"pri")+' roleBtn" data-id="'+esc(m.id)+'" data-role="'+esc(m.role)+'">'+(m.role==="admin"?"取消副管理员":"设为管理")+'</button>':"")+(state.profile?.role==="super_admin"&&m.id!==state.user?.id?'<button class="btn sec resetPwdBtn" data-id="'+esc(m.id)+'">重置密码</button>':"")+(state.profile?.role==="super_admin"&&m.role!=="super_admin"&&m.id!==state.user?.id?'<button class="btn danger kickBtn" data-id="'+esc(m.id)+'">踢出成员</button>':"")))+'</div></td>'+
+      '<td><div class="actions"><a class="btn ghost" href="./member.html?id='+encodeURIComponent(m.id)+'">主页</a><a class="btn pri" href="./member-submissions.html?id='+encodeURIComponent(m.id)+'">作业</a>'+(isDeputyAdmin()?"":('<button class="btn sec teacherNoticeBtn" data-id="'+esc(m.id)+'">🔔 提醒 / 评语</button><button class="btn sec editBtn" data-id="'+esc(m.id)+'">编辑资料</button>'+(m.membership_status==="freshman"?'<button class="btn pri promoteBtn" data-id="'+esc(m.id)+'" data-category="formal">转为正式成员</button><button class="btn sec promoteBtn" data-id="'+esc(m.id)+'" data-category="competition">转为竞赛成员</button>':"")+(state.profile?.role==="super_admin"&&m.role!=="super_admin"?'<button class="btn '+(m.role==="admin"?"danger":"pri")+' roleBtn" data-id="'+esc(m.id)+'" data-role="'+esc(m.role)+'">'+(m.role==="admin"?"取消副管理员":"设为管理")+'</button>':"")+(state.profile?.role==="super_admin"&&m.id!==state.user?.id?'<button class="btn sec resetPwdBtn" data-id="'+esc(m.id)+'">重置密码</button>':"")+(state.profile?.role==="super_admin"&&m.role!=="super_admin"&&m.id!==state.user?.id?'<button class="btn danger kickBtn" data-id="'+esc(m.id)+'">踢出成员</button>':"")))+'</div></td>'+
     '</tr>';
   }).join("");
   q("#empty").classList.toggle("hidden",state.filtered.length>0);
@@ -559,7 +559,7 @@ function render(){
     const updated=Number(state.metrics.progress_updated_members||0);
     q("#periodProgressHint").textContent="最近 "+Number(state.metrics.period_days||14)+" 天 · 更新率 "+(formalMembers?(updated/formalMembers*100).toFixed(1):"0.0")+"%";
   }
-  document.querySelectorAll(".editBtn").forEach(b=>b.onclick=()=>openEdit(b.dataset.id));document.querySelectorAll(".promoteBtn").forEach(b=>b.onclick=()=>promoteMember(b.dataset.id));document.querySelectorAll(".roleBtn").forEach(b=>b.onclick=()=>toggleRole(b.dataset.id,b.dataset.role));document.querySelectorAll(".resetPwdBtn").forEach(b=>b.onclick=()=>openPasswordReset(b.dataset.id));document.querySelectorAll(".kickBtn").forEach(b=>b.onclick=()=>kickMember(b.dataset.id));document.querySelectorAll(".teacherNoticeBtn").forEach(b=>b.onclick=()=>openTeacherNotice(b.dataset.id));
+  document.querySelectorAll(".editBtn").forEach(b=>b.onclick=()=>openEdit(b.dataset.id));document.querySelectorAll(".promoteBtn").forEach(b=>b.onclick=()=>promoteMember(b.dataset.id,b.dataset.category));document.querySelectorAll(".roleBtn").forEach(b=>b.onclick=()=>toggleRole(b.dataset.id,b.dataset.role));document.querySelectorAll(".resetPwdBtn").forEach(b=>b.onclick=()=>openPasswordReset(b.dataset.id));document.querySelectorAll(".kickBtn").forEach(b=>b.onclick=()=>kickMember(b.dataset.id));document.querySelectorAll(".teacherNoticeBtn").forEach(b=>b.onclick=()=>openTeacherNotice(b.dataset.id));
 }
 function openDetail(id){
   const m=state.members.find(x=>x.id===id), arr=state.subs.filter(x=>x.user_id===id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
@@ -569,14 +569,22 @@ function openDetail(id){
   document.querySelectorAll(".memberDl").forEach(b=>b.onclick=async()=>{const key=b.dataset.p||"";if(key.startsWith("submissions/")){const q=await supabase.functions.invoke("qiniu-https-route-check",{body:{key,action:"download"}});if(q.error||!q.data?.url)return alert("七牛云下载链接生成失败");window.open(q.data.url,"_blank","noopener");return}const r=await supabase.storage.from("submissions").createSignedUrl(key,120);if(r.error)return alert("下载失败："+r.error.message);window.open(r.data.signedUrl,"_blank")});
   q("#detailDialog").showModal();
 }
-async function promoteMember(id){
+async function promoteMember(id,category="formal"){
   const target=state.members.find(x=>x.id===id);if(!target)return;
   if(!canFullyManageMembers())return alert("只有主管理员或指导老师可以修改成员状态");
-  if(target.membership_status!=="freshman")return;
-  if(!confirm("确定将 "+(target.full_name||target.email)+" 转为正式成员吗？"))return;
-  const r=await supabase.from("profiles").update({membership_status:"formal",formal_since:new Date().toISOString()}).eq("id",id);
-  if(r.error){alert("成员状态修改失败："+r.error.message);return}
-  await loadAdminData();
+  if(target.membership_status!=="freshman"||!["formal","competition"].includes(category))return;
+  const competition=category==="competition",label=competition?"竞赛成员":"正式成员";
+  if(!confirm("确定将 "+(target.full_name||target.email)+" 转为"+label+"吗？转为后将纳入14天进度考核。"))return;
+  const buttons=[...document.querySelectorAll(".promoteBtn")].filter(b=>b.dataset.id===id);
+  buttons.forEach(b=>b.disabled=true);
+  try{
+    const r=await supabase.from("profiles").update({membership_status:"formal",competition_member:competition,formal_since:new Date().toISOString()}).eq("id",id).eq("membership_status","freshman").select("id,membership_status,competition_member").maybeSingle();
+    if(r.error)throw r.error;
+    if(!r.data){alert("成员身份可能已被其他管理员修改，请核对最新状态。");await loadAdminData();return}
+    if(r.data.membership_status!=="formal"||r.data.competition_member!==competition)throw new Error("身份校验未通过");
+    await loadAdminData();
+  }catch(e){alert("成员状态修改失败："+(e.message||String(e)))}
+  finally{buttons.forEach(b=>b.disabled=false)}
 }
 function openPasswordReset(id){
   if(state.profile?.role!=="super_admin")return alert("只有主管理员可以重置成员密码");
@@ -923,6 +931,6 @@ q("#exportBtn").onclick=async()=>{
 supabase.auth.onAuthStateChange(async(_event,session)=>{state.user=session?.user||null;if(!state.user)showLogin()});
 await enter();
 </script>
-<script src="./cache-loader.js?v=2026.11.23.progress-independent-14d" data-app="false"></script>
+<script src="./cache-loader.js?v=2026.12.03.competition-promote" data-app="false"></script>
 </body>
 </html>
