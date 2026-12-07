@@ -1268,3 +1268,22 @@ html[data-theme="light"] body[data-page="messages"] .messageSentSummary{color:#6
  body[data-page="messages"] .messageSentFilters button{width:100%;min-width:0;min-height:44px;padding:8px 5px;font-size:12px}
  body[data-page="messages"] .messageSentSummary{margin:0 0 11px;font-size:11px}
 }
+
+/* Compact grouped menu: four equal desktop columns, two columns on mobile. */
+.siteHeader .uxMorePanel{box-sizing:border-box;gap:12px;align-items:start;padding:14px;border-radius:14px}
+.siteHeader .uxMoreGroup{gap:3px;min-width:0}
+.siteHeader .uxMoreGroupTitle{font-size:12px;line-height:1.45;margin:0 0 4px;padding:4px 8px;letter-spacing:0}
+.siteHeader .uxMoreGroup>a{box-sizing:border-box;min-height:36px;padding:8px 9px!important;font-size:13px;line-height:1.4;border:1px solid transparent;border-radius:8px}
+.siteHeader .uxMoreGroup #adminNav:not(.hidden){margin-top:2px;border-top:1px solid #36516d;border-radius:8px;padding-top:8px!important}
+html[data-theme="light"] .siteHeader .uxMoreGroup #adminNav:not(.hidden){border-top-color:#dce5ee}
+@media(min-width:721px){
+ .siteHeader .uxNavMore[open]>.uxMorePanel{position:fixed;top:var(--ux-more-top,110px);left:var(--ux-more-left,16px);right:auto;width:min(680px,calc(100vw - 28px));max-width:calc(100vw - 28px);grid-template-columns:repeat(4,minmax(0,1fr));max-height:var(--ux-more-height,65vh);overflow-y:auto;z-index:150;box-shadow:0 16px 36px #0004}
+ .siteHeader .uxMoreGroup+.uxMoreGroup{border-left:1px solid #ffffff12;padding-left:9px}
+ html[data-theme="light"] .siteHeader .uxMoreGroup+.uxMoreGroup{border-left-color:#e8eef4}
+}
+@media(max-width:720px){
+ .siteHeader .uxMorePanel{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:10px}
+ .siteHeader .uxMoreGroup{padding:0 0 8px;border-bottom:0}
+ .siteHeader .uxMoreGroup>a{min-height:42px!important;padding:9px 8px!important}
+ .siteHeader .uxMoreGroupTitle{font-size:12px}
+}

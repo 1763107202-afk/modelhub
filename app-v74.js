@@ -391,7 +391,8 @@ function renderChrome(){
     const groups=[
       {title:"实验室与成果",files:new Set(["lab.html","works.html"])},
       {title:"学习与任务",files:new Set(["exams.html","submit.html","mine.html"])},
-      {title:"个人与工具",files:new Set(["profile.html","messages.html","download.html","notify-settings.html"])}
+      {title:"个人与工具",files:new Set(["profile.html","messages.html","download.html","notify-settings.html"])},
+      {title:"实验室服务",files:new Set(["cashbook.html","print-center.html","admin.html"])}
     ];
     const placed=new Set();
     groups.forEach((group,index)=>{
@@ -419,7 +420,18 @@ function renderChrome(){
       more.classList.add("uxMoreHasActive");
       summary.setAttribute("aria-label","当前页面位于更多模块，展开菜单");
     }
-    more.addEventListener("toggle",()=>summary.setAttribute("aria-expanded",String(more.open)));
+    const placeMorePanel=()=>{
+      if(!more.open||window.innerWidth<=720)return;
+      const r=summary.getBoundingClientRect(),w=Math.min(680,window.innerWidth-28);
+      const left=Math.max(14,Math.min(r.right-w,window.innerWidth-w-14));
+      const top=Math.max(8,r.bottom+8);
+      panel.style.setProperty("--ux-more-left",left+"px");
+      panel.style.setProperty("--ux-more-top",top+"px");
+      panel.style.setProperty("--ux-more-height",Math.max(100,window.innerHeight-top-16)+"px");
+    };
+    more.addEventListener("toggle",()=>{summary.setAttribute("aria-expanded",String(more.open));placeMorePanel()});
+    window.addEventListener("resize",placeMorePanel);
+    window.addEventListener("scroll",placeMorePanel,{passive:true,capture:true});
     summary.setAttribute("aria-expanded","false");
     more.append(summary,panel);topNav.append(more);
     panel.addEventListener("click",event=>{if(event.target.closest("a"))more.open=false});
