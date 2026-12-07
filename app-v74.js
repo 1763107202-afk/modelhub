@@ -116,7 +116,7 @@ const state={user:null,profile:null,authz:null};
 let __passwordChangeReauthBusy=false;
 const teamMemberSelection=new Set();
 const teamMemberDirectory=new Map();
-const THEME_KEY="justLabTokyoV2Theme";
+const THEME_KEY="justLabThemePreference20261207";
 const REMEMBER_LOGIN_KEY="justLabTokyoV2RememberLogin";
 const SESSION_LOGIN_KEY="justLabTokyoV2SessionLogin";
 const progressSignedUrlCache=new Map();
@@ -206,17 +206,15 @@ function runWhenIdle(fn,timeout=1400){
   else setTimeout(task,450);
 }
 function preferredTheme(){
-  try{
-    const saved=localStorage.getItem(THEME_KEY);
-    if(saved==="light"||saved==="dark")return saved;
-  }catch(_e){}
-  return globalThis.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark";
+  let saved="light";try{if(localStorage.getItem(THEME_KEY)==="dark")saved="dark"}catch(_e){}
+  rememberTheme(saved);return saved;
 }
+function rememberTheme(theme){try{localStorage.setItem(THEME_KEY,theme);localStorage.setItem("justLabTheme",theme);localStorage.setItem("justLabTokyoV2Theme",theme)}catch(_e){}}
 function applyTheme(theme,save=false){
   const next=theme==="light"?"light":"dark";
   document.documentElement.dataset.theme=next;
   document.documentElement.style.colorScheme=next;
-  if(save){try{localStorage.setItem(THEME_KEY,next)}catch(_e){}}
+  if(save)rememberTheme(next);
   const btn=q("#themeToggle");
   if(btn){
     const hint=next==="light"?"切换为深色模式":"切换为浅色模式";
