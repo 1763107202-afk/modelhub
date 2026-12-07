@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Lab print worker for a local CUPS queue. Runs without a service-role key."""
 import argparse
-import base64
-import contextlib
 import fcntl
 import getpass
 import hashlib
@@ -17,9 +15,10 @@ import threading
 import time
 import urllib.request
 import urllib.error
-import cups
+from urllib.parse import urlsplit
 
 ROOT = "https://qqkudaaxudxbfyeepyqw.supabase.co/rest/v1/rpc/"
+QINIU_PRINT_FUNCTION = "https://qqkudaaxudxbfyeepyqw.supabase.co/functions/v1/lab-print-qiniu"
 PUBLIC_KEY = "sb_publishable_Fc_a5wM_PDh_FsaCW2UjzQ_oI98Dhef"
 MAX_BYTES = 5 * 1024 * 1024
 MAX_PAGES = 100
@@ -31,8 +30,48 @@ def rpc(name, data, timeout=35):
     with urllib.request.urlopen(req, timeout=timeout) as res:
         return json.load(res)
 
+
+def print_function(action, data, timeout=35):
+    payload = {**data, "action": action}
+    req = urllib.request.Request(QINIU_PRINT_FUNCTION, data=json.dumps(payload).encode(),
+        headers={"apikey": PUBLIC_KEY, "Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=timeout) as res:
+        return json.load(res)
+
+
+def qiniu_download_url(value):
+    parsed = urlsplit(value)
+    if (
+        parsed.scheme != "https" or parsed.port not in (None, 443)
+        or parsed.username is not None or parsed.password is not None
+        or not re.fullmatch(r"s3\.[a-z0-9-]+\.qiniucs\.com", parsed.hostname or "")
+        or parsed.path in ("", "/") or parsed.fragment
+    ):
+        raise ValueError("七牛云下载链接无效")
+    return parsed.geturl()
+
+
+def download_qiniu_pdf(value, destination):
+    request = urllib.request.Request(qiniu_download_url(value), headers={"Accept-Encoding": "identity"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        length = response.headers.get("Content-Length")
+        if length and int(length) > MAX_BYTES:
+            raise ValueError("PDF 文件超过 5 MiB")
+        remaining = MAX_BYTES
+        with open(destination, "xb") as file:
+            while data := response.read(min(65536, remaining + 1)):
+                remaining -= len(data)
+                if remaining < 0:
+                    raise ValueError("PDF 文件超过 5 MiB")
+                file.write(data)
+    with open(destination, "rb") as file:
+        if file.read(5) != b"%PDF-":
+            raise ValueError("七牛云文件不是有效 PDF")
+
+
 def check_queue(printer):
     try:
+        import cups
         c = cups.Connection()
         a = c.getPrinterAttributes(name=printer)
         reasons = a.get("printer-state-reasons", [])
@@ -67,7 +106,7 @@ def job_state(conn, jid):
     if isinstance(reasons, str): reasons = [reasons]
     return int(a.get("job-state", 0)), [str(x) for x in reasons]
 
-def process(job, printer, tmp_root):
+def process(job, printer, tmp_root, download=download_qiniu_pdf):
     jid = None
     attempted_spool = False
     terminal = False
@@ -75,23 +114,20 @@ def process(job, printer, tmp_root):
     detail = "未进入打印队列"
     path = None
     try:
-        data = base64.b64decode(job["file"], validate=False)
-        if not data.startswith(b"%PDF-") or not 0 < len(data) <= MAX_BYTES:
-            raise ValueError("PDF 文件格式或大小无效")
         copies = int(job["copies"])
         if not 1 <= copies <= 5:
             raise ValueError("打印份数无效")
+        file_url = str(job.get("url") or "")
         with tempfile.TemporaryDirectory(prefix="lab-print-", dir=tmp_root) as temp:
             path = os.path.join(temp, "job.pdf")
-            with open(path, "xb") as f:
-                f.write(data)
-            del data
+            download(file_url, path)
             pages = pdf_pages(path)
             if pages * copies > MAX_PAGES:
                 raise ValueError("单任务总页数超过100页")
             opts = {"media": "iso_a4_210x297mm", "copies": str(copies),
                     "sides": "two-sided-long-edge" if job["duplex"] else "one-sided",
                     "print-color-mode": "color" if job["color"] else "monochrome"}
+            import cups
             conn = cups.Connection()
             attempted_spool = True
             jid = conn.printFile(printer, path, "Lab print " + str(job["id"]), opts)
@@ -136,7 +172,7 @@ def process(job, printer, tmp_root):
         result = "unknown" if attempted_spool else "failed"
         detail = "打印服务异常，可能已经提交到设备，请人工核对。" if attempted_spool else "文件校验或打印准备失败。"
     finally:
-        job.pop("file", None)
+        job.pop("url", None)
         source_removed = not path or not os.path.exists(path)
         if not source_removed:
             try:
@@ -170,7 +206,7 @@ def heartbeat_loop(args, token, stop, ready):
         except Exception as e:
             ready.clear()
             print("心跳失败:", type(e).__name__, flush=True)
-        stop.wait(20)
+        stop.wait(30)
 
 def main():
     p = argparse.ArgumentParser(description="实验室独立 CUPS 打印主机")
@@ -195,18 +231,27 @@ def main():
         thread = threading.Thread(target=heartbeat_loop, args=(args, token, stop, ready), daemon=True)
         thread.start()
         print("打印主机已启动；等待网站主管理员启用。", flush=True)
+        next_cleanup = 0.0
         try:
             while not stop.is_set():
+                if time.monotonic() >= next_cleanup:
+                    next_cleanup = time.monotonic() + 120
+                    try:
+                        cleaned = print_function("cleanup", {"token": token}, timeout=45)
+                        if cleaned.get("checked"):
+                            print("七牛云清理:", cleaned.get("cleaned", 0), "/", cleaned.get("checked"), flush=True)
+                    except Exception as e:
+                        print("七牛云清理异常:", type(e).__name__, flush=True)
                 if not ready.wait(3):
                     continue
                 try:
-                    job = rpc("lab_print_claim", {"p_token": token}, timeout=40).get("job")
+                    job = print_function("claim", {"token": token}, timeout=45).get("job")
                 except Exception as e:
                     print("领取任务异常:", type(e).__name__, flush=True)
                     stop.wait(5)
                     continue
                 if not job:
-                    stop.wait(3)
+                    stop.wait(15)
                     continue
                 result, detail, cleaned = process(job, args.printer, args.tmp_dir)
                 payload = {"p_token": token, "p_id": job["id"], "p_lease": job["lease"],

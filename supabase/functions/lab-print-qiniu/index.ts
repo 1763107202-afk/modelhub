@@ -1,0 +1,283 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+import {
+  MAX_PRINT_BYTES,
+  normalizeQiniuRegion,
+  printObjectKey,
+  signQiniuS3Url,
+  signQiniuUploadToken,
+} from "./core.ts";
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization,apikey,x-client-info,content-type",
+  "Access-Control-Allow-Methods": "POST,OPTIONS",
+  "Cache-Control": "private, no-store",
+};
+
+const json = (value: unknown, status = 200) =>
+  new Response(JSON.stringify(value), {
+    status,
+    headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" },
+  });
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+type QiniuConfig = {
+  url: string;
+  serviceKey: string;
+  accessKey: string;
+  secretKey: string;
+  bucket: string;
+};
+
+function config(): QiniuConfig {
+  const value = {
+    url: Deno.env.get("SUPABASE_URL") || "",
+    serviceKey: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "",
+    accessKey: Deno.env.get("QINIU_ACCESS_KEY") || "",
+    secretKey: Deno.env.get("QINIU_SECRET_KEY") || "",
+    bucket: Deno.env.get("QINIU_BUCKET") || "",
+  };
+  if (Object.values(value).some((item) => !item)) throw new Error("七牛云打印服务未配置");
+  return value;
+}
+
+async function rpc(
+  name: string,
+  payload: Record<string, unknown>,
+  bearer?: string,
+): Promise<unknown> {
+  const cfg = config();
+  const response = await fetch(cfg.url + "/rest/v1/rpc/" + encodeURIComponent(name), {
+    method: "POST",
+    headers: {
+      apikey: cfg.serviceKey,
+      Authorization: bearer || "Bearer " + cfg.serviceKey,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(15000),
+  });
+  const text = await response.text();
+  let body: Record<string, unknown> = {};
+  try {
+    body = text ? JSON.parse(text) : {};
+  } catch (_error) {
+    throw new Error("打印服务返回了无效响应");
+  }
+  if (!response.ok) {
+    throw new Error(String(body.message || body.error || "打印服务请求失败"));
+  }
+  return body;
+}
+
+async function authenticatedUser(req: Request): Promise<{ id: string; bearer: string }> {
+  const bearer = req.headers.get("Authorization") || "";
+  if (!bearer.startsWith("Bearer ")) throw new Response("请登录后提交打印任务", { status: 401 });
+  const cfg = config();
+  const admin = createClient(cfg.url, cfg.serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const auth = await admin.auth.getUser(bearer.slice(7));
+  if (auth.error || !auth.data.user) throw new Response("登录状态已失效", { status: 401 });
+  return { id: auth.data.user.id, bearer };
+}
+
+const regionCache = new Map<string, string>();
+
+async function qiniuRegion(cfg: QiniuConfig): Promise<string> {
+  const cached = regionCache.get(cfg.bucket);
+  if (cached) return cached;
+  const query = new URL("https://uc.qiniuapi.com/v4/query");
+  query.searchParams.set("ak", cfg.accessKey);
+  query.searchParams.set("bucket", cfg.bucket);
+  const response = await fetch(query, { signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw new Error("七牛云区域查询失败");
+  const payload = await response.json();
+  const region = normalizeQiniuRegion(String(payload?.hosts?.[0]?.region || ""));
+  regionCache.set(cfg.bucket, region);
+  return region;
+}
+
+async function signedObjectUrl(
+  cfg: QiniuConfig,
+  method: "GET" | "HEAD" | "DELETE",
+  key: string,
+  expires = 1800,
+) {
+  return signQiniuS3Url({
+    method,
+    accessKey: cfg.accessKey,
+    secretKey: cfg.secretKey,
+    bucket: cfg.bucket,
+    key,
+    region: await qiniuRegion(cfg),
+    expires,
+  });
+}
+
+async function verifyUploadedPdf(cfg: QiniuConfig, key: string, expectedSize: number) {
+  const head = await fetch(await signedObjectUrl(cfg, "HEAD", key), {
+    method: "HEAD",
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!head.ok) throw new Error("七牛云文件不存在或尚不可用");
+  const size = Number(head.headers.get("content-length") || 0);
+  if (!Number.isSafeInteger(size) || size !== expectedSize || size < 5 || size > MAX_PRINT_BYTES) {
+    throw new Error("七牛云文件大小与提交参数不一致");
+  }
+  const prefixResponse = await fetch(await signedObjectUrl(cfg, "GET", key), {
+    headers: { Range: "bytes=0-4" },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!prefixResponse.ok) throw new Error("无法验证七牛云 PDF 文件");
+  const prefix = new Uint8Array(await prefixResponse.arrayBuffer());
+  if (new TextDecoder().decode(prefix) !== "%PDF-") throw new Error("七牛云文件不是有效 PDF");
+  return size;
+}
+
+async function deleteObject(cfg: QiniuConfig, key: string): Promise<boolean> {
+  if (!key) return true;
+  try {
+    const response = await fetch(await signedObjectUrl(cfg, "DELETE", key), {
+      method: "DELETE",
+      signal: AbortSignal.timeout(15000),
+    });
+    return response.ok || response.status === 404;
+  } catch (_error) {
+    return false;
+  }
+}
+
+async function handle(req: Request): Promise<Response> {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json({ error: "只支持 POST" }, 405);
+  const body = await req.json().catch(() => ({}));
+  const action = String(body.action || "");
+  const cfg = config();
+
+  if (action === "prepare") {
+    const user = await authenticatedUser(req);
+    const id = String(body.id || "");
+    const name = String(body.name || "");
+    const size = Number(body.size);
+    if (!UUID.test(id) || !/\.pdf$/i.test(name) || !Number.isSafeInteger(size)) {
+      return json({ error: "打印文件参数无效" }, 400);
+    }
+    const prepared = await rpc("lab_print_prepare_qiniu", {
+      p_id: id,
+      p_name: name,
+      p_size: size,
+      p_copies: Number(body.copies),
+      p_duplex: Boolean(body.duplex),
+      p_color: Boolean(body.color),
+      p_code: String(body.code || ""),
+    }, user.bearer) as Record<string, unknown>;
+    const key = printObjectKey(user.id, id);
+    if (prepared.status === "queued" || prepared.status === "claimed") {
+      return json({ ...prepared, key, committed: true });
+    }
+    const deadline = Math.floor(Date.now() / 1000) + 600;
+    const token = await signQiniuUploadToken({
+      accessKey: cfg.accessKey,
+      secretKey: cfg.secretKey,
+      bucket: cfg.bucket,
+      key,
+      size,
+      deadline,
+    });
+    return json({
+      ...prepared,
+      key,
+      committed: false,
+      token,
+      uploadUrl: "https://upload.qiniup.com",
+      expiresAt: deadline,
+    });
+  }
+
+  if (action === "commit") {
+    const user = await authenticatedUser(req);
+    const id = String(body.id || "");
+    const key = String(body.key || "");
+    const size = Number(body.size);
+    if (!UUID.test(id) || key !== printObjectKey(user.id, id) || !Number.isSafeInteger(size)) {
+      return json({ error: "七牛云文件路径无效" }, 400);
+    }
+    const actualSize = await verifyUploadedPdf(cfg, key, size);
+    return json(await rpc("lab_print_commit_qiniu", {
+      p_id: id,
+      p_key: key,
+      p_size: actualSize,
+    }, user.bearer));
+  }
+
+  if (action === "abort" || action === "cancel") {
+    const user = await authenticatedUser(req);
+    const id = String(body.id || "");
+    if (!UUID.test(id)) return json({ error: "任务编号无效" }, 400);
+    const cancelled = await rpc("lab_print_cancel_qiniu", { p_id: id }, user.bearer) as {
+      key?: string;
+    };
+    const cleaned = await deleteObject(cfg, String(cancelled.key || ""));
+    await rpc("lab_print_qiniu_mark_cleaned", { p_id: id, p_cleaned: cleaned }, user.bearer);
+    return json({ ok: true, id, cloudCleanup: cleaned });
+  }
+
+  if (action === "claim") {
+    const token = String(body.token || "");
+    if (!/^[0-9a-f]{64}$/.test(token)) return json({ error: "打印主机凭据无效" }, 403);
+    const claimed = await rpc("lab_print_claim_qiniu", { p_token: token }) as {
+      job?: Record<string, unknown> | null;
+    };
+    if (!claimed.job) return json({ job: null });
+    const key = String(claimed.job.object_key || "");
+    if (!/^lab-print\/[0-9a-f-]+\/[0-9a-f-]+\.pdf$/i.test(key)) {
+      return json({ error: "七牛云对象路径无效" }, 502);
+    }
+    return json({
+      job: {
+        ...claimed.job,
+        url: await signedObjectUrl(cfg, "GET", key, 1800),
+      },
+    });
+  }
+
+  if (action === "cleanup") {
+    const token = String(body.token || "");
+    if (!/^[0-9a-f]{64}$/.test(token)) return json({ error: "打印主机凭据无效" }, 403);
+    const pending = await rpc("lab_print_qiniu_cleanup_claim", { p_token: token });
+    const items = Array.isArray(pending) ? pending : [];
+    let cleaned = 0;
+    for (const item of items) {
+      const id = String(item?.id || "");
+      const key = String(item?.object_key || "");
+      const ok = /^lab-print\//.test(key) && await deleteObject(cfg, key);
+      if (ok) cleaned += 1;
+      if (UUID.test(id)) {
+        await rpc("lab_print_qiniu_cleanup_done", {
+          p_token: token,
+          p_id: id,
+          p_cleaned: ok,
+        });
+      }
+    }
+    return json({ ok: true, checked: items.length, cleaned });
+  }
+
+  return json({ error: "未知操作" }, 400);
+}
+
+Deno.serve(async (req) => {
+  try {
+    return await handle(req);
+  } catch (error) {
+    if (error instanceof Response) {
+      return json({ error: (await error.text()) || "请求未通过校验" }, error.status);
+    }
+    console.error("lab-print-qiniu", error instanceof Error ? error.message : "unknown");
+    return json({ error: error instanceof Error ? error.message : "七牛云打印服务异常" }, 500);
+  }
+});

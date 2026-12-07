@@ -1,10 +1,11 @@
 
+import {cancelPrintTask,uploadPrintPdfToQiniu} from "./print-qiniu-transfer.js?v=2026.12.07.qiniu-light";
+
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const printer='<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 15h12v6H6zM18 12h1"/></svg>';
 const states={queued:"等待打印",claimed:"处理中",completed:"队列报告完成",failed:"失败",unknown:"待人工核对",expired:"等待超时",cancelled:"已取消"};
 const notes={pending:"尚未入队",queued:"已进入QQ通知队列",no_binding:"未绑定或未授权QQ通知",retry:"等待通知重试"};
 const fmt=v=>v?new Date(v).toLocaleString("zh-CN",{timeZone:"Asia/Shanghai",hour12:false}):"—";
-const read64=file=>new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=()=>reject(new Error("文件读取失败"));r.onload=()=>resolve(String(r.result).split(",")[1]);r.readAsDataURL(file)});
 let serial=0;
 let timer=null;
 export async function mountPrintCenter(root,api,userId){
@@ -27,13 +28,13 @@ export async function mountPrintCenter(root,api,userId){
  }
  function update(){
   if(!alive()||!status)return;
-  const can=!!status.authorized&&!!status.accepting&&!busy,live=!!status.online,ready=!!status.queue_available;
+  const authorized=!!status.authorized&&!busy,live=!!status.online,ready=!!status.queue_available;
   $("#pcState").textContent=live?(ready?"主机在线 · 队列可用":"主机在线 · 队列异常"):(status.device_confirmed?"设备已接通 · 主机未联机":"暂未接通");
   $("#pcState").classList.toggle("pc-online",live&&ready);
   $("#pcDeviceDetail").textContent=live?(status.printer_label||"打印队列"):(status.paired?"等待主机心跳":"待配置主机连接");
   $("#pcAccess").textContent=status.authorized?"已拥有打印权限":"当前账号未获打印授权";
-  $("#pcNotice").textContent=!status.authorized?"请联系主管理员授权。":!live?"打印主机离线，暂不接收文件。":!ready?"打印队列暂不可用。":!status.enabled?"打印服务尚未启用，请联系主管理员。":!status.accepting?"主机尚未通过完整配置检查。":"仅接受 PDF，5 MiB 以内、1–5 份、单任务最多 100 页。请输入现场打印码。";
-  $("#pcFile").disabled=!can;$("#pcCopies").disabled=!can;$("#pcCode").disabled=!can;$("#pcSides").disabled=!can;$("#pcColor").disabled=!can;$("#pcSubmit").disabled=!can;
+  $("#pcNotice").textContent=!status.authorized?"请联系主管理员授权。":!live?"打印主机离线，暂不接收文件。":!ready?"打印队列暂不可用。":!status.enabled?"打印服务尚未启用，请联系主管理员。":!status.accepting?"主机尚未通过完整配置检查。":"仅接受 PDF，5 MiB 以内、1–5 份、单任务最多 100 页。文件直传七牛云，请输入现场打印码。";
+  $("#pcFile").disabled=!authorized;$("#pcCopies").disabled=!authorized;$("#pcCode").disabled=!authorized;$("#pcSides").disabled=!authorized;$("#pcColor").disabled=!authorized;$("#pcSubmit").disabled=!authorized;
   $("#pcSides").querySelector('[value="duplex"]').disabled=!status.duplex;
   $("#pcColor").querySelector('[value="color"]').disabled=!status.color;
   if(!status.duplex)$("#pcSides").value="single";
@@ -48,18 +49,28 @@ export async function mountPrintCenter(root,api,userId){
  }
  function render(){
   if(!alive())return;
-  root.innerHTML='<section class="pc-panel pc-device"><div class="pc-device-info"><div class="pc-icon">'+printer+'</div><div><h2>实验室打印机</h2><p class="pc-muted" id="pcDeviceDetail">正在读取…</p></div></div><span class="pc-state" id="pcState">正在读取…</span><button class="btn sec" id="pcRefresh" type="button">刷新状态</button></section><div class="pc-layout"><section class="pc-panel"><div class="pc-head"><div><h2>提交打印</h2><p class="pc-muted" id="pcAccess"></p></div></div><form id="pcPrintForm"><div class="pc-upload">'+printer+'<strong>上传打印文件</strong><p class="pc-muted">PDF · 最大 5 MiB</p><input type="file" id="pcFile" accept=".pdf,application/pdf" required></div><div class="pc-fields"><label>纸张<select disabled><option>A4</option></select></label><label>份数<input id="pcCopies" type="number" value="1" min="1" max="5" required></label><label>打印方式<select id="pcSides"><option value="single">单面</option><option value="duplex">双面</option></select></label><label>色彩<select id="pcColor"><option value="mono">黑白</option><option value="color">彩色</option></select></label><label class="pc-code-label">现场打印码<input id="pcCode" type="text" maxlength="12" pattern="[0-9a-fA-F]{12}" autocomplete="off" spellcheck="false" placeholder="请输入现场主机显示的12位打印码" required></label></div><div class="pc-notice" id="pcNotice"></div><p class="pc-status" id="pcMessage" role="status"></p><button class="btn pri" id="pcSubmit" type="submit">提交打印</button></form></section><section class="pc-panel"><h2 style="margin-top:0;font-size:19px">使用说明</h2><ol class="pc-rules"><li>主管理员授予打印权限后，在实验室获取现场打印码。</li><li>选择 PDF 文件与打印设置，提交后由主机自动领取。</li><li>任务结束后自动删除云端临时文件，主机按打印队列配置清理本地文件，只保留文字记录。</li><li>已绑定并授权QQ私聊的成员会收到结果通知；以打印机现场出纸为最终确认。</li></ol><p class="pc-muted">遇到任务状态不明时不会自动重复打印，请先到实验室核对。</p></section></div><section class="pc-panel pc-history"><div class="pc-head"><div><h2>'+(status.supervisor?"打印记录（全部成员）":"我的打印记录")+'</h2><p class="pc-muted">最近100条 · 不提供文件下载</p></div></div><div id="pcHistory"></div></section>'+
+  root.innerHTML='<section class="pc-panel pc-device"><div class="pc-device-info"><div class="pc-icon">'+printer+'</div><div><h2>实验室打印机</h2><p class="pc-muted" id="pcDeviceDetail">正在读取…</p></div></div><span class="pc-state" id="pcState">正在读取…</span><button class="btn sec" id="pcRefresh" type="button">刷新状态</button></section><div class="pc-layout"><section class="pc-panel"><div class="pc-head"><div><h2>提交打印</h2><p class="pc-muted" id="pcAccess"></p></div></div><form id="pcPrintForm"><div class="pc-upload">'+printer+'<strong>上传打印文件</strong><p class="pc-muted">PDF · 最大 5 MiB</p><input type="file" id="pcFile" accept=".pdf,application/pdf" required></div><div class="pc-fields"><label>纸张<select disabled><option>A4</option></select></label><label>份数<input id="pcCopies" type="number" value="1" min="1" max="5" required></label><label>打印方式<select id="pcSides"><option value="single">单面</option><option value="duplex">双面</option></select></label><label>色彩<select id="pcColor"><option value="mono">黑白</option><option value="color">彩色</option></select></label><label class="pc-code-label">现场打印码<input id="pcCode" type="text" maxlength="12" pattern="[0-9a-fA-F]{12}" autocomplete="off" spellcheck="false" placeholder="请输入现场主机显示的12位打印码" required></label></div><div class="pc-notice" id="pcNotice"></div><p class="pc-status" id="pcMessage" role="status"></p><button class="btn pri" id="pcSubmit" type="submit">提交打印</button></form></section><section class="pc-panel"><h2 style="margin-top:0;font-size:19px">使用说明</h2><ol class="pc-rules"><li>主管理员授予打印权限后，在实验室获取现场打印码。</li><li>PDF 直接上传到七牛云，任务信息单独写入网站，避免文件经过网站数据库。</li><li>打印主机直接从七牛云下载，完成后清理云端与主机临时文件，只保留文字记录。</li><li>已绑定并授权QQ私聊的成员会收到结果通知；以打印机现场出纸为最终确认。</li></ol><p class="pc-muted">遇到任务状态不明时不会自动重复打印，请先到实验室核对。</p></section></div><section class="pc-panel pc-history"><div class="pc-head"><div><h2>'+(status.supervisor?"打印记录（全部成员）":"我的打印记录")+'</h2><p class="pc-muted">最近100条 · 不提供文件下载</p></div></div><div id="pcHistory"></div></section>'+
   (status.supervisor?'<section class="pc-panel pc-admin"><div class="pc-head"><div><h2>打印主机连接</h2><p class="pc-muted">主管理员专用</p></div><div class="pc-toolbar"><button id="pcEnable" class="btn pri" type="button"></button><button id="pcPair" class="btn sec" type="button"></button></div></div><p class="pc-muted" id="pcHeartbeat"></p><p class="pc-muted">主机程序：<a href="https://github.com/1763107202-afk/modelhub/tree/main/tools/print-host" target="_blank" rel="noopener noreferrer">下载及安装说明</a>。配对凭据仅显示一次，请勿公开。</p><p class="pc-status" id="pcAdminMessage" role="status"></p><div id="pcSecret" hidden><label>连接凭据<input id="pcSecretValue" class="pc-search" type="password" readonly autocomplete="off"></label><div class="pc-toolbar"><button id="pcReveal" class="btn ghost" type="button">显示</button><button id="pcCopy" class="btn sec" type="button">复制凭据</button></div></div></section><section class="pc-panel pc-admin"><div class="pc-head"><div><h2>打印权限管理</h2><p class="pc-muted">仅主管理员可以授权或撤销打印权限</p></div><span class="pc-muted" id="pcPermissionCount"></span></div><input class="pc-search" type="search" id="pcSearch" maxlength="100" autocomplete="off" placeholder="搜索成员姓名或专业" aria-label="搜索成员"><div class="pc-memberlist" id="pcMembers"></div></section>':"");
   $("#pcRefresh").onclick=()=>{if(!busy)void refresh(true)};
   $("#pcFile").onchange=()=>{submission=null;say("")};
   $("#pcPrintForm").onsubmit=async e=>{
-   e.preventDefault();if(!status?.authorized||!status.accepting||busy||!alive())return;
+   e.preventDefault();if(!status?.authorized||busy||!alive())return;
    const file=$("#pcFile").files[0],copies=Number($("#pcCopies").value),duplex=$("#pcSides").value==="duplex",color=$("#pcColor").value==="color",code=$("#pcCode").value.trim().toLowerCase();
    if(!file||!file.name.toLowerCase().endsWith(".pdf")||file.size<5||file.size>5*1024*1024||file.name.length>180||!Number.isInteger(copies)||copies<1||copies>5||!/^[0-9a-f]{12}$/.test(code)){say("请选择有效的5 MiB以内PDF，确认份数和现场打印码。",true);return;}
    const key=[file.name,file.size,file.lastModified,copies,duplex,color].join("|");
    if(!submission||submission.key!==key)submission={key,id:crypto.randomUUID()};
    busy=true;update();say("正在上传并登记任务…");
-   try{const data=await read64(file);if(!alive())return;const r=await rpc("lab_print_submit",{p_id:submission.id,p_name:file.name,p_data:data,p_copies:copies,p_duplex:duplex,p_color:color,p_code:code});if(!r?.ok)throw Error("未确认提交结果");if(!alive())return;submission=null;$("#pcPrintForm").reset();say("已提交任务："+(states[r.status]||r.status));}
+   try{
+    const r=await uploadPrintPdfToQiniu({
+      api,
+      file,
+      job:{id:submission.id,copies,duplex,color,code},
+      onProgress:value=>{if(alive())say("正在直传七牛云 "+value+"%…")},
+    });
+    if(!r?.ok)throw Error("未确认提交结果");
+    if(!alive())return;
+    submission=null;$("#pcPrintForm").reset();say("已提交任务："+(states[r.status]||r.status));
+   }
    catch(err){if(alive())say((err.message||String(err))+"。若网络异常，请勿重新选择文件，直接重试以保留任务编号。",true);}
    finally{busy=false;if(alive()){update();void refresh(false)}}
   };
@@ -94,8 +105,8 @@ export async function mountPrintCenter(root,api,userId){
    if(status.supervisor&&(withMembers||!members.length))members=await rpc("lab_print_members");
    if(!alive())return;
    if(!$("#pcPrintForm")||changed)render();else{update();if(withMembers&&status.supervisor)list();}
-  }catch(err){if(!alive())return;if($("#pcPrintForm")){status.accepting=false;update();say("状态读取失败，已关闭提交入口："+(err.message||String(err)),true)}else{root.innerHTML='<p class="notice"></p><button class="btn sec" id="pcRetry" type="button">重试</button>';root.querySelector("p").textContent="打印中心读取失败："+(err.message||String(err));$("#pcRetry").onclick=()=>void refresh(true)}}
-  finally{refreshing=false}
+  }catch(err){if(!alive())return;if($("#pcPrintForm")){status.accepting=false;update();say("状态读取失败，提交时仍会重新校验主机："+(err.message||String(err)),true)}else{root.innerHTML='<p class="notice"></p><button class="btn sec" id="pcRetry" type="button">重试</button>';root.querySelector("p").textContent="打印中心读取失败："+(err.message||String(err));$("#pcRetry").onclick=()=>void refresh(true)}}
+  finally{refreshing=false;scheduleRefresh()}
  }
  root.onclick=async e=>{
   const b=e.target.closest("[data-member]"),c=e.target.closest("[data-cancel]");
@@ -106,10 +117,20 @@ export async function mountPrintCenter(root,api,userId){
    finally{busy=false;if(alive()){list();update();void refresh(false)}}
   }else if(c&&!busy&&alive()&&window.confirm("确定取消尚未领取的任务并删除文件？")){
    busy=true;update();
-   try{await rpc("lab_print_cancel",{p_id:c.dataset.cancel});say("已取消任务并删除云端临时文件")}
+   try{await cancelPrintTask({api,id:c.dataset.cancel});say("已取消任务，七牛云临时文件正在清理")}
    catch(err){say(err.message||String(err),true)}
    finally{busy=false;if(alive()){update();void refresh(false)}}
   }
  };
- await refresh(true);if(alive())timer=setInterval(()=>{if(alive()&&!busy)void refresh(false)},15000);
+  function scheduleRefresh(){
+    clearTimeout(timer);
+    if(!alive())return;
+    const active=(status?.history||[]).some(j=>["queued","claimed"].includes(j.status));
+    if(!active)return;
+    timer=setTimeout(async()=>{
+      if(alive()&&!busy&&!document.hidden)await refresh(false);
+      scheduleRefresh();
+    },30000);
+  }
+  await refresh(true);
 }

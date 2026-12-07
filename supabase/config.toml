@@ -1,0 +1,4 @@
+project_id = "qqkudaaxudxbfyeepyqw"
+
+[functions.lab-print-qiniu]
+verify_jwt = false
