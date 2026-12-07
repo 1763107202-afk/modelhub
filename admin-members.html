@@ -57,7 +57,7 @@ html[data-theme="light"] .storageHealthDetails>summary{color:#486783}
 /* Unified standalone logo frame */
 .brand img{background:#fff!important;border:1px solid rgba(86,121,158,.18)!important;box-shadow:0 8px 22px rgba(4,17,31,.18)!important;padding:4px!important}
 </style><link rel="stylesheet" data-cache-managed href="./theme-v3.css">
-<script src="./theme-init-v2.js?v=20260924-1910"></script><style>.compactPageHero{padding:18px 0 12px!important}.compactPageHero h1{font-size:clamp(23px,2.5vw,29px)!important;line-height:1.25!important;margin:0 0 5px!important}.compactPageHero>p{font-size:13px!important;line-height:1.55!important;margin:0!important;max-width:980px}.compactPageHero .statusbar,.compactPageHero .meta{margin-top:9px!important}@media(max-width:720px){.compactPageHero{padding:12px 0 9px!important}.compactPageHero h1{font-size:22px!important}.compactPageHero>p{font-size:12px!important}}</style><style>
+<script src="./theme-init-v2.js?v=2026.12.07.light-default"></script><style>.compactPageHero{padding:18px 0 12px!important}.compactPageHero h1{font-size:clamp(23px,2.5vw,29px)!important;line-height:1.25!important;margin:0 0 5px!important}.compactPageHero>p{font-size:13px!important;line-height:1.55!important;margin:0!important;max-width:980px}.compactPageHero .statusbar,.compactPageHero .meta{margin-top:9px!important}@media(max-width:720px){.compactPageHero{padding:12px 0 9px!important}.compactPageHero h1{font-size:22px!important}.compactPageHero>p{font-size:12px!important}}</style><style>
 :root{--ma-bg:#0a111c;--ma-surface:#111c2b;--ma-line:#28374a;--ma-muted:#a0b1c4;--ma-accent:#80b6ff;--ma-green:#82d0b1}
 html[data-theme="light"]{--ma-bg:#f1f4f8;--ma-surface:#fff;--ma-line:#d7e1ec;--ma-muted:#536d86;--ma-accent:#2765ad;--ma-green:#24775a}
 body{background:var(--ma-bg)}.wrap{width:min(1540px,calc(100% - 48px))}.topin{min-height:64px}.brand img{width:42px;height:42px;box-shadow:none!important}.brand{font-weight:700}
@@ -571,9 +571,9 @@ const state={user:null,profile:null,members:[],subs:[],progress:[],teamProgress:
 function canFullyManageMembers(){return state.profile?.role==="super_admin"||state.profile?.progress_exempt===true}
 function isDeputyAdmin(){return state.profile?.role==="admin"&&!state.profile?.progress_exempt}
 
-const THEME_KEY="justLabTokyoV2Theme";
-function preferredTheme(){try{const saved=localStorage.getItem(THEME_KEY);if(saved==="light"||saved==="dark")return saved}catch(_e){}return matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark"}
-function applyTheme(theme,save=false){const next=theme==="light"?"light":"dark";document.documentElement.dataset.theme=next;document.documentElement.style.colorScheme=next;if(save){try{localStorage.setItem(THEME_KEY,next)}catch(_e){}}const btn=q("#themeToggle");if(btn)btn.innerHTML=next==="light"?'☾ <span class="themeLabel">深色</span>':'☀ <span class="themeLabel">浅色</span>'}
+const THEME_KEY="justLabThemePreference20261207";
+function preferredTheme(){try{const saved=localStorage.getItem(THEME_KEY);if(saved==="light"||saved==="dark")return saved}catch(_e){}return "light"}
+function applyTheme(theme,save=false){const next=theme==="light"?"light":"dark";document.documentElement.dataset.theme=next;document.documentElement.style.colorScheme=next;if(save){try{localStorage.setItem(THEME_KEY,next);localStorage.setItem("justLabTheme",next);localStorage.setItem("justLabTokyoV2Theme",next)}catch(_e){}}const btn=q("#themeToggle");if(btn)btn.innerHTML=next==="light"?'☾ <span class="themeLabel">深色</span>':'☀ <span class="themeLabel">浅色</span>'}
 applyTheme(preferredTheme());
 
 function showLogin(msg=""){
@@ -1090,6 +1090,6 @@ q("#exportBtn").onclick=async()=>{
 supabase.auth.onAuthStateChange(async(_event,session)=>{state.user=session?.user||null;if(!state.user)showLogin()});
 await enter();
 </script>
-<script src="./cache-loader.js?v=2026.12.03.search-autofill" data-app="false"></script>
+<script src="./cache-loader.js?v=2026.12.07.light-default" data-app="false"></script>
 </body>
 </html>
