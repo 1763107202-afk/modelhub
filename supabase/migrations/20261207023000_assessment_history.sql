@@ -84,7 +84,7 @@ create constraint trigger assessment_capture_team after insert or update of crea
 create constraint trigger assessment_capture_member after insert or delete or update of membership_status,formal_since,progress_exempt on public.profiles deferrable initially deferred for each row execute function private.assessment_history_capture();
 create constraint trigger assessment_capture_roster after insert or delete or update of joined_at,member_id,project_id on public.project_members deferrable initially deferred for each row execute function private.assessment_history_capture();
 create constraint trigger assessment_capture_project after insert or delete or update of status,project_mode,leader_id,name on public.projects deferrable initially deferred for each row execute function private.assessment_history_capture();
-create function public.get_assessment_history(p_kind text default null,p_from timestamptz default null,p_to timestamptz default null,p_limit integer default 200,p_before_id bigint default null)
+create function public.get_assessment_history(p_kind text default null,p_from timestamptz default null,p_to timestamptz default null,p_limit integer default 200,p_before_id bigint default null,p_member uuid default null)
 returns table(id bigint,kind text,member_id uuid,project_id uuid,subject_name text,leader_id uuid,member_snapshot jsonb,reference_at timestamptz,deadline_at timestamptz,status text,submitted_at timestamptz,closed_at timestamptz,observed_at timestamptz)
 language sql stable security definer set search_path='' as $$
  select h.id,h.kind,h.member_id,h.project_id,h.subject_name,h.leader_id,h.member_snapshot,h.reference_at,h.deadline_at,
@@ -92,11 +92,11 @@ language sql stable security definer set search_path='' as $$
  h.submitted_at,h.closed_at,h.observed_at
  from private.assessment_history h where auth.uid() is not null and
  (private.is_admin() or h.member_id=auth.uid())
- and (p_kind is null or h.kind=p_kind) and (p_from is null or h.deadline_at>=p_from)
+ and (p_member is null or h.member_id=p_member) and (p_kind is null or h.kind=p_kind) and (p_from is null or h.deadline_at>=p_from)
  and (p_to is null or h.deadline_at<p_to) and (p_before_id is null or h.id<p_before_id)
  order by h.id desc limit greatest(1,least(coalesce(p_limit,200),500))
 $$;
-revoke all on function public.get_assessment_history(text,timestamptz,timestamptz,integer,bigint) from public,anon;
-grant execute on function public.get_assessment_history(text,timestamptz,timestamptz,integer,bigint) to authenticated;
+revoke all on function public.get_assessment_history(text,timestamptz,timestamptz,integer,bigint,uuid) from public,anon;
+grant execute on function public.get_assessment_history(text,timestamptz,timestamptz,integer,bigint,uuid) to authenticated;
 select private.sync_assessment_history();
 select cron.schedule('lab-assessment-history-v1','*/5 * * * *','select private.sync_assessment_history();');
