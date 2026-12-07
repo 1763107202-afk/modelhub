@@ -5146,7 +5146,7 @@ function spaceRenderFeed(){
  });
 }
 
-async function runPage(){if(page==="home")return initHome();if(page==="works")return initWorks();if(page==="exams")return initExams();if(page==="tutorials")return initTutorials();if(page==="files")return initFiles();if(page==="progress")return initProgress();if(page==="space")return initSpace();if(page==="submit")return initSubmit();if(page==="mine")return initMine();if(page==="profile")return initProfile();if(page==="messages")return initMessages();if(page==="projects")return initProjects();if(page==="admin")return initAdmin()}
+async function runPage(){if(page==="finance"){const root=q("#financeRoot");const id=state.user?.id||null;root?.replaceChildren();try{const mod=await import("./finance-ui.js?v=20261207.finance");if(id!==(state.user?.id||null))return;return mod.mountFinance(root,supabase,id)}catch(e){if(root)root.textContent="经费模块加载失败，请刷新页面。";console.error(e)}return;}if(page==="home")return initHome();if(page==="works")return initWorks();if(page==="exams")return initExams();if(page==="tutorials")return initTutorials();if(page==="files")return initFiles();if(page==="progress")return initProgress();if(page==="space")return initSpace();if(page==="submit")return initSubmit();if(page==="mine")return initMine();if(page==="profile")return initProfile();if(page==="messages")return initMessages();if(page==="projects")return initProjects();if(page==="admin")return initAdmin()}
 
 renderChrome();
 guardSearchInputs();
