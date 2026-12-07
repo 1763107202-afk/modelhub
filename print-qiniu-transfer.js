@@ -71,7 +71,6 @@ export async function uploadPrintPdfToQiniu({
       copies: job.copies,
       duplex: job.duplex,
       color: job.color,
-      code: job.code,
     },
   }), "无法获取七牛云上传凭证");
   if (!prepared.token || !prepared.key || !UPLOAD_HOST.test(String(prepared.uploadUrl || ""))) {
