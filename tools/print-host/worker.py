@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Lab print worker for a local CUPS queue. Runs without a service-role key."""
+import argparse
+import base64
+import contextlib
+import fcntl
+import getpass
+import hashlib
+import json
+import os
+import re
+import secrets
+import socket
+import subprocess
+import tempfile
+import threading
+import time
+import urllib.request
+import urllib.error
+import cups
+
+ROOT = "https://qqkudaaxudxbfyeepyqw.supabase.co/rest/v1/rpc/"
+PUBLIC_KEY = "sb_publishable_Fc_a5wM_PDh_FsaCW2UjzQ_oI98Dhef"
+MAX_BYTES = 5 * 1024 * 1024
+MAX_PAGES = 100
+TERMINAL = {7, 8, 9}
+
+def rpc(name, data, timeout=35):
+    req = urllib.request.Request(ROOT + name, data=json.dumps(data).encode(),
+        headers={"apikey": PUBLIC_KEY, "Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=timeout) as res:
+        return json.load(res)
+
+def check_queue(printer):
+    try:
+        c = cups.Connection()
+        a = c.getPrinterAttributes(name=printer)
+        reasons = a.get("printer-state-reasons", [])
+        if isinstance(reasons, str):
+            reasons = [reasons]
+        bad = any(any(k in str(x).lower() for k in ("offline", "media-empty", "media-jam", "toner-empty", "door-open", "paused", "stopped")) for x in reasons)
+        media = a.get("media-supported", [])
+        if isinstance(media, str): media = [media]
+        a4 = any(str(x).lower() in ("iso_a4_210x297mm", "a4") for x in media)
+        accepting = bool(a.get("printer-is-accepting-jobs", False)) and a.get("printer-state") in (3, 4) and not bad and a4
+        sides = a.get("sides-supported", [])
+        colors = a.get("print-color-mode-supported", [])
+        if isinstance(sides, str): sides = [sides]
+        if isinstance(colors, str): colors = [colors]
+        return accepting, "two-sided-long-edge" in sides, "color" in colors
+    except Exception:
+        return False, False, False
+
+def pdf_pages(path):
+    env = dict(os.environ, LC_ALL="C")
+    r = subprocess.run(["pdfinfo", path], capture_output=True, text=True, timeout=20, env=env)
+    if r.returncode:
+        raise ValueError("PDF 无法解析或已加密")
+    m = re.search(r"^Pages:\s*(\d+)\s*$", r.stdout, re.M)
+    if not m or int(m.group(1)) < 1:
+        raise ValueError("无法确认 PDF 页数")
+    return int(m.group(1))
+
+def job_state(conn, jid):
+    a = conn.getJobAttributes(jid)
+    reasons = a.get("job-state-reasons", [])
+    if isinstance(reasons, str): reasons = [reasons]
+    return int(a.get("job-state", 0)), [str(x) for x in reasons]
+
+def process(job, printer, tmp_root):
+    jid = None
+    attempted_spool = False
+    terminal = False
+    result = "failed"
+    detail = "未进入打印队列"
+    path = None
+    try:
+        data = base64.b64decode(job["file"], validate=False)
+        if not data.startswith(b"%PDF-") or not 0 < len(data) <= MAX_BYTES:
+            raise ValueError("PDF 文件格式或大小无效")
+        copies = int(job["copies"])
+        if not 1 <= copies <= 5:
+            raise ValueError("打印份数无效")
+        with tempfile.TemporaryDirectory(prefix="lab-print-", dir=tmp_root) as temp:
+            path = os.path.join(temp, "job.pdf")
+            with open(path, "xb") as f:
+                f.write(data)
+            del data
+            pages = pdf_pages(path)
+            if pages * copies > MAX_PAGES:
+                raise ValueError("单任务总页数超过100页")
+            opts = {"media": "iso_a4_210x297mm", "copies": str(copies),
+                    "sides": "two-sided-long-edge" if job["duplex"] else "one-sided",
+                    "print-color-mode": "color" if job["color"] else "monochrome"}
+            conn = cups.Connection()
+            attempted_spool = True
+            jid = conn.printFile(printer, path, "Lab print " + str(job["id"]), opts)
+            # CUPS has accepted the source; remove local upload immediately.
+            os.unlink(path)
+            path = None
+        deadline = time.monotonic() + 20 * 60
+        while time.monotonic() < deadline:
+            try:
+                st, reasons = job_state(conn, jid)
+                if st in TERMINAL:
+                    terminal = True
+                    if st == 9 and not any("error" in r or "warning" in r for r in reasons):
+                        result, detail = "completed", "CUPS 报告任务完成，请现场确认出纸。"
+                    elif st == 9:
+                        result, detail = "unknown", "CUPS 报告完成但伴随警告或错误，请现场核对。"
+                    else:
+                        result, detail = "failed", "CUPS 报告任务取消或中止，可能已打印部分页面。"
+                    break
+            except cups.IPPError:
+                # Never infer success from a missing spool job.
+                pass
+            time.sleep(3)
+        else:
+            result, detail = "unknown", "打印任务超时，已请求取消，请人工核对；不自动重打。"
+            try:
+                conn.cancelJob(jid)
+                for _ in range(10):
+                    try:
+                        st, _ = job_state(conn, jid)
+                        if st in TERMINAL:
+                            terminal = True
+                            break
+                    except cups.IPPError:
+                        pass
+                    time.sleep(2)
+            except Exception:
+                pass
+    except ValueError as e:
+        result, detail = "failed", str(e)
+    except Exception:
+        result = "unknown" if attempted_spool else "failed"
+        detail = "打印服务异常，可能已经提交到设备，请人工核对。" if attempted_spool else "文件校验或打印准备失败。"
+    finally:
+        job.pop("file", None)
+        source_removed = not path or not os.path.exists(path)
+        if not source_removed:
+            try:
+                os.unlink(path)
+                source_removed = True
+            except OSError:
+                pass
+    # Job file retention has to be disabled in CUPS by the operator.
+    cleaned = source_removed and (not attempted_spool or terminal)
+    if result == "completed" and not cleaned:
+        result, detail = "unknown", "打印队列报告完成，但清理尚未确认。"
+    return result, detail, cleaned
+
+def heartbeat_loop(args, token, stop, ready):
+    code = ""
+    changed = 0
+    while not stop.is_set():
+        if not code or time.monotonic() - changed >= 300:
+            code = secrets.token_hex(6)
+            changed = time.monotonic()
+            print("现场打印码（5分钟轮换）：", code, flush=True)
+        accepting, duplex, color = check_queue(args.printer)
+        try:
+            r = rpc("lab_print_worker_ping", {"p_token": token, "p_host": args.host,
+                "p_printer": args.printer, "p_queue_available": accepting,
+                "p_worker_ready": args.cleanup_verified,
+                "p_onsite_hash": hashlib.sha256(code.encode()).hexdigest(),
+                "p_duplex": duplex, "p_color": color}, timeout=15)
+            if r.get("accepting"): ready.set()
+            else: ready.clear()
+        except Exception as e:
+            ready.clear()
+            print("心跳失败:", type(e).__name__, flush=True)
+        stop.wait(20)
+
+def main():
+    p = argparse.ArgumentParser(description="实验室独立 CUPS 打印主机")
+    p.add_argument("--printer", required=True, help="精确 CUPS 队列名")
+    p.add_argument("--host", default=socket.gethostname())
+    p.add_argument("--cleanup-verified", action="store_true", help="已配置 PreserveJobFiles No、PreserveJobHistory Yes 并完成本地测试")
+    p.add_argument("--tmp-dir", default="/dev/shm", help="临时 PDF 目录，默认 Linux 内存文件系统")
+    args = p.parse_args()
+    if not os.path.isdir(args.tmp_dir) or not os.access(args.tmp_dir, os.W_OK):
+        p.error("指定的临时目录不可写")
+    if not 1 <= len(args.host.strip()) <= 80 or not 1 <= len(args.printer.strip()) <= 120:
+        p.error("主机或打印队列名称长度无效")
+    token = os.environ.get("LAB_PRINT_TOKEN") or getpass.getpass("打印主机连接凭据：")
+    if not re.fullmatch(r"[0-9a-f]{64}", token):
+        p.error("连接凭据格式无效")
+    # Per-user lock prevents two foreground workers on the same host.
+    lock_path = os.path.join(args.tmp_dir, "lab-print-worker-" + str(os.getuid()) + ".lock")
+    with open(lock_path, "a") as lock:
+        try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError: p.error("已存在运行中的打印进程")
+        stop, ready = threading.Event(), threading.Event()
+        thread = threading.Thread(target=heartbeat_loop, args=(args, token, stop, ready), daemon=True)
+        thread.start()
+        print("打印主机已启动；等待网站主管理员启用。", flush=True)
+        try:
+            while not stop.is_set():
+                if not ready.wait(3):
+                    continue
+                try:
+                    job = rpc("lab_print_claim", {"p_token": token}, timeout=40).get("job")
+                except Exception as e:
+                    print("领取任务异常:", type(e).__name__, flush=True)
+                    stop.wait(5)
+                    continue
+                if not job:
+                    stop.wait(3)
+                    continue
+                result, detail, cleaned = process(job, args.printer, args.tmp_dir)
+                payload = {"p_token": token, "p_id": job["id"], "p_lease": job["lease"],
+                    "p_status": result, "p_detail": detail, "p_cleanup": cleaned}
+                until = time.monotonic() + 180
+                while True:
+                    try:
+                        r = rpc("lab_print_finish", payload, timeout=15)
+                        if r.get("ok"):
+                            print("任务", job["id"], "状态", r.get("status"), flush=True)
+                            break
+                    except Exception as e:
+                        print("回传失败:", type(e).__name__, flush=True)
+                    if time.monotonic() >= until:
+                        print("结果回传超时；云端将清理并标记待人工核对。", flush=True)
+                        break
+                    stop.wait(5)
+        except KeyboardInterrupt:
+            pass
+        finally:
+            stop.set()
+            thread.join(timeout=2)
+
+if __name__ == "__main__":
+    main()
