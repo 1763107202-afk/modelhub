@@ -64,7 +64,6 @@ test("uploads the PDF directly to Qiniu and submits only object metadata", async
       copies: 2,
       duplex: false,
       color: false,
-      code: "0123456789ab",
     },
     xhrFactory: () => new FakeXhr(),
     onProgress: (value) => progress.push(value),
@@ -74,6 +73,7 @@ test("uploads the PDF directly to Qiniu and submits only object metadata", async
   assert.equal(calls[0].name, "lab-print-qiniu");
   assert.equal(calls[0].body.action, "prepare");
   assert.equal(calls[0].body.p_data, undefined);
+  assert.equal(Object.hasOwn(calls[0].body, "code"), false);
   assert.equal(calls[1].name, "lab-print-qiniu");
   assert.equal(calls[1].body.action, "commit");
   assert.equal(calls[1].body.key, "lab-print/user-id/job-id.pdf");
@@ -116,7 +116,6 @@ test("refuses a Qiniu upload URL outside the official upload domains", async () 
         copies: 1,
         duplex: false,
         color: false,
-        code: "0123456789ab",
       },
       xhrFactory: () => new FakeXhr(),
     }),
@@ -152,7 +151,6 @@ test("does not upload again when the idempotent job was already committed", asyn
       copies: 1,
       duplex: false,
       color: false,
-      code: "0123456789ab",
     },
     xhrFactory: () => {
       uploads += 1;
@@ -195,7 +193,6 @@ test("accepts Word and PowerPoint files for direct upload", async () => {
         copies: 1,
         duplex: false,
         color: false,
-        code: "0123456789ab",
       },
       xhrFactory: () => new FakeXhr(),
     });

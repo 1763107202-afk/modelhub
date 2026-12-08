@@ -33,8 +33,8 @@ export async function mountPrintCenter(root,api,userId){
   $("#pcState").classList.toggle("pc-online",live&&ready);
   $("#pcDeviceDetail").textContent=live?(status.printer_label||"打印队列"):(status.paired?"等待主机心跳":"待配置主机连接");
   $("#pcAccess").textContent=status.authorized?"已拥有打印权限":"当前账号未获打印授权";
-  $("#pcNotice").textContent=!status.authorized?"请联系主管理员授权。":!live?"打印主机离线，暂不接收文件。":!ready?"打印队列暂不可用。":!status.enabled?"打印服务尚未启用，请联系主管理员。":!status.accepting?"主机尚未通过完整配置检查。":"支持 PDF、Word、PPT，5 MiB 以内、1–5 份、转换后最多 100 页。文件直传七牛云，请输入现场打印码。";
-  $("#pcFile").disabled=!authorized;$("#pcCopies").disabled=!authorized;$("#pcCode").disabled=!authorized;$("#pcSides").disabled=!authorized;$("#pcColor").disabled=!authorized;$("#pcSubmit").disabled=!authorized;
+  $("#pcNotice").textContent=!status.authorized?"请联系主管理员授权。":!live?"打印主机离线，暂不接收文件。":!ready?"打印队列暂不可用。":!status.enabled?"打印服务尚未启用，请联系主管理员。":!status.accepting?"主机尚未通过完整配置检查。":"支持 PDF、Word、PPT，5 MiB 以内、1–5 份、转换后最多 100 页。文件直传七牛云，获授权成员可直接远程提交打印。";
+  $("#pcFile").disabled=!authorized;$("#pcCopies").disabled=!authorized;$("#pcSides").disabled=!authorized;$("#pcColor").disabled=!authorized;$("#pcSubmit").disabled=!authorized;
   $("#pcSides").querySelector('[value="duplex"]').disabled=!status.duplex;
   $("#pcColor").querySelector('[value="color"]').disabled=!status.color;
   if(!status.duplex)$("#pcSides").value="single";
@@ -49,17 +49,17 @@ export async function mountPrintCenter(root,api,userId){
  }
  function render(){
   if(!alive())return;
-  root.innerHTML='<section class="pc-panel pc-device"><div class="pc-device-info"><div class="pc-icon">'+printer+'</div><div><h2>实验室打印机</h2><p class="pc-muted" id="pcDeviceDetail">正在读取…</p></div></div><span class="pc-state" id="pcState">正在读取…</span><button class="btn sec" id="pcRefresh" type="button">刷新状态</button></section><div class="pc-layout"><section class="pc-panel"><div class="pc-head"><div><h2>提交打印</h2><p class="pc-muted" id="pcAccess"></p></div></div><form id="pcPrintForm"><div class="pc-upload">'+printer+'<strong>上传打印文件</strong><p class="pc-muted">PDF · 最大 5 MiB</p><input type="file" id="pcFile" accept=".pdf,application/pdf" required></div><div class="pc-fields"><label>纸张<select disabled><option>A4</option></select></label><label>份数<input id="pcCopies" type="number" value="1" min="1" max="5" required></label><label>打印方式<select id="pcSides"><option value="single">单面</option><option value="duplex">双面</option></select></label><label>色彩<select id="pcColor"><option value="mono">黑白</option><option value="color">彩色</option></select></label><label class="pc-code-label">现场打印码<input id="pcCode" type="text" maxlength="12" pattern="[0-9a-fA-F]{12}" autocomplete="off" spellcheck="false" placeholder="请输入现场主机显示的12位打印码" required></label></div><div class="pc-notice" id="pcNotice"></div><p class="pc-status" id="pcMessage" role="status"></p><button class="btn pri" id="pcSubmit" type="submit">提交打印</button></form></section><section class="pc-panel"><h2 style="margin-top:0;font-size:19px">使用说明</h2><ol class="pc-rules"><li>主管理员授予打印权限后，在实验室获取现场打印码。</li><li>PDF 直接上传到七牛云，任务信息单独写入网站，避免文件经过网站数据库。</li><li>打印主机直接从七牛云下载，完成后清理云端与主机临时文件，只保留文字记录。</li><li>已绑定并授权QQ私聊的成员会收到结果通知；以打印机现场出纸为最终确认。</li></ol><p class="pc-muted">遇到任务状态不明时不会自动重复打印，请先到实验室核对。</p></section></div><section class="pc-panel pc-history"><div class="pc-head"><div><h2>'+(status.supervisor?"打印记录（全部成员）":"我的打印记录")+'</h2><p class="pc-muted">最近100条 · 不提供文件下载</p></div></div><div id="pcHistory"></div></section>'+
+  root.innerHTML='<section class="pc-panel pc-device"><div class="pc-device-info"><div class="pc-icon">'+printer+'</div><div><h2>实验室打印机</h2><p class="pc-muted" id="pcDeviceDetail">正在读取…</p></div></div><span class="pc-state" id="pcState">正在读取…</span><button class="btn sec" id="pcRefresh" type="button">刷新状态</button></section><div class="pc-layout"><section class="pc-panel"><div class="pc-head"><div><h2>提交打印</h2><p class="pc-muted" id="pcAccess"></p></div></div><form id="pcPrintForm"><div class="pc-upload">'+printer+'<strong>上传打印文件</strong><p class="pc-muted">PDF · 最大 5 MiB</p><input type="file" id="pcFile" accept=".pdf,application/pdf" required></div><div class="pc-fields"><label>纸张<select disabled><option>A4</option></select></label><label>份数<input id="pcCopies" type="number" value="1" min="1" max="5" required></label><label>打印方式<select id="pcSides"><option value="single">单面</option><option value="duplex">双面</option></select></label><label>色彩<select id="pcColor"><option value="mono">黑白</option><option value="color">彩色</option></select></label></div><div class="pc-notice" id="pcNotice"></div><p class="pc-status" id="pcMessage" role="status"></p><button class="btn pri" id="pcSubmit" type="submit">提交打印</button></form></section><section class="pc-panel"><h2 style="margin-top:0;font-size:19px">使用说明</h2><ol class="pc-rules"><li>主管理员授予打印权限后，登录网站即可远程提交打印任务。</li><li>PDF、Word、PPT 直接上传到七牛云，任务信息单独写入网站。</li><li>Word、PPT 由打印主机自动转换为 PDF 后送入打印队列。</li><li>任务结束后清理七牛云和主机临时文件，只保留文字记录。</li><li>已绑定并授权 QQ 私聊的成员会收到结果通知；以现场出纸为最终确认。</li></ol><p class="pc-muted">遇到任务状态不明时不会自动重复打印，请先到实验室核对。</p></section></div><section class="pc-panel pc-history"><div class="pc-head"><div><h2>'+(status.supervisor?"打印记录（全部成员）":"我的打印记录")+'</h2><p class="pc-muted">最近100条 · 不提供文件下载</p></div></div><div id="pcHistory"></div></section>'+
   (status.supervisor?'<section class="pc-panel pc-admin"><div class="pc-head"><div><h2>打印主机连接</h2><p class="pc-muted">主管理员专用</p></div><div class="pc-toolbar"><button id="pcEnable" class="btn pri" type="button"></button><button id="pcPair" class="btn sec" type="button"></button></div></div><p class="pc-muted" id="pcHeartbeat"></p><p class="pc-muted">主机程序：<a href="https://github.com/1763107202-afk/modelhub/tree/main/tools/print-host" target="_blank" rel="noopener noreferrer">下载及安装说明</a>。配对凭据仅显示一次，请勿公开。</p><p class="pc-status" id="pcAdminMessage" role="status"></p><div id="pcSecret" hidden><label>连接凭据<input id="pcSecretValue" class="pc-search" type="password" readonly autocomplete="off"></label><div class="pc-toolbar"><button id="pcReveal" class="btn ghost" type="button">显示</button><button id="pcCopy" class="btn sec" type="button">复制凭据</button></div></div></section><section class="pc-panel pc-admin"><div class="pc-head"><div><h2>打印权限管理</h2><p class="pc-muted">仅主管理员可以授权或撤销打印权限</p></div><span class="pc-muted" id="pcPermissionCount"></span></div><input class="pc-search" type="search" id="pcSearch" maxlength="100" autocomplete="off" placeholder="搜索成员姓名或专业" aria-label="搜索成员"><div class="pc-memberlist" id="pcMembers"></div></section>':"");
   $("#pcFile").accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation";
   $(".pc-upload .pc-muted").textContent="PDF、Word、PPT · 最大 5 MiB";
-  $(".pc-rules").innerHTML="<li>主管理员授予打印权限后，在实验室获取现场打印码。</li><li>PDF、Word、PPT 直接上传到七牛云，任务信息单独写入网站。</li><li>Word、PPT 由打印主机自动转换为 PDF 后送入打印队列。</li><li>任务结束后清理七牛云和主机临时文件，只保留文字记录。</li><li>已绑定并授权 QQ 私聊的成员会收到结果通知；以现场出纸为最终确认。</li>";
+  $(".pc-rules").innerHTML="<li>主管理员授予打印权限后，登录网站即可远程提交打印任务。</li><li>PDF、Word、PPT 直接上传到七牛云，任务信息单独写入网站。</li><li>Word、PPT 由打印主机自动转换为 PDF 后送入打印队列。</li><li>任务结束后清理七牛云和主机临时文件，只保留文字记录。</li><li>已绑定并授权 QQ 私聊的成员会收到结果通知；以现场出纸为最终确认。</li>";
   $("#pcRefresh").onclick=()=>{if(!busy)void refresh(true)};
   $("#pcFile").onchange=()=>{submission=null;say("")};
   $("#pcPrintForm").onsubmit=async e=>{
    e.preventDefault();if(!status?.authorized||busy||!alive())return;
-   const file=$("#pcFile").files[0],copies=Number($("#pcCopies").value),duplex=$("#pcSides").value==="duplex",color=$("#pcColor").value==="color",code=$("#pcCode").value.trim().toLowerCase();
-   if(!file||!/\.(pdf|docx?|pptx?)$/i.test(file.name)||file.size<5||file.size>5*1024*1024||file.name.length>180||!Number.isInteger(copies)||copies<1||copies>5||!/^[0-9a-f]{12}$/.test(code)){say("请选择有效的 5 MiB 以内 PDF、Word 或 PPT，确认份数和现场打印码。",true);return;}
+   const file=$("#pcFile").files[0],copies=Number($("#pcCopies").value),duplex=$("#pcSides").value==="duplex",color=$("#pcColor").value==="color";
+   if(!file||!/\.(pdf|docx?|pptx?)$/i.test(file.name)||file.size<5||file.size>5*1024*1024||file.name.length>180||!Number.isInteger(copies)||copies<1||copies>5){say("请选择有效的 5 MiB 以内 PDF、Word 或 PPT，并确认打印份数。",true);return;}
    const key=[file.name,file.size,file.lastModified,copies,duplex,color].join("|");
    if(!submission||submission.key!==key)submission={key,id:crypto.randomUUID()};
    busy=true;update();say("正在上传并登记任务…");
@@ -67,7 +67,7 @@ export async function mountPrintCenter(root,api,userId){
     const r=await uploadPrintPdfToQiniu({
       api,
       file,
-      job:{id:submission.id,copies,duplex,color,code},
+      job:{id:submission.id,copies,duplex,color},
       onProgress:value=>{if(alive())say("正在直传七牛云 "+value+"%…")},
     });
     if(!r?.ok)throw Error("未确认提交结果");
@@ -81,7 +81,7 @@ export async function mountPrintCenter(root,api,userId){
    $("#pcSearch").value=search;$("#pcSearch").oninput=e=>{search=e.target.value;list()};list();
    $("#pcEnable").onclick=async()=>{
     if(busy)return;const enabled=!status.enabled;
-    if(enabled&&!window.confirm("确认已完成打印主机本地测试、关闭打印文件保留，并准备好现场打印码？"))return;
+    if(enabled&&!window.confirm("确认已完成打印主机本地测试并关闭打印文件保留？"))return;
     busy=true;update();adminSay("正在保存…");
     try{await rpc("lab_print_enable",{p_enabled:enabled});adminSay(enabled?"服务已启用":"已暂停接收新任务");}
     catch(e){adminSay(e.message||String(e),true)}
