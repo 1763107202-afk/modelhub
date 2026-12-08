@@ -162,3 +162,44 @@ test("does not upload again when the idempotent job was already committed", asyn
   assert.equal(result.status, "queued");
   assert.equal(uploads, 0);
 });
+
+test("accepts Word and PowerPoint files for direct upload", async () => {
+  for (const name of ["实验记录.docx", "汇报材料.pptx"]) {
+    const file = new Blob(["office document"], { type: "application/octet-stream" });
+    Object.defineProperty(file, "name", { value: name });
+    const calls = [];
+    const api = {
+      functions: {
+        invoke: async (_name, { body }) => {
+          calls.push(body);
+          if (body.action === "prepare") {
+            return {
+              data: {
+                id: body.id,
+                key: `lab-print/user-id/job-id.${name.split(".").at(-1)}`,
+                token: "qiniu-upload-token",
+                uploadUrl: "https://upload.qiniup.com",
+              },
+              error: null,
+            };
+          }
+          return { data: { ok: true, id: body.id, status: "queued" }, error: null };
+        },
+      },
+    };
+    const result = await uploadPrintPdfToQiniu({
+      api,
+      file,
+      job: {
+        id: "3c5b7df8-2450-4b55-bc97-649a63ea9cc9",
+        copies: 1,
+        duplex: false,
+        color: false,
+        code: "0123456789ab",
+      },
+      xhrFactory: () => new FakeXhr(),
+    });
+    assert.equal(result.status, "queued");
+    assert.equal(calls[1].name, name);
+  }
+});

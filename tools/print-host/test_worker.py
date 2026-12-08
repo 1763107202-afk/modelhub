@@ -78,6 +78,70 @@ class WorkerQiniuTests(unittest.TestCase):
             else:
                 sys.modules["cups"] = previous_cups
 
+    def test_downloader_does_not_reject_office_before_conversion(self):
+        class Response:
+            headers = {"Content-Length": "16"}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+            def read(self, _size):
+                if getattr(self, "sent", False):
+                    return b""
+                self.sent = True
+                return b"PK\x03\x04office-data"
+
+        old_urlopen = worker.urllib.request.urlopen
+        worker.urllib.request.urlopen = lambda *_args, **_kwargs: Response()
+        try:
+            with TemporaryDirectory() as temp:
+                destination = Path(temp) / "source.docx"
+                worker.download_qiniu_file(
+                    "https://s3.cn-east-1.qiniucs.com/lab-print/user/job.docx?"
+                    "X-Amz-Signature=abc",
+                    destination,
+                )
+                self.assertEqual(destination.read_bytes(), b"PK\x03\x04office-data")
+        finally:
+            worker.urllib.request.urlopen = old_urlopen
+
+    def test_converts_office_document_to_pdf_before_printing(self):
+        with TemporaryDirectory() as temp:
+            source = Path(temp) / "report.docx"
+            source.write_bytes(b"PK\x03\x04office")
+            calls = []
+
+            class Result:
+                returncode = 0
+                stdout = ""
+                stderr = ""
+
+            def fake_run(command, **_kwargs):
+                calls.append(command)
+                (Path(temp) / "report.pdf").write_bytes(b"%PDF-1.4\n%%EOF\n")
+                return Result()
+
+            old_which = worker.shutil.which
+            old_run = worker.subprocess.run
+            old_pages = worker.pdf_pages
+            worker.shutil.which = lambda name: "/usr/bin/soffice" if name == "soffice" else None
+            worker.subprocess.run = fake_run
+            worker.pdf_pages = lambda _path: 4
+            try:
+                converted, pages = worker.prepare_document(source, "docx", Path(temp))
+            finally:
+                worker.shutil.which = old_which
+                worker.subprocess.run = old_run
+                worker.pdf_pages = old_pages
+
+        self.assertEqual(converted.name, "report.pdf")
+        self.assertEqual(pages, 4)
+        self.assertIn("--headless", calls[0])
+        self.assertIn("pdf", calls[0])
+
 
 if __name__ == "__main__":
     unittest.main()

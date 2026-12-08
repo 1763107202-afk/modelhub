@@ -5,6 +5,7 @@ import {
   MAX_PRINT_BYTES,
   normalizeQiniuRegion,
   printObjectKey,
+  sourceFileExtension,
   signQiniuS3Url,
   signQiniuUploadToken,
 } from "./core.ts";
@@ -118,7 +119,12 @@ async function signedObjectUrl(
   });
 }
 
-async function verifyUploadedPdf(cfg: QiniuConfig, key: string, expectedSize: number) {
+async function verifyUploadedFile(
+  cfg: QiniuConfig,
+  key: string,
+  expectedSize: number,
+  extension: string,
+) {
   const head = await fetch(await signedObjectUrl(cfg, "HEAD", key), {
     method: "HEAD",
     signal: AbortSignal.timeout(15000),
@@ -129,12 +135,25 @@ async function verifyUploadedPdf(cfg: QiniuConfig, key: string, expectedSize: nu
     throw new Error("七牛云文件大小与提交参数不一致");
   }
   const prefixResponse = await fetch(await signedObjectUrl(cfg, "GET", key), {
-    headers: { Range: "bytes=0-4" },
+    headers: { Range: "bytes=0-7" },
     signal: AbortSignal.timeout(15000),
   });
-  if (!prefixResponse.ok) throw new Error("无法验证七牛云 PDF 文件");
+  if (!prefixResponse.ok) throw new Error("无法验证七牛云打印文件");
   const prefix = new Uint8Array(await prefixResponse.arrayBuffer());
-  if (new TextDecoder().decode(prefix) !== "%PDF-") throw new Error("七牛云文件不是有效 PDF");
+  if (extension === "pdf" && new TextDecoder().decode(prefix.slice(0, 5)) !== "%PDF-") {
+    throw new Error("七牛云文件不是有效 PDF");
+  }
+  if (["docx", "pptx"].includes(extension) && !(
+    prefix[0] === 0x50 && prefix[1] === 0x4b && prefix[2] === 0x03 && prefix[3] === 0x04
+  )) {
+    throw new Error("七牛云文件不是有效 Word 或 PowerPoint 文档");
+  }
+  if (["doc", "ppt"].includes(extension)) {
+    const cfb = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
+    if (!cfb.every((byte, index) => prefix[index] === byte)) {
+      throw new Error("七牛云文件不是有效 Word 或 PowerPoint 文档");
+    }
+  }
   return size;
 }
 
@@ -163,8 +182,14 @@ async function handle(req: Request): Promise<Response> {
     const id = String(body.id || "");
     const name = String(body.name || "");
     const size = Number(body.size);
-    if (!UUID.test(id) || !/\.pdf$/i.test(name) || !Number.isSafeInteger(size)) {
+    if (!UUID.test(id) || !Number.isSafeInteger(size)) {
       return json({ error: "打印文件参数无效" }, 400);
+    }
+    let requestedExtension = "";
+    try {
+      requestedExtension = sourceFileExtension(name);
+    } catch {
+      return json({ error: "仅支持 PDF、Word 和 PowerPoint 文件" }, 400);
     }
     const prepared = await rpc("lab_print_prepare_qiniu", {
       p_id: id,
@@ -175,7 +200,7 @@ async function handle(req: Request): Promise<Response> {
       p_color: Boolean(body.color),
       p_code: String(body.code || ""),
     }, user.bearer) as Record<string, unknown>;
-    const key = printObjectKey(user.id, id);
+    const key = printObjectKey(user.id, id, requestedExtension);
     if (prepared.status === "queued" || prepared.status === "claimed") {
       return json({ ...prepared, key, committed: true });
     }
@@ -203,10 +228,17 @@ async function handle(req: Request): Promise<Response> {
     const id = String(body.id || "");
     const key = String(body.key || "");
     const size = Number(body.size);
-    if (!UUID.test(id) || key !== printObjectKey(user.id, id) || !Number.isSafeInteger(size)) {
+    const name = String(body.name || "");
+    let extension = "";
+    try {
+      extension = sourceFileExtension(name);
+    } catch {
+      return json({ error: "仅支持 PDF、Word 和 PowerPoint 文件" }, 400);
+    }
+    if (!UUID.test(id) || key !== printObjectKey(user.id, id, extension) || !Number.isSafeInteger(size)) {
       return json({ error: "七牛云文件路径无效" }, 400);
     }
-    const actualSize = await verifyUploadedPdf(cfg, key, size);
+    const actualSize = await verifyUploadedFile(cfg, key, size, extension);
     return json(await rpc("lab_print_commit_qiniu", {
       p_id: id,
       p_key: key,
@@ -234,7 +266,7 @@ async function handle(req: Request): Promise<Response> {
     };
     if (!claimed.job) return json({ job: null });
     const key = String(claimed.job.object_key || "");
-    if (!/^lab-print\/[0-9a-f-]+\/[0-9a-f-]+\.pdf$/i.test(key)) {
+    if (!/^lab-print\/[0-9a-f-]+\/[0-9a-f-]+\.(?:pdf|docx?|pptx?)$/i.test(key)) {
       return json({ error: "七牛云对象路径无效" }, 502);
     }
     return json({

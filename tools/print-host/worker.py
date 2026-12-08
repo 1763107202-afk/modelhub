@@ -8,6 +8,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import socket
 import subprocess
 import tempfile
@@ -15,6 +16,7 @@ import threading
 import time
 import urllib.request
 import urllib.error
+from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = "https://qqkudaaxudxbfyeepyqw.supabase.co/rest/v1/rpc/"
@@ -23,6 +25,8 @@ PUBLIC_KEY = "sb_publishable_Fc_a5wM_PDh_FsaCW2UjzQ_oI98Dhef"
 MAX_BYTES = 5 * 1024 * 1024
 MAX_PAGES = 100
 TERMINAL = {7, 8, 9}
+OFFICE_EXTENSIONS = {"doc", "docx", "ppt", "pptx"}
+SUPPORTED_EXTENSIONS = {"pdf", *OFFICE_EXTENSIONS}
 
 def rpc(name, data, timeout=35):
     req = urllib.request.Request(ROOT + name, data=json.dumps(data).encode(),
@@ -51,22 +55,19 @@ def qiniu_download_url(value):
     return parsed.geturl()
 
 
-def download_qiniu_pdf(value, destination):
+def download_qiniu_file(value, destination):
     request = urllib.request.Request(qiniu_download_url(value), headers={"Accept-Encoding": "identity"})
     with urllib.request.urlopen(request, timeout=30) as response:
         length = response.headers.get("Content-Length")
         if length and int(length) > MAX_BYTES:
-            raise ValueError("PDF 文件超过 5 MiB")
+            raise ValueError("打印文件超过 5 MiB")
         remaining = MAX_BYTES
         with open(destination, "xb") as file:
             while data := response.read(min(65536, remaining + 1)):
                 remaining -= len(data)
                 if remaining < 0:
-                    raise ValueError("PDF 文件超过 5 MiB")
+                    raise ValueError("打印文件超过 5 MiB")
                 file.write(data)
-    with open(destination, "rb") as file:
-        if file.read(5) != b"%PDF-":
-            raise ValueError("七牛云文件不是有效 PDF")
 
 
 def check_queue(printer):
@@ -100,13 +101,61 @@ def pdf_pages(path):
         raise ValueError("无法确认 PDF 页数")
     return int(m.group(1))
 
+
+def prepare_document(source, extension, workdir):
+    extension = str(extension or "").lower()
+    if extension not in SUPPORTED_EXTENSIONS:
+        raise ValueError("不支持此文件格式")
+    if extension == "pdf":
+        with open(source, "rb") as file:
+            if file.read(5) != b"%PDF-":
+                raise ValueError("下载内容不是有效 PDF")
+        return source, pdf_pages(source)
+
+    with open(source, "rb") as file:
+        header = file.read(8)
+    if extension in {"docx", "pptx"} and not header.startswith(b"PK\x03\x04"):
+        raise ValueError("下载内容不是有效 Office 文件")
+    if extension in {"doc", "ppt"} and header != b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1":
+        raise ValueError("下载内容不是有效 Office 文件")
+
+    soffice = shutil.which("soffice") or shutil.which("libreoffice")
+    if not soffice:
+        raise ValueError("打印主机未安装 LibreOffice")
+    profile = Path(workdir) / "libreoffice-profile"
+    profile.mkdir(mode=0o700, exist_ok=True)
+    env = {
+        **os.environ,
+        "HOME": str(profile),
+        "XDG_CONFIG_HOME": str(profile),
+        "LC_ALL": "C.UTF-8",
+    }
+    command = [
+        soffice,
+        "-env:UserInstallation=" + profile.resolve().as_uri(),
+        "--headless", "--nologo", "--nodefault", "--nofirststartwizard",
+        "--nolockcheck", "--convert-to", "pdf", "--outdir", str(workdir),
+        str(source),
+    ]
+    result = subprocess.run(
+        command, capture_output=True, text=True, errors="replace",
+        timeout=120, env=env,
+    )
+    converted = Path(workdir) / (Path(source).stem + ".pdf")
+    if result.returncode or not converted.is_file():
+        raise ValueError("Office 文件转换 PDF 失败")
+    with open(converted, "rb") as file:
+        if file.read(5) != b"%PDF-":
+            raise ValueError("Office 转换结果不是有效 PDF")
+    return converted, pdf_pages(converted)
+
 def job_state(conn, jid):
     a = conn.getJobAttributes(jid)
     reasons = a.get("job-state-reasons", [])
     if isinstance(reasons, str): reasons = [reasons]
     return int(a.get("job-state", 0)), [str(x) for x in reasons]
 
-def process(job, printer, tmp_root, download=download_qiniu_pdf):
+def process(job, printer, tmp_root, download=download_qiniu_file):
     jid = None
     attempted_spool = False
     terminal = False
@@ -118,10 +167,18 @@ def process(job, printer, tmp_root, download=download_qiniu_pdf):
         if not 1 <= copies <= 5:
             raise ValueError("打印份数无效")
         file_url = str(job.get("url") or "")
+        extension = str(job.get("source_format") or "").lower()
+        if not extension:
+            extension = Path(urlsplit(file_url).path).suffix.lower().lstrip(".")
+        if extension not in SUPPORTED_EXTENSIONS:
+            raise ValueError("不支持此打印文件格式")
         with tempfile.TemporaryDirectory(prefix="lab-print-", dir=tmp_root) as temp:
-            path = os.path.join(temp, "job.pdf")
+            path = os.path.join(temp, "source." + extension)
             download(file_url, path)
-            pages = pdf_pages(path)
+            document, pages = prepare_document(Path(path), extension, Path(temp))
+            if document != Path(path):
+                os.unlink(path)
+            path = str(document)
             if pages * copies > MAX_PAGES:
                 raise ValueError("单任务总页数超过100页")
             opts = {"media": "iso_a4_210x297mm", "copies": str(copies),
@@ -130,7 +187,7 @@ def process(job, printer, tmp_root, download=download_qiniu_pdf):
             import cups
             conn = cups.Connection()
             attempted_spool = True
-            jid = conn.printFile(printer, path, "Lab print " + str(job["id"]), opts)
+            jid = conn.printFile(printer, str(document), "Lab print " + str(job["id"]), opts)
             # CUPS has accepted the source; remove local upload immediately.
             os.unlink(path)
             path = None

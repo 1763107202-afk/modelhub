@@ -1,10 +1,15 @@
 const MAX_PRINT_BYTES = 5 * 1024 * 1024;
 const UPLOAD_HOST = /^https:\/\/upload\.(?:qiniup|qiniu)\.com(?:\/|$)/;
+const PRINT_EXTENSIONS = new Set(["pdf", "doc", "docx", "ppt", "pptx"]);
+
+function extensionOf(name) {
+  return String(name || "").toLowerCase().match(/\.([a-z0-9]+)$/)?.[1] || "";
+}
 
 function validPrintFile(file) {
   return Boolean(
     file
-      && /\.pdf$/i.test(file.name || "")
+      && PRINT_EXTENSIONS.has(extensionOf(file.name))
       && Number.isSafeInteger(file.size)
       && file.size >= 5
       && file.size <= MAX_PRINT_BYTES
@@ -60,7 +65,7 @@ export async function uploadPrintPdfToQiniu({
   xhrFactory = () => new XMLHttpRequest(),
 }) {
   if (!validPrintFile(file)) {
-    throw new Error("请选择有效的 5 MiB 以内 PDF");
+    throw new Error("请选择有效的 5 MiB 以内 PDF、Word 或 PowerPoint 文件");
   }
   const prepared = responseValue(await api.functions.invoke("lab-print-qiniu", {
     body: {
@@ -112,6 +117,7 @@ export async function uploadPrintPdfToQiniu({
       id: job.id,
       key: prepared.key,
       size: file.size,
+      name: file.name,
     },
   }), "七牛云文件已上传，但打印任务登记失败");
 }

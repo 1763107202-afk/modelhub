@@ -1,6 +1,6 @@
 # 实验室打印中心：完整 Linux / CUPS 主机端
 
-本目录提供完整打印任务程序 `worker.py`、连接探针 `heartbeat.py` 与 Linux 安装启动脚本 `start-linux.sh`。PDF 文件由浏览器直接上传七牛云，打印主机再从七牛云直接下载；Supabase 只保存任务状态、文件名、大小和短租约，不再传输 PDF 本体。不需要 service_role 密钥；使用网站主管理员生成的专用主机凭据。
+本目录提供完整打印任务程序 `worker.py`、连接探针 `heartbeat.py` 与 Linux 安装启动脚本 `start-linux.sh`。PDF、Word 和 PowerPoint 文件由浏览器直接上传七牛云，打印主机再从七牛云下载；Word/PPT 在本机用 LibreOffice 转为 PDF 后送 CUPS。Supabase 只保存任务状态、文件名、大小和短租约，不再传输文件本体。不需要 service_role 密钥；使用网站主管理员生成的专用主机凭据。
 
 ## 现场启用
 
@@ -13,15 +13,15 @@
 
 ## 手动运行
 
-Debian/Ubuntu：`sudo apt-get install python3-cups poppler-utils cups-client`；Arch Linux：`sudo pacman -S python-pycups poppler cups`。不要以 root 运行 worker。
+Debian/Ubuntu：`sudo apt-get install python3-cups poppler-utils cups-client libreoffice-writer libreoffice-impress fonts-noto-cjk`；Arch Linux：`sudo pacman -S python-pycups poppler cups libreoffice-fresh noto-fonts-cjk`。不要以 root 运行 worker。
 打印主机上设置 `sudo cupsctl PreserveJobFiles=No PreserveJobHistory=Yes`，确认配置成功。用 `lpstat -p -d` 查实际队列名并测试打印。
 运行 `python3 worker.py --printer "队列名" --cleanup-verified`，按提示输入专属凭据。只有完成本地测试和清理配置检查后才使用 --cleanup-verified。
-默认从七牛云 HTTPS 临时链接流式下载到 `/dev/shm`，不把整个 PDF 留在内存；CUPS 接受文档后删除该临时源文件。保持 CUPS 任务历史，避免把消失的任务误判成成功。
+默认从七牛云 HTTPS 临时链接流式下载到 `/dev/shm`，不把整个打印文件留在内存；CUPS 接受文档后删除 PDF 与原始 Office 临时文件。保持 CUPS 任务历史，避免把消失的任务误判成成功。
 仅检查连接可用性时运行 `python3 heartbeat.py --printer "队列名"`，该探针不能开启任务处理。
 
 ## 首版边界
 
-- PDF / A4 / 最大 5 MiB / 1–5 份 / 每任务最多100页（含份数）。彩色、双面取决于 CUPS 报告能力。
+- PDF、DOC/DOCX、PPT/PPTX / A4 / 最大 5 MiB / 1–5 份 / 转换后每任务最多100页（含份数）。彩色、双面取决于 CUPS 报告能力。
 - 普通成员仅查看自己的打印文字记录；主管理员查看全部并管理权限。现场码是物理在场约束，不是硬性的局域网 IP 校验，不能阻止现场人员转发代码。
 - 单任务领取，不自动重打印不确定任务；等待15分钟或领取30分钟超时，云端清理且记录失败/待人工核对。
 - PDF 本体不经过 Supabase 数据库。七牛云私有对象由打印主机下载，打印完成、取消或超时后由主机触发清理；建议同时给七牛云空间配置 1 天生命周期规则作为兜底。

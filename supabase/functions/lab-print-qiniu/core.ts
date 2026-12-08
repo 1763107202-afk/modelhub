@@ -2,12 +2,30 @@ const encoder = new TextEncoder();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export const MAX_PRINT_BYTES = 5 * 1024 * 1024;
+export const SUPPORTED_EXTENSIONS = ["pdf", "doc", "docx", "ppt", "pptx"] as const;
 
-export function printObjectKey(userId: string, jobId: string): string {
+export function sourceFileExtension(name: string): string {
+  const match = String(name || "").match(/\.([a-z0-9]+)$/i);
+  const extension = match?.[1]?.toLowerCase() || "";
+  if (!SUPPORTED_EXTENSIONS.includes(extension as typeof SUPPORTED_EXTENSIONS[number])) {
+    throw new Error("不支持此文件格式，请选择 PDF、Word 或 PowerPoint");
+  }
+  return extension;
+}
+
+export function printObjectKey(
+  userId: string,
+  jobId: string,
+  extension = "pdf",
+): string {
   if (!UUID.test(String(userId || "")) || !UUID.test(String(jobId || ""))) {
     throw new Error("用户或任务标识无效");
   }
-  return `lab-print/${userId}/${jobId}.pdf`;
+  const normalized = String(extension || "").toLowerCase();
+  if (!SUPPORTED_EXTENSIONS.includes(normalized as typeof SUPPORTED_EXTENSIONS[number])) {
+    throw new Error("不支持此文件格式，请选择 PDF、Word 或 PowerPoint");
+  }
+  return `lab-print/${userId}/${jobId}.${normalized}`;
 }
 
 function base64url(bytes: Uint8Array): string {
@@ -51,7 +69,6 @@ export async function signQiniuUploadToken({
     deadline,
     fsizeMin: size,
     fsizeLimit: size,
-    mimeLimit: "application/pdf",
   });
   const encodedPolicy = base64url(encoder.encode(policy));
   const signature = base64url(await hmacSha1(secretKey, encodedPolicy));
