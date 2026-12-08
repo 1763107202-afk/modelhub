@@ -1,4 +1,4 @@
-const MAX_PRINT_BYTES = 5 * 1024 * 1024;
+const MAX_PRINT_BYTES = 100 * 1024 * 1024;
 const UPLOAD_HOST = /^https:\/\/upload\.(?:qiniup|qiniu)\.com(?:\/|$)/;
 const PRINT_EXTENSIONS = new Set(["pdf", "doc", "docx", "ppt", "pptx"]);
 
@@ -27,7 +27,7 @@ function uploadWithXhr({ uploadUrl, token, key, file, onProgress, xhrFactory }) 
   return new Promise((resolve, reject) => {
     const xhr = xhrFactory();
     xhr.open("POST", uploadUrl, true);
-    xhr.timeout = 120000;
+    xhr.timeout = 480000;
     xhr.upload.onprogress = (event) => {
       if (onProgress && event.lengthComputable && event.total > 0) {
         onProgress(Math.round(event.loaded / event.total * 100));
@@ -65,7 +65,7 @@ export async function uploadPrintPdfToQiniu({
   xhrFactory = () => new XMLHttpRequest(),
 }) {
   if (!validPrintFile(file)) {
-    throw new Error("请选择有效的 5 MiB 以内 PDF、Word 或 PowerPoint 文件");
+    throw new Error("请选择有效的 100 MiB 以内 PDF、Word 或 PowerPoint 文件");
   }
   const prepared = responseValue(await api.functions.invoke("lab-print-qiniu", {
     body: {

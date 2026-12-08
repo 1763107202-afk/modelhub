@@ -139,7 +139,23 @@ async function verifyUploadedFile(
     signal: AbortSignal.timeout(15000),
   });
   if (!prefixResponse.ok) throw new Error("无法验证七牛云打印文件");
-  const prefix = new Uint8Array(await prefixResponse.arrayBuffer());
+  // Inspect only the header even if the object server ignores Range.
+  const prefix = new Uint8Array(8);
+  const reader = prefixResponse.body?.getReader();
+  if (!reader) throw new Error("无法读取七牛云文件头");
+  let received = 0;
+  try {
+    while (received < prefix.length) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const part = value.subarray(0, prefix.length - received);
+      prefix.set(part, received);
+      received += part.length;
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
+  if (received < 5) throw new Error("七牛云文件头不完整");
   if (extension === "pdf" && new TextDecoder().decode(prefix.slice(0, 5)) !== "%PDF-") {
     throw new Error("七牛云文件不是有效 PDF");
   }

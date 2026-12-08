@@ -45,3 +45,16 @@ test("creates a size-bound Qiniu upload token", async () => {
     "AKIAIOSFODNN7EXAMPLE:pJIi7uyC-R0NugGKdWjdA7-v-og=:eyJzY29wZSI6ImxhYi1wcmludDpsYWItcHJpbnQvMTExMTExMTEtMTExMS00MTExLTgxMTEtMTExMTExMTExMTExLzIyMjIyMjIyLTIyMjItNDIyMi04MjIyLTIyMjIyMjIyMjIyMi5wZGYiLCJkZWFkbGluZSI6MTg5MzQ1NjAwMCwiZnNpemVNaW4iOjEyMzQ1NiwiZnNpemVMaW1pdCI6MTIzNDU2fQ==",
   );
 });
+
+
+test("accepts exactly 100 MiB and rejects larger print uploads", async () => {
+  const args = {
+    accessKey: "test-ak", secretKey: "test-sk", bucket: "test-bucket",
+    key: "lab-print/11111111-1111-4111-8111-111111111111/22222222-2222-4222-8222-222222222222.pdf",
+    deadline: 1893456000,
+  };
+  const token = await signQiniuUploadToken({ ...args, size: 100 * 1024 * 1024 });
+  const policy = JSON.parse(Buffer.from(token.split(":")[2], "base64url").toString("utf8"));
+  assert.equal(policy.fsizeLimit, 104857600);
+  await assert.rejects(signQiniuUploadToken({ ...args, size: 104857601 }), /大小/);
+});

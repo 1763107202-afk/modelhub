@@ -21,7 +21,7 @@ Debian/Ubuntu：`sudo apt-get install python3-cups poppler-utils cups-client lib
 
 ## 首版边界
 
-- PDF、DOC/DOCX、PPT/PPTX / A4 / 最大 5 MiB / 1–5 份 / 转换后每任务最多100页（含份数）。彩色、双面取决于 CUPS 报告能力。
+- PDF、DOC/DOCX、PPT/PPTX / A4 / 最大 100 MiB / 1–5 份 / 转换后每任务最多100页（含份数）。彩色、双面取决于 CUPS 报告能力。
 - 普通成员仅查看自己的打印文字记录；主管理员查看全部并管理权限。授权成员可以远程提交，服务仍要求主机在线、队列可用并已启用。
 - 单任务领取，不自动重打印不确定任务；等待15分钟或领取30分钟超时，云端清理且记录失败/待人工核对。
 - PDF 本体不经过 Supabase 数据库。七牛云私有对象由打印主机下载，打印完成、取消或超时后由主机触发清理；建议同时给七牛云空间配置 1 天生命周期规则作为兜底。
@@ -29,3 +29,5 @@ Debian/Ubuntu：`sudo apt-get install python3-cups poppler-utils cups-client lib
 - QQ通知使用既有 qq_notification_outbox，要求提交人已绑定并授权私聊。网站只显示是否入队，不等同QQ已送达。
 - 未部署 Windows 打印主机执行器；如果主机不是 Linux/CUPS，本版不可启用实际打印。
 - 主机自动开机启动及本地实际设备验收需现场完成。启动脚本以前台运行用于首次验收。生产无人值守部署时使用受限账号及权限受控的环境变量 LAB_PRINT_TOKEN，勿将凭据写入仓库或日志。
+
+- 100 MiB 文件支持需要更新打印主机 worker.py 并在任务结束后重启服务。确认临时目录空间足够容纳源文档、转换结果及 CUPS 工作文件。

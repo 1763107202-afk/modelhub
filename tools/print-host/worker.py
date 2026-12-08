@@ -22,7 +22,7 @@ from urllib.parse import urlsplit
 ROOT = "https://qqkudaaxudxbfyeepyqw.supabase.co/rest/v1/rpc/"
 QINIU_PRINT_FUNCTION = "https://qqkudaaxudxbfyeepyqw.supabase.co/functions/v1/lab-print-qiniu"
 PUBLIC_KEY = "sb_publishable_Fc_a5wM_PDh_FsaCW2UjzQ_oI98Dhef"
-MAX_BYTES = 5 * 1024 * 1024
+MAX_BYTES = 100 * 1024 * 1024
 MAX_PAGES = 100
 TERMINAL = {7, 8, 9}
 OFFICE_EXTENSIONS = {"doc", "docx", "ppt", "pptx"}
@@ -60,13 +60,13 @@ def download_qiniu_file(value, destination):
     with urllib.request.urlopen(request, timeout=30) as response:
         length = response.headers.get("Content-Length")
         if length and int(length) > MAX_BYTES:
-            raise ValueError("打印文件超过 5 MiB")
+            raise ValueError("打印文件超过 100 MiB")
         remaining = MAX_BYTES
         with open(destination, "xb") as file:
             while data := response.read(min(65536, remaining + 1)):
                 remaining -= len(data)
                 if remaining < 0:
-                    raise ValueError("打印文件超过 5 MiB")
+                    raise ValueError("打印文件超过 100 MiB")
                 file.write(data)
 
 
