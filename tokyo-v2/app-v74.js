@@ -1,4 +1,4 @@
-import {installFileDrop} from "./file-drop.js?v=2026.12.08.file-drop-v2";
+import {installFileDrop} from "./file-drop.js?v=2026.12.08.file-drop-v3";
 import {clearSearchValue, guardSearchInputs, readSearchValue} from "./search-input.js?v=2026.12.03.search-autofill";
 import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 let __tusModulePromise=null;

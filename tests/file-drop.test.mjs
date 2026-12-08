@@ -44,3 +44,18 @@ test("supports direct file lists, item-only drops, and explicit fallback",()=>{
  drop({types:["Files"],files:[file]});
  if(received.at(-1)!==file.name)throw Error("direct File fallback");
 });
+
+test("native print drop does not cancel browser file selection",()=>{
+ const events={},classes=new Set(),errors=[],doc={addEventListener(n,cb){events[n]=cb}};
+ const input={accept:".pdf",multiple:false,disabled:false,matches:()=>false,closest:s=>s==="[data-file-drop]"?zone:s==='input[type="file"]'?input:null};
+ const zone={hasAttribute:s=>s==="data-native-file-drop",querySelector:()=>input,classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)},contains:()=>false};
+ installFileDrop(doc,{onError:m=>errors.push(m)});
+ const file={name:"desktop.pdf",type:"application/pdf"};
+ const event=(files)=>({target:input,dataTransfer:{types:["Files"],files},preventDefault(){this.prevented=true}});
+ let e=event([file]);events.dragover(e);
+ if(e.prevented||!classes.has("file-drop-active"))throw Error("native dragover was intercepted");
+ e=event([file]);events.drop(e);
+ if(e.prevented||classes.size)throw Error("native drop was intercepted");
+ e=event([file,file]);events.drop(e);
+ if(!e.prevented||errors.length!==1)throw Error("multiple-file rejection failed");
+});

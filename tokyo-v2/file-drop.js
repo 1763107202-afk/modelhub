@@ -25,10 +25,16 @@ export function installFileDrop(doc,{onError=()=>{},onSelected=()=>{},DataTransf
   const clear=()=>{active?.classList.remove("file-drop-active");active=null};
   const hasFiles=e=>Array.from(e.dataTransfer?.types||[]).some(t=>String(t).toLowerCase()==="files")||Array.from(e.dataTransfer?.items||[]).some(i=>i.kind==="file")||!!e.dataTransfer?.files?.length;
   const blocked=input=>input.disabled||input.matches(":disabled");
+  // Native file inputs can accept OS file drops without a JavaScript FileList rewrite.
+  const nativeDrop=(hit,e)=>!!hit?.zone?.hasAttribute?.("data-native-file-drop")&&hit.input===e.target&&!blocked(hit.input);
   doc.addEventListener("dragover",e=>{
     if(!hasFiles(e))return;
-    e.preventDefault();
     const hit=resolveFileDrop(e.target);
+    if(nativeDrop(hit,e)){
+      if(active!==hit.zone){clear();active=hit.zone;active.classList.add("file-drop-active")}
+      return; // Do not cancel the browser's native file-input dragover.
+    }
+    e.preventDefault();
     if(!hit||blocked(hit.input)){clear();if(e.dataTransfer)e.dataTransfer.dropEffect="none";return;}
     if(active!==hit.zone){clear();active=hit.zone;active.classList.add("file-drop-active")}
     e.dataTransfer.dropEffect="copy";
@@ -38,6 +44,16 @@ export function installFileDrop(doc,{onError=()=>{},onSelected=()=>{},DataTransf
   doc.addEventListener("drop",e=>{
     const hit=resolveFileDrop(e.target);
     if(!hasFiles(e)&&!hit){clear();return}
+    if(nativeDrop(hit,e)){
+      clear();
+      const incoming=Array.from(e.dataTransfer?.files||[]);
+      if(!hit.input.multiple&&incoming.length>1){
+        e.preventDefault();onError("此处每次只能拖入一个文件",hit.input);
+      }else if(incoming.some(f=>!acceptsFile(hit.input,f))){
+        e.preventDefault();onError("此处不支持所选文件格式",hit.input);
+      }
+      return; // Native change event supplies the File after the default drop.
+    }
     e.preventDefault();clear();
     if(!hit)return;
     e.stopPropagation?.();
