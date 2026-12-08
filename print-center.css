@@ -11,3 +11,5 @@ html[data-theme="light"] .pc-shell{--pc-panel:#fff;--pc-line:#dce5ee;--pc-muted:
 #pcSecret[hidden]{display:none!important}#pcSecretValue{margin:8px 0}#pcSecret label{font-size:13px}
 
 .pc-code-label{grid-column:1/-1}.pc-upload input[type=file]{max-width:100%;font:inherit;font-size:13px;color:inherit;margin-top:8px}.pc-upload input[type=file]::file-selector-button{background:var(--pc-panel);color:inherit;border:1px solid var(--pc-line);border-radius:8px;padding:8px 10px;margin-right:8px;cursor:pointer}.pc-history-scroll{overflow-x:auto;margin-top:14px}.pc-history-table{border-collapse:collapse;width:100%;min-width:800px;font-size:13px;text-align:left}.pc-history-table th,.pc-history-table td{padding:12px 9px;border-bottom:1px solid var(--pc-line);vertical-align:top;max-width:260px;overflow-wrap:anywhere}.pc-history-table th{color:var(--pc-muted);font-weight:600}.pc-history-table .pc-muted{margin:3px 0;font-size:12px}.pc-history-table .btn{font-size:12px;white-space:nowrap}
+
+.pc-upload.file-drop-active{border-color:#5881e7;outline-offset:2px;transition:background-color .15s,border-color .15s}

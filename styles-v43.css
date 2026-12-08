@@ -681,3 +681,6 @@ html[data-theme="light"] .workCover>.securedMediaState{background:linear-gradien
 /* Show notification settings on desktop without depending on the mobile account menu. */
 .siteHeader .acct #notifySettingsQuick{white-space:nowrap;align-items:center;justify-content:center}
 @media(max-width:720px){.siteHeader .acct #notifySettingsQuick{display:none!important}}
+
+/* File drag/drop feedback, shared by existing upload fields. */
+.file-drop-active{outline:2px dashed #5881e7!important;outline-offset:3px;background-color:rgba(88,129,231,.10)!important}

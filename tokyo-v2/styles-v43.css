@@ -623,3 +623,6 @@ body[data-page="home"] .startupSplashLogo{
   overflow:hidden!important;
   object-fit:contain!important;
 }
+
+/* File drag/drop feedback, shared by existing upload fields. */
+.file-drop-active{outline:2px dashed #5881e7!important;outline-offset:3px;background-color:rgba(88,129,231,.10)!important}

@@ -1,3 +1,4 @@
+import {installFileDrop} from "./file-drop.js?v=2026.12.08.file-drop";
 import {clearSearchValue, guardSearchInputs, readSearchValue} from "./search-input.js?v=2026.12.03.search-autofill";
 import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 let __tusModulePromise=null;
@@ -264,6 +265,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const fmt=v=>v?new Date(v).toLocaleString("zh-CN",{hour12:false}):"未设置";
 const safe=n=>n.replace(/[^\w.\-\u4e00-\u9fff]/g,"_");
 function toast(m){const t=q("#toast");if(!t)return;t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2500)}
+installFileDrop(document,{onError:(message,input)=>{const printMessage=input.id==="pcFile"?document.querySelector("#pcMessage"):null;if(printMessage){printMessage.textContent=message;printMessage.classList.add("pc-error")}else toast(message)}});
 const __moduleRetryHandlers=new Map();
 function moduleRetryMarkup(message,key){
   return '<div class="empty moduleRetryBox"><div>'+esc(message||"模块加载失败，请稍后重试。")+'</div><div class="actions" style="justify-content:center;margin-top:12px"><button class="btn sec moduleRetryBtn" type="button" data-retry-key="'+esc(key)+'">重新加载</button></div></div>';
