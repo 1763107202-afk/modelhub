@@ -31,7 +31,7 @@ export function printObjectKey(
 function base64url(bytes: Uint8Array): string {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_");
 }
 
 async function hmacSha1(secret: string, value: string): Promise<Uint8Array> {
@@ -72,7 +72,7 @@ export async function signQiniuUploadToken({
   });
   const encodedPolicy = base64url(encoder.encode(policy));
   const signature = base64url(await hmacSha1(secretKey, encodedPolicy));
-  return accessKey + ":" + encodedPolicy + ":" + signature;
+  return accessKey + ":" + signature + ":" + encodedPolicy;
 }
 
 const REGION_ALIASES: Record<string, string> = {

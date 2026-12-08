@@ -37,9 +37,9 @@ function config(): QiniuConfig {
   const value = {
     url: Deno.env.get("SUPABASE_URL") || "",
     serviceKey: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "",
-    accessKey: Deno.env.get("QINIU_ACCESS_KEY") || "",
-    secretKey: Deno.env.get("QINIU_SECRET_KEY") || "",
-    bucket: Deno.env.get("QINIU_BUCKET") || "",
+    accessKey: (Deno.env.get("QINIU_ACCESS_KEY") || "").trim(),
+    secretKey: (Deno.env.get("QINIU_SECRET_KEY") || "").trim(),
+    bucket: (Deno.env.get("QINIU_BUCKET") || "").trim(),
   };
   if (Object.values(value).some((item) => !item)) throw new Error("七牛云打印服务未配置");
   return value;
