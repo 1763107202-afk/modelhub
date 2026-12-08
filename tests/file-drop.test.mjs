@@ -22,3 +22,25 @@ function runFileDropChecks(){
 }
 
 test("file drop behavior", runFileDropChecks);
+
+test("supports direct file lists, item-only drops, and explicit fallback",()=>{
+ const events={},errors=[],received=[],doc={addEventListener(n,cb){events[n]=cb}};
+ const file={name:"example.pdf",size:100,lastModified:123,type:"application/pdf"};
+ const input={accept:".pdf",multiple:false,disabled:false,matches:()=>false,dispatchEvent:e=>received.push(e.type)};
+ const zone={querySelector:()=>input,classList:{add(){},remove(){}},contains:()=>false};
+ const target={closest:s=>s==="[data-file-drop]"?zone:null};
+ class FakeEvent{constructor(type){this.type=type}}
+ class FakeTransfer{constructor(){this.files=[];this.items={add:f=>this.files.push(f)}}}
+ installFileDrop(doc,{EventClass:FakeEvent,DataTransferClass:FakeTransfer,onError:m=>errors.push(m)});
+ const drop=dataTransfer=>events.drop({target,dataTransfer,preventDefault(){},stopPropagation(){}});
+ drop({types:["Files"],files:[file]});
+ if(input.files[0]!==file||received.join(",")!=="input,change")throw Error("direct selection");
+ drop({types:["Files"],files:[],items:[{kind:"file",getAsFile:()=>file}]});
+ if(received.length!==4)throw Error("item-only file");
+ drop({types:["Files"],files:[],items:[]});
+ if(errors.length!==1)throw Error("empty-file error");
+ Object.defineProperty(input,"files",{get:()=>[],set:()=>{throw Error("blocked")}});
+ input.modelhubAcceptDroppedFiles=files=>received.push(files[0].name);
+ drop({types:["Files"],files:[file]});
+ if(received.at(-1)!==file.name)throw Error("direct File fallback");
+});

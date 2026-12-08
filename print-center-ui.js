@@ -11,7 +11,7 @@ let timer=null;
 export async function mountPrintCenter(root,api,userId){
  if(!root)return;const token=++serial,alive=()=>token===serial;clearInterval(timer);root.onclick=null;root.replaceChildren();
  if(!userId){root.innerHTML='<p class="notice">请先登录实验室成员账号。 <button class="btn sec" type="button" id="pcLogin">登录</button></p>';root.querySelector("#pcLogin").onclick=()=>document.querySelector("#authOpen")?.click();return;}
- let status=null,members=[],busy=false,search="",refreshing=false,submission=null;
+ let status=null,members=[],busy=false,search="",refreshing=false,submission=null,selectedFile=null;
  const $=s=>root.querySelector(s);
  const rpc=async(name,p={})=>{const r=await api.rpc(name,p);if(r.error)throw r.error;return r.data;};
  const say=(s,error=false)=>{const n=$("#pcMessage");if(n){n.textContent=s;n.classList.toggle("pc-error",error)}};
@@ -49,16 +49,36 @@ export async function mountPrintCenter(root,api,userId){
  }
  function render(){
   if(!alive())return;
-  root.innerHTML='<section class="pc-panel pc-device"><div class="pc-device-info"><div class="pc-icon">'+printer+'</div><div><h2>实验室打印机</h2><p class="pc-muted" id="pcDeviceDetail">正在读取…</p></div></div><span class="pc-state" id="pcState">正在读取…</span><button class="btn sec" id="pcRefresh" type="button">刷新状态</button></section><div class="pc-layout"><section class="pc-panel"><div class="pc-head"><div><h2>提交打印</h2><p class="pc-muted" id="pcAccess"></p></div></div><form id="pcPrintForm"><div class="pc-upload" data-file-drop>'+printer+'<strong>拖入打印文件，或点击选择</strong><p class="pc-muted">PDF · 最大 100 MiB</p><input type="file" id="pcFile" accept=".pdf,application/pdf" required></div><div class="pc-fields"><label>纸张<select disabled><option>A4</option></select></label><label>份数<input id="pcCopies" type="number" value="1" min="1" max="5" required></label><label>打印方式<select id="pcSides"><option value="single">单面</option><option value="duplex">双面</option></select></label><label>色彩<select id="pcColor"><option value="mono">黑白</option><option value="color">彩色</option></select></label></div><div class="pc-notice" id="pcNotice"></div><p class="pc-status" id="pcMessage" role="status"></p><button class="btn pri" id="pcSubmit" type="submit">提交打印</button></form></section><section class="pc-panel"><h2 style="margin-top:0;font-size:19px">使用说明</h2><ol class="pc-rules"><li>主管理员授予打印权限后，登录网站即可远程提交打印任务。</li><li>PDF、Word、PPT 直接上传到七牛云，任务信息单独写入网站。</li><li>Word、PPT 由打印主机自动转换为 PDF 后送入打印队列。</li><li>任务结束后清理七牛云和主机临时文件，只保留文字记录。</li><li>已绑定并授权 QQ 私聊的成员会收到结果通知；以现场出纸为最终确认。</li></ol><p class="pc-muted">遇到任务状态不明时不会自动重复打印，请先到实验室核对。</p></section></div><section class="pc-panel pc-history"><div class="pc-head"><div><h2>'+(status.supervisor?"打印记录（全部成员）":"我的打印记录")+'</h2><p class="pc-muted">最近100条 · 不提供文件下载</p></div></div><div id="pcHistory"></div></section>'+
+  root.innerHTML='<section class="pc-panel pc-device"><div class="pc-device-info"><div class="pc-icon">'+printer+'</div><div><h2>实验室打印机</h2><p class="pc-muted" id="pcDeviceDetail">正在读取…</p></div></div><span class="pc-state" id="pcState">正在读取…</span><button class="btn sec" id="pcRefresh" type="button">刷新状态</button></section><div class="pc-layout"><section class="pc-panel"><div class="pc-head"><div><h2>提交打印</h2><p class="pc-muted" id="pcAccess"></p></div></div><form id="pcPrintForm"><div class="pc-upload" data-file-drop>'+printer+'<strong>拖入打印文件，或点击选择</strong><p class="pc-muted">PDF · 最大 100 MiB</p><input type="file" id="pcFile" accept=".pdf,application/pdf"><p id="pcSelectedFile" class="pc-selected-file" role="status" aria-live="polite" hidden></p></div><div class="pc-fields"><label>纸张<select disabled><option>A4</option></select></label><label>份数<input id="pcCopies" type="number" value="1" min="1" max="5" required></label><label>打印方式<select id="pcSides"><option value="single">单面</option><option value="duplex">双面</option></select></label><label>色彩<select id="pcColor"><option value="mono">黑白</option><option value="color">彩色</option></select></label></div><div class="pc-notice" id="pcNotice"></div><p class="pc-status" id="pcMessage" role="status"></p><button class="btn pri" id="pcSubmit" type="submit">提交打印</button></form></section><section class="pc-panel"><h2 style="margin-top:0;font-size:19px">使用说明</h2><ol class="pc-rules"><li>主管理员授予打印权限后，登录网站即可远程提交打印任务。</li><li>PDF、Word、PPT 直接上传到七牛云，任务信息单独写入网站。</li><li>Word、PPT 由打印主机自动转换为 PDF 后送入打印队列。</li><li>任务结束后清理七牛云和主机临时文件，只保留文字记录。</li><li>已绑定并授权 QQ 私聊的成员会收到结果通知；以现场出纸为最终确认。</li></ol><p class="pc-muted">遇到任务状态不明时不会自动重复打印，请先到实验室核对。</p></section></div><section class="pc-panel pc-history"><div class="pc-head"><div><h2>'+(status.supervisor?"打印记录（全部成员）":"我的打印记录")+'</h2><p class="pc-muted">最近100条 · 不提供文件下载</p></div></div><div id="pcHistory"></div></section>'+
   (status.supervisor?'<section class="pc-panel pc-admin"><div class="pc-head"><div><h2>打印主机连接</h2><p class="pc-muted">主管理员专用</p></div><div class="pc-toolbar"><button id="pcEnable" class="btn pri" type="button"></button><button id="pcPair" class="btn sec" type="button"></button></div></div><p class="pc-muted" id="pcHeartbeat"></p><p class="pc-muted">主机程序：<a href="https://github.com/1763107202-afk/modelhub/tree/main/tools/print-host" target="_blank" rel="noopener noreferrer">下载及安装说明</a>。配对凭据仅显示一次，请勿公开。</p><p class="pc-status" id="pcAdminMessage" role="status"></p><div id="pcSecret" hidden><label>连接凭据<input id="pcSecretValue" class="pc-search" type="password" readonly autocomplete="off"></label><div class="pc-toolbar"><button id="pcReveal" class="btn ghost" type="button">显示</button><button id="pcCopy" class="btn sec" type="button">复制凭据</button></div></div></section><section class="pc-panel pc-admin"><div class="pc-head"><div><h2>打印权限管理</h2><p class="pc-muted">仅主管理员可以授权或撤销打印权限</p></div><span class="pc-muted" id="pcPermissionCount"></span></div><input class="pc-search" type="search" id="pcSearch" maxlength="100" autocomplete="off" placeholder="搜索成员姓名或专业" aria-label="搜索成员"><div class="pc-memberlist" id="pcMembers"></div></section>':"");
   $("#pcFile").accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation";
   $(".pc-upload .pc-muted").textContent="PDF、Word、PPT · 最大 100 MiB";
   $(".pc-rules").innerHTML="<li>主管理员授予打印权限后，登录网站即可远程提交打印任务。</li><li>PDF、Word、PPT 直接上传到七牛云，任务信息单独写入网站。</li><li>Word、PPT 由打印主机自动转换为 PDF 后送入打印队列。</li><li>任务结束后清理七牛云和主机临时文件，只保留文字记录。</li><li>已绑定并授权 QQ 私聊的成员会收到结果通知；以现场出纸为最终确认。</li>";
   $("#pcRefresh").onclick=()=>{if(!busy)void refresh(true)};
-  $("#pcFile").onchange=()=>{submission=null;const file=$("#pcFile").files[0];say(file?"已选择："+file.name:"")};
+  function showSelectedFile(){
+    const info=$("#pcSelectedFile");
+    if(!info)return;
+    info.hidden=!selectedFile;
+    info.textContent=selectedFile?"已选中文件："+selectedFile.name+" · "+(selectedFile.size/1048576).toFixed(2)+" MiB":"";
+  }
+  function selectPrintFile(file){
+    if(file&&(!/\.(pdf|docx?|pptx?)$/i.test(file.name)||file.size<5||file.size>100*1024*1024||file.name.length>180)){
+      selectedFile=null;submission=null;$("#pcFile").value="";showSelectedFile();
+      say("文件无效：请选择 100 MiB 以内的 PDF、Word 或 PPT。",true);return;
+    }
+    selectedFile=file||null;submission=null;showSelectedFile();
+    say(file?"文件已选中，请确认设置后提交打印。":"");
+  }
+  $("#pcFile").onchange=()=>selectPrintFile($("#pcFile").files[0]);
+  $("#pcFile").modelhubAcceptDroppedFiles=files=>{
+    if(busy||!status?.authorized)return;
+    $("#pcFile").value="";
+    selectPrintFile(files[0]);
+  };
+  showSelectedFile();
   $("#pcPrintForm").onsubmit=async e=>{
    e.preventDefault();if(!status?.authorized||busy||!alive())return;
-   const file=$("#pcFile").files[0],copies=Number($("#pcCopies").value),duplex=$("#pcSides").value==="duplex",color=$("#pcColor").value==="color";
+   const file=selectedFile||$("#pcFile").files[0],copies=Number($("#pcCopies").value),duplex=$("#pcSides").value==="duplex",color=$("#pcColor").value==="color";
    if(!file||!/\.(pdf|docx?|pptx?)$/i.test(file.name)||file.size<5||file.size>100*1024*1024||file.name.length>180||!Number.isInteger(copies)||copies<1||copies>5){say("请选择有效的 100 MiB 以内 PDF、Word 或 PPT，并确认打印份数。",true);return;}
    const key=[file.name,file.size,file.lastModified,copies,duplex,color].join("|");
    if(!submission||submission.key!==key)submission={key,id:crypto.randomUUID()};
@@ -72,7 +92,7 @@ export async function mountPrintCenter(root,api,userId){
     });
     if(!r?.ok)throw Error("未确认提交结果");
     if(!alive())return;
-    submission=null;$("#pcPrintForm").reset();say("已提交任务："+(states[r.status]||r.status));
+    submission=null;selectedFile=null;$("#pcPrintForm").reset();showSelectedFile();say("已提交任务："+(states[r.status]||r.status));
    }
    catch(err){if(alive())say((err.message||String(err))+"。若网络异常，请勿重新选择文件，直接重试以保留任务编号。",true);}
    finally{busy=false;if(alive()){update();void refresh(false)}}

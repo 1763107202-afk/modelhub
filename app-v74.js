@@ -1,4 +1,4 @@
-import {installFileDrop} from "./file-drop.js?v=2026.12.08.file-drop";
+import {installFileDrop} from "./file-drop.js?v=2026.12.08.file-drop-v2";
 import {clearSearchValue, guardSearchInputs, readSearchValue} from "./search-input.js?v=2026.12.03.search-autofill";
 import {createClient} from "./vendor/supabase-js-2.119.0.esm.js";
 let __tusModulePromise=null;
@@ -278,7 +278,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const fmt=v=>v?new Date(v).toLocaleString("zh-CN",{hour12:false}):"未设置";
 const safe=n=>n.replace(/[^\w.\-\u4e00-\u9fff]/g,"_");
 function toast(m){const t=q("#toast");if(!t)return;t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2500)}
-installFileDrop(document,{onError:(message,input)=>{const printMessage=input.id==="pcFile"?document.querySelector("#pcMessage"):null;if(printMessage){printMessage.textContent=message;printMessage.classList.add("pc-error")}else toast(message)}});
+installFileDrop(document,{onError:(message,input)=>{const printMessage=input.id==="pcFile"?document.querySelector("#pcMessage"):null;if(printMessage){printMessage.textContent=message;printMessage.classList.add("pc-error")}else toast(message)},onSelected:(files,input)=>{if(input.id!=="pcFile")toast(files.length===1?"已选择："+files[0].name:"已选择 "+files.length+" 个文件")}});
 const __moduleRetryHandlers=new Map();
 function moduleRetryMarkup(message,key){
   return '<div class="empty moduleRetryBox"><div>'+esc(message||"模块加载失败，请稍后重试。")+'</div><div class="actions" style="justify-content:center;margin-top:12px"><button class="btn sec moduleRetryBtn" type="button" data-retry-key="'+esc(key)+'">重新加载</button></div></div>';
@@ -5158,7 +5158,7 @@ function spaceRenderFeed(){
  });
 }
 
-async function runPage(){if(page==="print-center"){const root=q("#printCenterRoot"),id=state.user?.id||null;root?.replaceChildren();try{const mod=await import("./print-center-ui.js?v=2026.12.08.file-drop");if(id!==(state.user?.id||null))return;return mod.mountPrintCenter(root,supabase,id)}catch(e){if(root&&id===(state.user?.id||null))root.textContent="打印中心加载失败，请刷新页面。";console.error(e)}return;}if(page==="cashbook"){const root=q("#cashbookRoot"),id=state.user?.id||null;root?.replaceChildren();try{const mod=await import("./cashbook-ui.js?v=2026.12.07.cashbook");if(id!==(state.user?.id||null))return;return mod.mountCashbook(root,supabase,id)}catch(e){if(root&&id===(state.user?.id||null))root.textContent="经费公示加载失败，请刷新页面。";console.error(e)}return;}if(page==="home")return initHome();if(page==="works")return initWorks();if(page==="exams")return initExams();if(page==="tutorials")return initTutorials();if(page==="files")return initFiles();if(page==="progress")return initProgress();if(page==="space")return initSpace();if(page==="submit")return initSubmit();if(page==="mine")return initMine();if(page==="profile")return initProfile();if(page==="messages")return initMessages();if(page==="projects")return initProjects();if(page==="admin")return initAdmin()}
+async function runPage(){if(page==="print-center"){const root=q("#printCenterRoot"),id=state.user?.id||null;root?.replaceChildren();try{const mod=await import("./print-center-ui.js?v=2026.12.08.file-drop-v2");if(id!==(state.user?.id||null))return;return mod.mountPrintCenter(root,supabase,id)}catch(e){if(root&&id===(state.user?.id||null))root.textContent="打印中心加载失败，请刷新页面。";console.error(e)}return;}if(page==="cashbook"){const root=q("#cashbookRoot"),id=state.user?.id||null;root?.replaceChildren();try{const mod=await import("./cashbook-ui.js?v=2026.12.07.cashbook");if(id!==(state.user?.id||null))return;return mod.mountCashbook(root,supabase,id)}catch(e){if(root&&id===(state.user?.id||null))root.textContent="经费公示加载失败，请刷新页面。";console.error(e)}return;}if(page==="home")return initHome();if(page==="works")return initWorks();if(page==="exams")return initExams();if(page==="tutorials")return initTutorials();if(page==="files")return initFiles();if(page==="progress")return initProgress();if(page==="space")return initSpace();if(page==="submit")return initSubmit();if(page==="mine")return initMine();if(page==="profile")return initProfile();if(page==="messages")return initMessages();if(page==="projects")return initProjects();if(page==="admin")return initAdmin()}
 
 renderChrome();
 guardSearchInputs();

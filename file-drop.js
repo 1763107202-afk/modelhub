@@ -17,13 +17,13 @@ function resolveFileDrop(target){
   return {input,zone:zone||label||input};
 }
 
-export function installFileDrop(doc,{onError=()=>{},DataTransferClass=globalThis.DataTransfer,EventClass=globalThis.Event}={}){
+export function installFileDrop(doc,{onError=()=>{},onSelected=()=>{},DataTransferClass=globalThis.DataTransfer,EventClass=globalThis.Event}={}){
   const installed=Symbol.for("modelhub.fileDrop.installed");
   if(doc[installed])return;
   doc[installed]=true;
   let active=null;
   const clear=()=>{active?.classList.remove("file-drop-active");active=null};
-  const hasFiles=e=>Array.from(e.dataTransfer?.types||[]).includes("Files")||!!e.dataTransfer?.files?.length;
+  const hasFiles=e=>Array.from(e.dataTransfer?.types||[]).some(t=>String(t).toLowerCase()==="files")||Array.from(e.dataTransfer?.items||[]).some(i=>i.kind==="file")||!!e.dataTransfer?.files?.length;
   const blocked=input=>input.disabled||input.matches(":disabled");
   doc.addEventListener("dragover",e=>{
     if(!hasFiles(e))return;
@@ -32,26 +32,52 @@ export function installFileDrop(doc,{onError=()=>{},DataTransferClass=globalThis
     if(!hit||blocked(hit.input)){clear();if(e.dataTransfer)e.dataTransfer.dropEffect="none";return;}
     if(active!==hit.zone){clear();active=hit.zone;active.classList.add("file-drop-active")}
     e.dataTransfer.dropEffect="copy";
-  });
-  doc.addEventListener("dragleave",e=>{if(active&&!active.contains(e.relatedTarget))clear()});
+  },true);
+  doc.addEventListener("dragleave",e=>{if(active&&(!e.relatedTarget||!active.contains(e.relatedTarget)))clear()},true);
   doc.addEventListener("dragend",clear);
   doc.addEventListener("drop",e=>{
-    if(!hasFiles(e))return;
-    e.preventDefault();clear();
     const hit=resolveFileDrop(e.target);
+    if(!hasFiles(e)&&!hit){clear();return}
+    e.preventDefault();clear();
     if(!hit)return;
+    e.stopPropagation?.();
     if(blocked(hit.input)){onError("当前上传入口不可用",hit.input);return}
-    const files=Array.from(e.dataTransfer.files||[]);
-    if(!files.length)return;
+    const data=e.dataTransfer;
+    const files=Array.from(data?.files||[]);
+    if(!files.length){
+      for(const item of Array.from(data?.items||[])){
+        if(item.kind==="file"){const file=item.getAsFile?.();if(file)files.push(file)}
+      }
+    }
+    if(!files.length){onError("没有读取到实际文件，请先保存到本地，再从桌面或文件夹拖入",hit.input);return}
     if(!hit.input.multiple&&files.length!==1){onError("此处每次只能拖入一个文件",hit.input);return}
     if(files.some(f=>!acceptsFile(hit.input,f))){onError("此处不支持所选文件格式",hit.input);return}
+    const sameFiles=()=>hit.input.files?.length===files.length&&files.every((f,i)=>{
+      const current=hit.input.files[i];
+      return current===f||(current?.name===f.name&&current?.size===f.size&&current?.lastModified===f.lastModified);
+    });
     try{
-      const transfer=new DataTransferClass();
-      files.forEach(f=>transfer.items.add(f));
-      hit.input.files=transfer.files;
-    }catch(_e){onError("当前浏览器不支持拖入文件，请点击选择文件",hit.input);return}
+      if(data?.files?.length===files.length)hit.input.files=data.files;
+    }catch(_e){}
+    if(!sameFiles()){
+      try{
+        const transfer=new DataTransferClass();
+        files.forEach(f=>transfer.items.add(f));
+        hit.input.files=transfer.files;
+      }catch(_e){}
+    }
+    // The print form can consume a real File directly, even on browsers
+    // that reject programmatic assignment to the native file input.
+    if(!sameFiles()){
+      if(typeof hit.input.modelhubAcceptDroppedFiles==="function"){
+        hit.input.modelhubAcceptDroppedFiles(files);
+        return;
+      }
+      onError("当前浏览器无法写入文件选择框，请点击选择文件",hit.input);return;
+    }
     hit.input.dispatchEvent(new EventClass("input",{bubbles:true}));
     hit.input.dispatchEvent(new EventClass("change",{bubbles:true}));
-  });
+    onSelected(files,hit.input);
+  },true);
 }
 
