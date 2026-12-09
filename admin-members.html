@@ -782,7 +782,7 @@ async function openTeacherNotice(id){
   q("#teacherNoticeRecipient").textContent="收件人："+(member.full_name||"成员")+" · "+(member.email||"")+"（仅该成员可见）";
   q("#teacherNoticeMessage").value="请在实验室网站更新近期个人或团队项目进度，并补充当前成果与下一步计划。";
   q("#teacherNoticeType").value="reminder";
-  q("#teacherNoticeFeedback").textContent="发送后成员可在站内铃铛查看。Server酱微信推送尚未接通，当前仅验证站内通知。";
+  q("#teacherNoticeFeedback").textContent="发送后成员可在站内铃铛查看，QQ 私聊通知由后台按授权状态处理。";
   await changeTeacherNoticeType();
   q("#teacherNoticeDialog").showModal();
 }
@@ -811,10 +811,7 @@ q("#teacherNoticeForm").onsubmit=async event=>{
     const row={sender_id:state.user.id,recipient_id:teacherNoticeTarget.id,message_type:type,message:type==="reminder"?body:"转发老师评语",comment_id:type==="teacher_comment"?commentId:null};
     const r=await supabase.from("progress_member_notices").insert(row).select("id").single();
     if(r.error)throw r.error;
-    q("#teacherNoticeFeedback").textContent="站内通知已保存，正在尝试微信推送…";
-    const push=await supabase.functions.invoke("serverchan-dispatch",{body:{kind:"notice",notice_id:r.data.id}});
-    const msg=push.error?"微信请求失败（站内通知仍有效）":push.data?.ok?"微信接口已接受（请让成员确认收件）":push.data?.message||push.data?.error||"微信未推送";
-    q("#teacherNoticeFeedback").textContent="站内通知已保存。"+msg;
+    q("#teacherNoticeFeedback").textContent="站内通知已保存，QQ 私聊通知由后台按授权状态处理。";
     btn.textContent="发送成功";
   }catch(e){q("#teacherNoticeFeedback").textContent="发送失败："+(e?.message||String(e))}
   finally{btn.disabled=false;setTimeout(()=>{btn.textContent="发送站内通知"},2000)}
