@@ -28,11 +28,33 @@ TERMINAL = {7, 8, 9}
 OFFICE_EXTENSIONS = {"doc", "docx", "ppt", "pptx"}
 SUPPORTED_EXTENSIONS = {"pdf", *OFFICE_EXTENSIONS}
 PRINT_VERTICAL_OFFSET_POINTS = -11.34
+FALLBACK_PROXY_ENV = "LAB_PRINT_FALLBACK_PROXY"
+
+
+def open_network_url(request, timeout):
+    proxy_url = os.environ.get(FALLBACK_PROXY_ENV, "").strip()
+    if proxy_url:
+        parsed = urlsplit(proxy_url)
+        try:
+            connection = socket.create_connection(
+                (parsed.hostname, parsed.port or 80),
+                timeout=0.5,
+            )
+            connection.close()
+        except (OSError, ValueError):
+            proxy_url = ""
+    proxies = (
+        {"http": proxy_url, "https": proxy_url}
+        if proxy_url
+        else {}
+    )
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler(proxies))
+    return opener.open(request, timeout=timeout)
 
 def rpc(name, data, timeout=35):
     req = urllib.request.Request(ROOT + name, data=json.dumps(data).encode(),
         headers={"apikey": PUBLIC_KEY, "Content-Type": "application/json"}, method="POST")
-    with urllib.request.urlopen(req, timeout=timeout) as res:
+    with open_network_url(req, timeout) as res:
         return json.load(res)
 
 
@@ -40,7 +62,7 @@ def print_function(action, data, timeout=35):
     payload = {**data, "action": action}
     req = urllib.request.Request(QINIU_PRINT_FUNCTION, data=json.dumps(payload).encode(),
         headers={"apikey": PUBLIC_KEY, "Content-Type": "application/json"}, method="POST")
-    with urllib.request.urlopen(req, timeout=timeout) as res:
+    with open_network_url(req, timeout) as res:
         return json.load(res)
 
 
@@ -58,7 +80,7 @@ def qiniu_download_url(value):
 
 def download_qiniu_file(value, destination):
     request = urllib.request.Request(qiniu_download_url(value), headers={"Accept-Encoding": "identity"})
-    with urllib.request.urlopen(request, timeout=30) as response:
+    with open_network_url(request, 30) as response:
         length = response.headers.get("Content-Length")
         if length and int(length) > MAX_BYTES:
             raise ValueError("打印文件超过 5 MiB")

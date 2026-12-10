@@ -18,6 +18,8 @@ Debian/Ubuntu：`sudo apt-get install python3-cups poppler-utils cups-client gho
 运行 `python3 worker.py --printer "队列名" --cleanup-verified`，按提示输入专属凭据。只有完成本地测试和清理配置检查后才使用 --cleanup-verified。
 默认从七牛云 HTTPS 临时链接流式下载到 `/dev/shm`，不把整个打印文件留在内存；CUPS 接受文档后删除 PDF 与原始 Office 临时文件。保持 CUPS 任务历史，避免把消失的任务误判成成功。
 每页作为独立 CUPS 任务依次发送，避免连续进纸后横向漂移；每份文件在打印前通过 Ghostscript 向下偏移 11.34 点（约 4 mm）。
+通过电脑共享网络临时联网时，可设置 `LAB_PRINT_FALLBACK_PROXY=http://192.168.137.1:17890`。主机每次联网会先探测该代理；代理不可达时自动走校园网直连，因此无需在换网线后重启服务。
+systemd 主机可把 `modelhub-print.service.d/proxy.conf` 安装到 `/etc/systemd/system/modelhub-print.service.d/proxy.conf`。
 仅检查连接可用性时运行 `python3 heartbeat.py --printer "队列名"`，该探针不能开启任务处理。
 
 ## 首版边界

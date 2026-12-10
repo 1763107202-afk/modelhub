@@ -1,6 +1,7 @@
 import sys
 import types
 import unittest
+from os import environ
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -47,6 +48,83 @@ class RecordingPrinter:
 
 
 class WorkerQiniuTests(unittest.TestCase):
+    def test_rpc_uses_pc_proxy_when_fallback_proxy_is_reachable(self):
+        proxy = "http://192.168.137.1:17890"
+
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+            def read(self):
+                return b'{"accepting": true}'
+
+        class Opener:
+            def open(self, _request, timeout):
+                self.timeout = timeout
+                return Response()
+
+        opener = Opener()
+        with patch.dict(environ, {"LAB_PRINT_FALLBACK_PROXY": proxy}), patch.object(
+            worker.socket,
+            "create_connection",
+            return_value=types.SimpleNamespace(close=lambda: None),
+        ), patch.object(
+            worker.urllib.request,
+            "urlopen",
+            return_value=Response(),
+        ), patch.object(
+            worker.urllib.request,
+            "build_opener",
+            return_value=opener,
+        ) as build_opener:
+            self.assertEqual(worker.rpc("lab_print_worker_ping", {}), {
+                "accepting": True,
+            })
+
+        proxy_handler = build_opener.call_args.args[0]
+        self.assertEqual(proxy_handler.proxies, {"http": proxy, "https": proxy})
+
+    def test_rpc_uses_direct_connection_when_fallback_proxy_is_unreachable(self):
+        proxy = "http://192.168.137.1:17890"
+
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+            def read(self):
+                return b'{"accepting": true}'
+
+        class Opener:
+            def open(self, _request, timeout):
+                self.timeout = timeout
+                return Response()
+
+        with patch.dict(environ, {"LAB_PRINT_FALLBACK_PROXY": proxy}), patch.object(
+            worker.socket,
+            "create_connection",
+            side_effect=OSError,
+        ), patch.object(
+            worker.urllib.request,
+            "urlopen",
+            return_value=Response(),
+        ), patch.object(
+            worker.urllib.request,
+            "build_opener",
+            return_value=Opener(),
+        ) as build_opener:
+            self.assertEqual(worker.rpc("lab_print_worker_ping", {}), {
+                "accepting": True,
+            })
+
+        proxy_handler = build_opener.call_args.args[0]
+        self.assertEqual(proxy_handler.proxies, {})
+
     def test_rejects_non_qiniu_download_hosts(self):
         with self.assertRaises(ValueError):
             worker.qiniu_download_url("https://example.com/private.pdf")
@@ -296,8 +374,8 @@ class WorkerQiniuTests(unittest.TestCase):
                 self.sent = True
                 return b"PK\x03\x04office-data"
 
-        old_urlopen = worker.urllib.request.urlopen
-        worker.urllib.request.urlopen = lambda *_args, **_kwargs: Response()
+        old_open_url = worker.open_network_url
+        worker.open_network_url = lambda *_args, **_kwargs: Response()
         try:
             with TemporaryDirectory() as temp:
                 destination = Path(temp) / "source.docx"
@@ -308,7 +386,7 @@ class WorkerQiniuTests(unittest.TestCase):
                 )
                 self.assertEqual(destination.read_bytes(), b"PK\x03\x04office-data")
         finally:
-            worker.urllib.request.urlopen = old_urlopen
+            worker.open_network_url = old_open_url
 
     def test_converts_office_document_to_pdf_before_printing(self):
         with TemporaryDirectory() as temp:
