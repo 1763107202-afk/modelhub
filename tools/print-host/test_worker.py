@@ -3,6 +3,7 @@ import types
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -23,6 +24,23 @@ class FakePrinter:
     def printFile(self, _name, path, _title, _opts):
         self.source = Path(path).read_bytes()
         return 42
+
+    def getJobAttributes(self, _job_id):
+        return {"job-state": 9, "job-state-reasons": []}
+
+
+class RecordingPrinter:
+    next_job_id = 40
+    latest = None
+
+    def __init__(self):
+        self.sources = []
+        self.__class__.latest = self
+
+    def printFile(self, _name, path, _title, _opts):
+        self.sources.append(Path(path).read_bytes())
+        self.__class__.next_job_id += 1
+        return self.__class__.next_job_id
 
     def getJobAttributes(self, _job_id):
         return {"job-state": 9, "job-state-reasons": []}
@@ -54,7 +72,15 @@ class WorkerQiniuTests(unittest.TestCase):
                 )
                 Path(path).write_bytes(b"%PDF-1.4\n%%EOF\n")
 
-            with TemporaryDirectory() as temp:
+            def prepare_pages(document, page_count, _workdir):
+                self.assertEqual(page_count, 1)
+                return [Path(document)]
+
+            with TemporaryDirectory() as temp, patch.object(
+                worker,
+                "prepare_print_pages",
+                side_effect=prepare_pages,
+            ):
                 result = worker.process(
                     {
                         "id": "job",
@@ -73,6 +99,182 @@ class WorkerQiniuTests(unittest.TestCase):
             self.assertEqual(result, ("completed", "CUPS 报告任务完成，请现场确认出纸。", True))
         finally:
             worker.pdf_pages = old_pages
+            if previous_cups is None:
+                sys.modules.pop("cups", None)
+            else:
+                sys.modules["cups"] = previous_cups
+
+    def test_prints_every_page_as_an_independent_cups_job(self):
+        fake_cups = types.SimpleNamespace(
+            Connection=RecordingPrinter,
+            IPPError=RuntimeError,
+        )
+        previous_cups = sys.modules.get("cups")
+        sys.modules["cups"] = fake_cups
+        try:
+            with TemporaryDirectory() as temp:
+                temp_path = Path(temp)
+
+                def download(_url, path):
+                    Path(path).write_bytes(b"%PDF-1.4\n%%EOF\n")
+
+                def make_pages(_document, page_count, workdir):
+                    self.assertEqual(page_count, 3)
+                    paths = []
+                    for page_number in range(1, 4):
+                        path = Path(workdir) / f"page-{page_number}.pdf"
+                        path.write_bytes(f"page-{page_number}".encode())
+                        paths.append(path)
+                    return paths
+
+                with patch.object(
+                    worker,
+                    "prepare_document",
+                    return_value=(temp_path / "source.pdf", 3),
+                ), patch.object(
+                    worker,
+                    "prepare_print_pages",
+                    side_effect=make_pages,
+                    create=True,
+                ):
+                    result = worker.process(
+                        {
+                            "id": "job",
+                            "url": (
+                                "https://s3.cn-east-1.qiniucs.com/lab-print/"
+                                "user/job.pdf?X-Amz-Signature=abc"
+                            ),
+                            "copies": 1,
+                            "duplex": False,
+                            "color": False,
+                        },
+                        "LJ2400L",
+                        temp_path,
+                        download=download,
+                    )
+                self.assertEqual(
+                    RecordingPrinter.latest.sources,
+                    [b"page-1", b"page-2", b"page-3"],
+                )
+                self.assertEqual(
+                    result,
+                    ("completed", "CUPS 报告任务完成，请现场确认出纸。", True),
+                )
+        finally:
+            if previous_cups is None:
+                sys.modules.pop("cups", None)
+            else:
+                sys.modules["cups"] = previous_cups
+
+    def test_prepare_print_pages_applies_verified_down_4mm_offset(self):
+        with TemporaryDirectory() as temp:
+            workdir = Path(temp)
+            source = workdir / "source.pdf"
+            source.write_bytes(b"%PDF-1.4\n%%EOF\n")
+            calls = []
+
+            def fake_run(command, **_kwargs):
+                calls.append(command)
+                executable = Path(command[0]).name
+                if executable == "gs":
+                    output = next(
+                        Path(argument.split("=", 1)[1])
+                        for argument in command
+                        if argument.startswith("-sOutputFile=")
+                    )
+                    output.write_bytes(b"shifted")
+                elif executable == "pdfseparate":
+                    pattern = command[-1]
+                    for page_number in range(1, 4):
+                        Path(pattern.replace("%d", str(page_number))).write_bytes(
+                            f"page-{page_number}".encode()
+                        )
+                return types.SimpleNamespace(returncode=0, stdout="", stderr="")
+
+            def fake_which(name):
+                return {
+                    "gs": "/usr/bin/gs",
+                    "pdfseparate": "/usr/bin/pdfseparate",
+                }.get(name)
+
+            with patch.object(worker.shutil, "which", side_effect=fake_which), patch.object(
+                worker.subprocess,
+                "run",
+                side_effect=fake_run,
+            ):
+                pages = worker.prepare_print_pages(source, 3, workdir)
+
+            self.assertEqual([path.read_bytes() for path in pages], [
+                b"page-1",
+                b"page-2",
+                b"page-3",
+            ])
+            gs_command = next(command for command in calls if command[0] == "/usr/bin/gs")
+            self.assertIn(
+                "<</PageOffset [0 -11.34]>> setpagedevice",
+                gs_command,
+            )
+            separate_command = next(
+                command for command in calls if command[0] == "/usr/bin/pdfseparate"
+            )
+            self.assertEqual(separate_command[1], str(workdir / "print-shifted.pdf"))
+
+    def test_repeats_each_single_page_job_for_requested_copies(self):
+        fake_cups = types.SimpleNamespace(
+            Connection=RecordingPrinter,
+            IPPError=RuntimeError,
+        )
+        previous_cups = sys.modules.get("cups")
+        sys.modules["cups"] = fake_cups
+        try:
+            with TemporaryDirectory() as temp:
+                temp_path = Path(temp)
+
+                def download(_url, path):
+                    Path(path).write_bytes(b"%PDF-1.4\n%%EOF\n")
+
+                def make_pages(_document, page_count, workdir):
+                    self.assertEqual(page_count, 2)
+                    paths = []
+                    for page_number in range(1, 3):
+                        path = Path(workdir) / f"page-{page_number}.pdf"
+                        path.write_bytes(f"page-{page_number}".encode())
+                        paths.append(path)
+                    return paths
+
+                with patch.object(
+                    worker,
+                    "prepare_document",
+                    return_value=(temp_path / "source.pdf", 2),
+                ), patch.object(
+                    worker,
+                    "prepare_print_pages",
+                    side_effect=make_pages,
+                ):
+                    result = worker.process(
+                        {
+                            "id": "job",
+                            "url": (
+                                "https://s3.cn-east-1.qiniucs.com/lab-print/"
+                                "user/job.pdf?X-Amz-Signature=abc"
+                            ),
+                            "copies": 2,
+                            "duplex": False,
+                            "color": False,
+                        },
+                        "LJ2400L",
+                        temp_path,
+                        download=download,
+                    )
+            self.assertEqual(
+                result,
+                ("completed", "CUPS 报告任务完成，请现场确认出纸。", True),
+            )
+            self.assertEqual(
+                RecordingPrinter.latest.sources,
+                [b"page-1", b"page-2", b"page-1", b"page-2"],
+            )
+        finally:
             if previous_cups is None:
                 sys.modules.pop("cups", None)
             else:

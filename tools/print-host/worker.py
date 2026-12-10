@@ -27,6 +27,7 @@ MAX_PAGES = 100
 TERMINAL = {7, 8, 9}
 OFFICE_EXTENSIONS = {"doc", "docx", "ppt", "pptx"}
 SUPPORTED_EXTENSIONS = {"pdf", *OFFICE_EXTENSIONS}
+PRINT_VERTICAL_OFFSET_POINTS = -11.34
 
 def rpc(name, data, timeout=35):
     req = urllib.request.Request(ROOT + name, data=json.dumps(data).encode(),
@@ -102,6 +103,64 @@ def pdf_pages(path):
     return int(m.group(1))
 
 
+def prepare_print_pages(document, page_count, workdir):
+    ghostscript = shutil.which("gs") or shutil.which("gswin64c")
+    if not ghostscript:
+        raise ValueError("打印主机未安装 Ghostscript")
+    separator = shutil.which("pdfseparate")
+    if not separator:
+        raise ValueError("打印主机未安装 PDF 分页工具")
+    shifted = Path(workdir) / "print-shifted.pdf"
+    shift_result = subprocess.run(
+        [
+            ghostscript,
+            "-q",
+            "-dBATCH",
+            "-dNOPAUSE",
+            "-sDEVICE=pdfwrite",
+            f"-sOutputFile={shifted}",
+            "-dCompatibilityLevel=1.7",
+            "-dAutoRotatePages=/None",
+            "-dFIXEDMEDIA",
+            "-dDEVICEWIDTHPOINTS=595.304",
+            "-dDEVICEHEIGHTPOINTS=841.89",
+            "-c",
+            f"<</PageOffset [0 {PRINT_VERTICAL_OFFSET_POINTS}]>> setpagedevice",
+            "-f",
+            str(document),
+        ],
+        capture_output=True,
+        text=True,
+        errors="replace",
+        timeout=120,
+    )
+    if shift_result.returncode or not shifted.is_file():
+        raise ValueError("PDF 打印位置调整失败")
+    pages_dir = Path(workdir) / "page-jobs"
+    pages_dir.mkdir(mode=0o700, exist_ok=True)
+    pattern = pages_dir / "page-%d.pdf"
+    result = subprocess.run(
+        [separator, str(shifted), str(pattern)],
+        capture_output=True,
+        text=True,
+        errors="replace",
+        timeout=120,
+    )
+    if result.returncode:
+        raise ValueError("PDF 分页失败")
+    page_files = sorted(
+        pages_dir.glob("page-*.pdf"),
+        key=lambda path: int(re.search(r"(\d+)$", path.stem).group(1)),
+    )
+    if len(page_files) != page_count:
+        raise ValueError("PDF 分页数量校验失败")
+    try:
+        shifted.unlink()
+    except OSError:
+        pass
+    return page_files
+
+
 def prepare_document(source, extension, workdir):
     extension = str(extension or "").lower()
     if extension not in SUPPORTED_EXTENSIONS:
@@ -156,12 +215,11 @@ def job_state(conn, jid):
     return int(a.get("job-state", 0)), [str(x) for x in reasons]
 
 def process(job, printer, tmp_root, download=download_qiniu_file):
-    jid = None
     attempted_spool = False
-    terminal = False
+    all_jobs_terminal = True
     result = "failed"
     detail = "未进入打印队列"
-    path = None
+    local_paths = []
     try:
         copies = int(job["copies"])
         if not 1 <= copies <= 5:
@@ -173,72 +231,97 @@ def process(job, printer, tmp_root, download=download_qiniu_file):
         if extension not in SUPPORTED_EXTENSIONS:
             raise ValueError("不支持此打印文件格式")
         with tempfile.TemporaryDirectory(prefix="lab-print-", dir=tmp_root) as temp:
-            path = os.path.join(temp, "source." + extension)
+            path = Path(temp) / ("source." + extension)
+            local_paths.append(path)
             download(file_url, path)
-            document, pages = prepare_document(Path(path), extension, Path(temp))
-            if document != Path(path):
-                os.unlink(path)
-            path = str(document)
+            document, pages = prepare_document(path, extension, Path(temp))
+            local_paths.append(Path(document))
             if pages * copies > MAX_PAGES:
                 raise ValueError("单任务总页数超过100页")
-            opts = {"media": "iso_a4_210x297mm", "copies": str(copies),
+            page_files = prepare_print_pages(Path(document), pages, Path(temp))
+            local_paths.extend(page_files)
+            opts = {"media": "iso_a4_210x297mm", "copies": "1",
                     "sides": "two-sided-long-edge" if job["duplex"] else "one-sided",
                     "print-color-mode": "color" if job["color"] else "monochrome"}
             import cups
             conn = cups.Connection()
-            attempted_spool = True
-            jid = conn.printFile(printer, str(document), "Lab print " + str(job["id"]), opts)
-            # CUPS has accepted the source; remove local upload immediately.
-            os.unlink(path)
-            path = None
-        deadline = time.monotonic() + 20 * 60
-        while time.monotonic() < deadline:
-            try:
-                st, reasons = job_state(conn, jid)
-                if st in TERMINAL:
-                    terminal = True
-                    if st == 9 and not any("error" in r or "warning" in r for r in reasons):
-                        result, detail = "completed", "CUPS 报告任务完成，请现场确认出纸。"
-                    elif st == 9:
-                        result, detail = "unknown", "CUPS 报告完成但伴随警告或错误，请现场核对。"
-                    else:
-                        result, detail = "failed", "CUPS 报告任务取消或中止，可能已打印部分页面。"
+            deadline = time.monotonic() + 20 * 60
+            completed_jobs = 0
+            expected_jobs = pages * copies
+            sequence_failed = False
+            for copy_number in range(1, copies + 1):
+                for page_number, page_file in enumerate(page_files, 1):
+                    title = (
+                        f"Lab print {job['id']} "
+                        f"copy {copy_number} page {page_number}"
+                    )
+                    jid = conn.printFile(printer, str(page_file), title, opts)
+                    attempted_spool = True
+                    page_terminal = False
+                    while time.monotonic() < deadline:
+                        try:
+                            st, reasons = job_state(conn, jid)
+                            if st in TERMINAL:
+                                page_terminal = True
+                                if st == 9 and not any(
+                                    "error" in reason or "warning" in reason
+                                    for reason in reasons
+                                ):
+                                    completed_jobs += 1
+                                elif st == 9:
+                                    result = "unknown"
+                                    detail = "CUPS 报告完成但伴随警告或错误，请现场核对。"
+                                    sequence_failed = True
+                                else:
+                                    result = "failed"
+                                    detail = "CUPS 报告任务取消或中止，可能已打印部分页面。"
+                                    sequence_failed = True
+                                break
+                        except cups.IPPError:
+                            # Never infer success from a missing spool job.
+                            pass
+                        time.sleep(3)
+                    if not page_terminal:
+                        all_jobs_terminal = False
+                        result = "unknown"
+                        sequence_failed = True
+                        detail = (
+                            "打印任务超时，已请求取消，请人工核对；不自动重打。"
+                        )
+                        try:
+                            conn.cancelJob(jid)
+                        except Exception:
+                            pass
+                    if sequence_failed:
+                        break
+                if sequence_failed:
                     break
-            except cups.IPPError:
-                # Never infer success from a missing spool job.
-                pass
-            time.sleep(3)
-        else:
-            result, detail = "unknown", "打印任务超时，已请求取消，请人工核对；不自动重打。"
-            try:
-                conn.cancelJob(jid)
-                for _ in range(10):
-                    try:
-                        st, _ = job_state(conn, jid)
-                        if st in TERMINAL:
-                            terminal = True
-                            break
-                    except cups.IPPError:
-                        pass
-                    time.sleep(2)
-            except Exception:
-                pass
+            if completed_jobs == expected_jobs and all_jobs_terminal:
+                result = "completed"
+                detail = "CUPS 报告任务完成，请现场确认出纸。"
+        job.pop("url", None)
     except ValueError as e:
         result, detail = "failed", str(e)
     except Exception:
         result = "unknown" if attempted_spool else "failed"
-        detail = "打印服务异常，可能已经提交到设备，请人工核对。" if attempted_spool else "文件校验或打印准备失败。"
+        detail = (
+            "打印服务异常，可能已经提交到设备，请人工核对。"
+            if attempted_spool
+            else "文件校验或打印准备失败。"
+        )
     finally:
         job.pop("url", None)
-        source_removed = not path or not os.path.exists(path)
-        if not source_removed:
-            try:
-                os.unlink(path)
-                source_removed = True
-            except OSError:
-                pass
+        source_removed = True
+        for local_path in local_paths:
+            if local_path.exists():
+                try:
+                    local_path.unlink()
+                except OSError:
+                    source_removed = False
+        if any(local_path.exists() for local_path in local_paths):
+            source_removed = False
     # Job file retention has to be disabled in CUPS by the operator.
-    cleaned = source_removed and (not attempted_spool or terminal)
+    cleaned = source_removed and (not attempted_spool or all_jobs_terminal)
     if result == "completed" and not cleaned:
         result, detail = "unknown", "打印队列报告完成，但清理尚未确认。"
     return result, detail, cleaned
