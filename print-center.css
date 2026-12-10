@@ -23,3 +23,7 @@ html[data-theme="light"] .pc-shell{--pc-panel:#fff;--pc-line:#dce5ee;--pc-muted:
 .pc-upload[data-native-file-drop] #pcFile:disabled{cursor:not-allowed}
 .pc-upload[data-native-file-drop]:focus-within{outline:2px solid #5881e7;outline-offset:2px}
 .pc-native-pick{display:inline-block;border:1px solid var(--pc-line);border-radius:8px;padding:8px 14px;background:var(--pc-panel);font-size:13px;margin-top:8px}
+
+.pc-history-table .pc-delete-record{color:var(--pc-red);border:1px solid var(--pc-line)}
+.pc-history-table .pc-delete-record:hover{background:rgba(190,60,60,.09)}
+#pcHistoryMessage:empty{display:none}
