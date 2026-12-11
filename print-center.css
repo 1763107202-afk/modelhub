@@ -27,5 +27,3 @@ html[data-theme="light"] .pc-shell{--pc-panel:#fff;--pc-line:#dce5ee;--pc-muted:
 .pc-history-table .pc-delete-record{color:var(--pc-red);border:1px solid var(--pc-line)}
 .pc-history-table .pc-delete-record:hover{background:rgba(190,60,60,.09)}
 #pcHistoryMessage:empty{display:none}
-
-.pc-files{display:grid;gap:12px;margin:14px 0}.pc-file-card{border:1px solid var(--pc-line);border-radius:12px;padding:14px;display:grid;gap:10px}.pc-file-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.pc-file-head b{overflow-wrap:anywhere}.pc-file-card label{display:grid;gap:5px}.pc-file-card select,.pc-file-card input{width:100%;box-sizing:border-box}

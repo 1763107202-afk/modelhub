@@ -250,7 +250,7 @@ async function handle(req: Request): Promise<Response> {
     } catch {
       return json({ error: "仅支持 PDF、Word 和 PowerPoint 文件" }, 400);
     }
-    const prepared = await rpc("lab_print_prepare_qiniu_v2", {
+    const prepared = await rpc("lab_print_prepare_qiniu", {
       p_id: id,
       p_name: name,
       p_size: size,
@@ -258,7 +258,6 @@ async function handle(req: Request): Promise<Response> {
       p_duplex: Boolean(body.duplex),
       p_color: Boolean(body.color),
       p_code: String(body.code || ""),
-      p_page_range: String(body.pageRange || ""),
     }, user.bearer) as Record<string, unknown>;
     const key = printObjectKey(user.id, id, requestedExtension);
     if (prepared.status === "queued" || prepared.status === "claimed") {
@@ -321,7 +320,7 @@ async function handle(req: Request): Promise<Response> {
   if (action === "claim") {
     const token = String(body.token || "");
     if (!/^[0-9a-f]{64}$/.test(token)) return json({ error: "打印主机凭据无效" }, 403);
-    const claimed = await rpc(body.pageRanges === true ? "lab_print_claim_qiniu_v2" : "lab_print_claim_qiniu", { p_token: token }) as {
+    const claimed = await rpc("lab_print_claim_qiniu", { p_token: token }) as {
       job?: Record<string, unknown> | null;
     };
     if (!claimed.job) return json({ job: null });

@@ -31,6 +31,3 @@ Debian/Ubuntu：`sudo apt-get install python3-cups poppler-utils cups-client lib
 - 主机自动开机启动及本地实际设备验收需现场完成。启动脚本以前台运行用于首次验收。生产无人值守部署时使用受限账号及权限受控的环境变量 LAB_PRINT_TOKEN，勿将凭据写入仓库或日志。
 
 - 100 MiB 文件支持需要更新打印主机 worker.py 并在任务结束后重启服务。确认临时目录空间足够容纳源文档、转换结果及 CUPS 工作文件。
-
-### 指定页码与批量打印
-Arch Linux 安装 `sudo pacman -S qpdf`，更新 worker.py 并在当前任务完成后重启服务。新版主机领取任务时声明能力；旧主机无法领取指定页码任务。页码按转换后 PDF 校验并提取，最多100页（含份数）。每批最多2个文件，各自独立入队。
