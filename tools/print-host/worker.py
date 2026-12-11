@@ -155,6 +155,26 @@ def job_state(conn, jid):
     if isinstance(reasons, str): reasons = [reasons]
     return int(a.get("job-state", 0)), [str(x) for x in reasons]
 
+def select_pages(spec, total, copies):
+    if not spec:
+        if total * copies > MAX_PAGES:
+            raise ValueError("单任务总页数超过100页")
+        return ""
+    if len(spec) > 160 or not re.fullmatch(r"[1-9][0-9]{0,4}(-[1-9][0-9]{0,4})?(,[1-9][0-9]{0,4}(-[1-9][0-9]{0,4})?)*", spec):
+        raise ValueError("打印页码格式无效")
+    selected = set()
+    for part in spec.split(","):
+        ends = part.split("-")
+        first, last = int(ends[0]), int(ends[-1])
+        if first > last or last > total:
+            raise ValueError("指定页码超出实际页数或范围倒序")
+        if (last-first+1)*copies > MAX_PAGES:
+            raise ValueError("单任务总页数超过100页")
+        selected.update(range(first, last+1))
+        if len(selected)*copies > MAX_PAGES:
+            raise ValueError("单任务总页数超过100页")
+    return ",".join(map(str, sorted(selected)))
+
 def process(job, printer, tmp_root, download=download_qiniu_file):
     jid = None
     attempted_spool = False
@@ -179,8 +199,19 @@ def process(job, printer, tmp_root, download=download_qiniu_file):
             if document != Path(path):
                 os.unlink(path)
             path = str(document)
-            if pages * copies > MAX_PAGES:
-                raise ValueError("单任务总页数超过100页")
+            chosen = select_pages(str(job.get("page_range") or ""), pages, copies)
+            if chosen:
+                qpdf = shutil.which("qpdf")
+                if not qpdf:
+                    raise ValueError("打印主机缺少 qpdf，拒绝打印全部页面")
+                subset = Path(temp) / "selected.pdf"
+                r = subprocess.run([qpdf, "--empty", "--pages", str(document), chosen, "--", str(subset)],
+                                   capture_output=True, timeout=120)
+                if r.returncode not in (0, 3) or not subset.is_file() or pdf_pages(subset) != len(chosen.split(",")):
+                    raise ValueError("指定页码提取失败，未提交打印")
+                os.unlink(path)
+                document = subset
+                path = str(subset)
             opts = {"media": "iso_a4_210x297mm", "copies": str(copies),
                     "sides": "two-sided-long-edge" if job["duplex"] else "one-sided",
                     "print-color-mode": "color" if job["color"] else "monochrome"}
@@ -302,7 +333,7 @@ def main():
                 if not ready.wait(3):
                     continue
                 try:
-                    job = print_function("claim", {"token": token}, timeout=45).get("job")
+                    job = print_function("claim", {"token": token, "pageRanges": bool(shutil.which("qpdf"))}, timeout=45).get("job")
                 except Exception as e:
                     print("领取任务异常:", type(e).__name__, flush=True)
                     stop.wait(5)
