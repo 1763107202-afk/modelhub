@@ -87,6 +87,18 @@ async function authenticatedUser(req: Request): Promise<{ id: string; bearer: st
 }
 
 const regionCache = new Map<string, string>();
+function temporaryNetworkError(error: unknown): boolean {
+  return error instanceof Error && (["TimeoutError", "AbortError", "TypeError"].includes(error.name) || /timed out|network error|connection reset/i.test(error.message));
+}
+async function retryQiniu<T>(operation: () => Promise<T>): Promise<T> {
+  for (let attempt=0; ; attempt++) {
+    try { return await operation(); }
+    catch (error) {
+      if (attempt >= 1 || !temporaryNetworkError(error)) throw error;
+      await new Promise(resolve => setTimeout(resolve, 400));
+    }
+  }
+}
 
 async function qiniuRegion(cfg: QiniuConfig): Promise<string> {
   const cached = regionCache.get(cfg.bucket);
@@ -94,7 +106,7 @@ async function qiniuRegion(cfg: QiniuConfig): Promise<string> {
   const query = new URL("https://uc.qiniuapi.com/v4/query");
   query.searchParams.set("ak", cfg.accessKey);
   query.searchParams.set("bucket", cfg.bucket);
-  const response = await fetch(query, { signal: AbortSignal.timeout(8000) });
+  const response = await retryQiniu(() => fetch(query, { signal: AbortSignal.timeout(8000) }));
   if (!response.ok) throw new Error("七牛云区域查询失败");
   const payload = await response.json();
   const region = normalizeQiniuRegion(String(payload?.hosts?.[0]?.region || ""));
@@ -254,7 +266,7 @@ async function handle(req: Request): Promise<Response> {
     if (!UUID.test(id) || key !== printObjectKey(user.id, id, extension) || !Number.isSafeInteger(size)) {
       return json({ error: "七牛云文件路径无效" }, 400);
     }
-    const actualSize = await verifyUploadedFile(cfg, key, size, extension);
+    const actualSize = await retryQiniu(() => verifyUploadedFile(cfg, key, size, extension));
     return json(await rpc("lab_print_commit_qiniu", {
       p_id: id,
       p_key: key,
@@ -326,6 +338,9 @@ Deno.serve(async (req) => {
       return json({ error: (await error.text()) || "请求未通过校验" }, error.status);
     }
     console.error("lab-print-qiniu", error instanceof Error ? error.message : "unknown");
+    if (temporaryNetworkError(error)) {
+      return json({ error: "七牛云或后台网络确认超时，请使用原任务编号重试", retryable: true }, 503);
+    }
     return json({ error: error instanceof Error ? error.message : "七牛云打印服务异常" }, 500);
   }
 });

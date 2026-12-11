@@ -200,3 +200,17 @@ test("accepts Word and PowerPoint files for direct upload", async () => {
     assert.equal(calls[1].name, name);
   }
 });
+
+test("retries transient commit errors without uploading again", async () => {
+  const file=new Blob(["%PDF-1.4 test"],{type:"application/pdf"});
+  Object.defineProperty(file,"name",{value:"test.pdf"});
+  let commits=0,uploads=0;const attempts=[];
+  const api={functions:{invoke:async(_name,{body})=>{
+    if(body.action==="prepare")return {data:{key:"lab-print/u/j.pdf",token:"token",uploadUrl:"https://upload.qiniup.com"}};
+    assert.equal(body.action,"commit");assert.equal(body.id,"3c5b7df8-2450-4b55-bc97-649a63ea9cc9");
+    if(++commits<3)return {error:{message:"temporary failure",context:new Response(JSON.stringify({retryable:true}),{status:503})}};
+    return {data:{ok:true,status:"queued"}};
+  }}};
+  const result=await uploadPrintPdfToQiniu({api,file,job:{id:"3c5b7df8-2450-4b55-bc97-649a63ea9cc9",copies:1,duplex:false,color:false},xhrFactory:()=>{uploads++;return new FakeXhr()},wait:async()=>{},onConfirm:n=>attempts.push(n)});
+  assert.equal(result.status,"queued");assert.equal(uploads,1);assert.equal(commits,3);assert.deepEqual(attempts,[1,2,3]);
+});

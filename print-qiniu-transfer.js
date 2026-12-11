@@ -57,11 +57,35 @@ function uploadWithXhr({ uploadUrl, token, key, file, onProgress, xhrFactory }) 
   });
 }
 
+async function confirmPrintUpload(api, body, onConfirm, wait) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    onConfirm?.(attempt + 1);
+    let response;
+    try {
+      response = await api.functions.invoke("lab-print-qiniu", { body });
+    } catch (error) {
+      response = { error };
+    }
+    if (!response?.error) return responseValue(response, "打印任务登记失败");
+    const context = response.error.context;
+    let detail;
+    try { detail = await context?.clone?.().json(); } catch (_error) {}
+    const code = context?.status;
+    const retryable = detail?.retryable === true || [502, 503, 504].includes(code)
+      || (!code && /network|fetch|timeout|timed out|failed to send/i.test(String(response.error.message)));
+    if (!retryable || attempt === 2) {
+      throw new Error(detail?.error || (retryable ? "上传确认暂时超时，请保留原文件直接重试" : response.error.message || "打印任务登记失败"));
+    }
+    await wait(1000 * (attempt + 1));
+  }
+}
 export async function uploadPrintPdfToQiniu({
   api,
   file,
   job,
   onProgress,
+  onConfirm,
+  wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
   xhrFactory = () => new XMLHttpRequest(),
 }) {
   if (!validPrintFile(file)) {
@@ -110,15 +134,13 @@ export async function uploadPrintPdfToQiniu({
     throw error;
   }
 
-  return responseValue(await api.functions.invoke("lab-print-qiniu", {
-    body: {
-      action: "commit",
-      id: job.id,
-      key: prepared.key,
-      size: file.size,
-      name: file.name,
-    },
-  }), "七牛云文件已上传，但打印任务登记失败");
+  return confirmPrintUpload(api, {
+    action: "commit",
+    id: job.id,
+    key: prepared.key,
+    size: file.size,
+    name: file.name,
+  }, onConfirm, wait);
 }
 
 export async function cancelPrintTask({ api, id }) {

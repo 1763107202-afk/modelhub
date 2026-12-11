@@ -1,9 +1,9 @@
 
-import {cancelPrintTask,uploadPrintPdfToQiniu} from "./print-qiniu-transfer.js?v=2026.12.08.print-100mib";
+import {cancelPrintTask,uploadPrintPdfToQiniu} from "./print-qiniu-transfer.js?v=2026.12.11.print-confirm-retry";
 
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const printer='<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 15h12v6H6zM18 12h1"/></svg>';
-const states={queued:"等待打印",claimed:"处理中",completed:"队列报告完成",failed:"失败",unknown:"待人工核对",expired:"等待超时",cancelled:"已取消"};
+const states={uploading:"等待上传确认",queued:"等待打印",claimed:"处理中",completed:"队列报告完成",failed:"失败",unknown:"待人工核对",expired:"等待超时",cancelled:"已取消"};
 const notes={pending:"尚未入队",queued:"已进入QQ通知队列",no_binding:"未绑定或未授权QQ通知",retry:"等待通知重试"};
 const fmt=v=>v?new Date(v).toLocaleString("zh-CN",{timeZone:"Asia/Shanghai",hour12:false}):"—";
 let serial=0;
@@ -89,6 +89,7 @@ export async function mountPrintCenter(root,api,userId){
       file,
       job:{id:submission.id,copies,duplex,color},
       onProgress:value=>{if(alive())say("正在直传七牛云 "+value+"%…")},
+      onConfirm:attempt=>{if(alive())say("文件上传结束，正在确认打印任务（第 "+attempt+" 次）…")},
     });
     if(!r?.ok)throw Error("未确认提交结果");
     if(!alive())return;
@@ -158,7 +159,7 @@ export async function mountPrintCenter(root,api,userId){
   function scheduleRefresh(){
     clearTimeout(timer);
     if(!alive())return;
-    const active=(status?.history||[]).some(j=>["queued","claimed"].includes(j.status));
+    const active=(status?.history||[]).some(j=>["uploading","queued","claimed"].includes(j.status));
     if(!active)return;
     timer=setTimeout(async()=>{
       if(alive()&&!busy&&!document.hidden)await refresh(false);
