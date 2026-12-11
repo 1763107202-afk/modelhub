@@ -101,17 +101,35 @@ async function retryQiniu<T>(operation: () => Promise<T>): Promise<T> {
 }
 
 async function qiniuRegion(cfg: QiniuConfig): Promise<string> {
+  const configured = (Deno.env.get("QINIU_REGION") || "").trim();
+  if (configured) return normalizeQiniuRegion(configured);
   const cached = regionCache.get(cfg.bucket);
   if (cached) return cached;
-  const query = new URL("https://uc.qiniuapi.com/v4/query");
-  query.searchParams.set("ak", cfg.accessKey);
-  query.searchParams.set("bucket", cfg.bucket);
-  const response = await retryQiniu(() => fetch(query, { signal: AbortSignal.timeout(8000) }));
-  if (!response.ok) throw new Error("七牛云区域查询失败");
-  const payload = await response.json();
-  const region = normalizeQiniuRegion(String(payload?.hosts?.[0]?.region || ""));
-  regionCache.set(cfg.bucket, region);
-  return region;
+  // Official SDK discovery hosts. First successful valid region wins.
+  const hosts = ["uc.qiniuapi.com", "kodo-config.qiniuapi.com", "uc.qbox.me"];
+  try {
+    const region = await Promise.any(hosts.map(async (host) => {
+      const query = new URL("https://" + host + "/v4/query");
+      query.searchParams.set("ak", cfg.accessKey);
+      query.searchParams.set("bucket", cfg.bucket);
+      try {
+        const response = await fetch(query, { signal: AbortSignal.timeout(10000) });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const payload = await response.json();
+        return normalizeQiniuRegion(String(payload?.hosts?.[0]?.region || ""));
+      } catch (error) {
+        console.warn("print-region-discovery", host, error instanceof Error ? error.name : "unknown");
+        throw error;
+      }
+    }));
+    regionCache.set(cfg.bucket, region);
+    console.info("print-region-discovery-ok", region);
+    return region;
+  } catch {
+    const error = new Error("七牛云存储区域查询超时或不可用");
+    error.name = "TimeoutError";
+    throw error;
+  }
 }
 
 async function signedObjectUrl(
@@ -137,20 +155,33 @@ async function verifyUploadedFile(
   expectedSize: number,
   extension: string,
 ) {
-  const head = await fetch(await signedObjectUrl(cfg, "HEAD", key), {
-    method: "HEAD",
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!head.ok) throw new Error("七牛云文件不存在或尚不可用");
-  const size = Number(head.headers.get("content-length") || 0);
+  // One authenticated ranged GET verifies object length and its magic bytes.
+  // Do not depend on a separate HEAD request or trust client-supplied metadata.
+  const url = await signedObjectUrl(cfg, "GET", key);
+  let prefixResponse: Response;
+  try {
+    prefixResponse = await fetch(url, {
+      headers: { Range: "bytes=0-7", "Accept-Encoding": "identity" },
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch (error) {
+    console.warn("print-object-prefix-request", error instanceof Error ? error.name : "unknown");
+    throw error;
+  }
+  if (!prefixResponse.ok) {
+    await prefixResponse.body?.cancel().catch(() => {});
+    console.warn("print-object-prefix-http", prefixResponse.status);
+    throw new Error("七牛云文件不存在或尚不可用");
+  }
+  const contentRange = prefixResponse.headers.get("content-range") || "";
+  const range = /^bytes 0-([0-9]+)\/([0-9]+)$/i.exec(contentRange);
+  const size = prefixResponse.status === 206
+    ? (range && Number(range[1]) === Math.min(7, expectedSize - 1) ? Number(range[2]) : 0)
+    : (prefixResponse.status === 200 ? Number(prefixResponse.headers.get("content-length") || 0) : 0);
   if (!Number.isSafeInteger(size) || size !== expectedSize || size < 5 || size > MAX_PRINT_BYTES) {
+    await prefixResponse.body?.cancel().catch(() => {});
     throw new Error("七牛云文件大小与提交参数不一致");
   }
-  const prefixResponse = await fetch(await signedObjectUrl(cfg, "GET", key), {
-    headers: { Range: "bytes=0-7" },
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!prefixResponse.ok) throw new Error("无法验证七牛云打印文件");
   // Inspect only the header even if the object server ignores Range.
   const prefix = new Uint8Array(8);
   const reader = prefixResponse.body?.getReader();
@@ -167,7 +198,7 @@ async function verifyUploadedFile(
   } finally {
     await reader.cancel().catch(() => {});
   }
-  if (received < 5) throw new Error("七牛云文件头不完整");
+  if (received < Math.min(8, size)) throw new Error("七牛云文件头不完整");
   if (extension === "pdf" && new TextDecoder().decode(prefix.slice(0, 5)) !== "%PDF-") {
     throw new Error("七牛云文件不是有效 PDF");
   }
