@@ -46,7 +46,7 @@ html[data-lab-motion] :is(a,button,summary):focus-visible{outline:3px solid var(
  }
 }
 @media(prefers-reduced-motion:reduce){
- html[data-lab-motion]@media(max-width:720px){.lmUnderline{display:none}}
+ html[data-lab-motion] .lmUnderline{display:none}
  html[data-lab-motion] :is(.btn,.moduleCard,.homeWorkItem,.uxBottomNav a,.spaceLike){transition:none!important;transform:none!important;animation:none!important}
 }
 /* Interactive controls shared with the administration views. */
@@ -301,10 +301,120 @@ html[data-lab-motion] .spacePostActions :is(.spaceLike,.spaceCommentToggle){bord
  @keyframes lmSettle{from{opacity:.2;translate:14px -5px}to{opacity:1;translate:0}}
  html[data-lab-motion=on] .lmDrawing{animation:lmSettle .66s var(--lm-ease) both}
  html[data-lab-motion=on] :is(.homeWorkItem,.adminActionCard):is(:hover,:focus-visible) svg path{animation:lmTrace .45s var(--lm-ease)}
- html[data-lab-motion=on] .progressComposerTab.is-active{animation:lmCheck .23s ease-out}
+
  html[data-lab-motion=on] #projectGrid .projectCompletionBar{transform-origin:left;animation:lmMeter .42s var(--lm-ease)}
  @keyframes lmMeter{from{scale:.85 1;opacity:.5}}
 }
 @media(prefers-reduced-motion:reduce){
  html[data-lab-motion] .progressComposerTabs .progressComposerTab,html[data-lab-motion] .lmLower .moduleCard:after{transition:none}
+}
+
+/* Narrow workspaces: keep every original table cell and action in DOM order. */
+html[data-lab-motion] #adminView .workspaceHead{flex-wrap:wrap;row-gap:5px}
+html[data-lab-motion] #adminView .workspaceHead .resultCount{font-variant-numeric:tabular-nums}
+html[data-lab-motion] #adminView .toolbar>*{min-width:0}
+html[data-lab-motion] #adminView .tablewrap{scroll-padding-top:50px}
+html[data-lab-motion] #memberBody .member>div:last-child{min-width:0;overflow-wrap:anywhere}
+html[data-lab-motion] #memberBody .cycleStack span{white-space:normal;overflow-wrap:anywhere}
+html[data-lab-motion] #memberBody .accountMenu summary{cursor:pointer}
+@media(max-width:1040px){
+ html[data-lab-motion] #adminView .tablewrap{max-height:none!important;min-height:0;overflow:visible!important;scrollbar-gutter:auto;overscroll-behavior:auto;background:transparent;border:0}
+ html[data-lab-motion] #adminView .tablewrap>table{display:block;table-layout:auto;width:100%!important;min-width:0!important;white-space:normal;border:0;overflow:visible}
+ html[data-lab-motion] #adminView .tablewrap>table thead{position:absolute;clip-path:inset(50%);overflow:hidden;white-space:nowrap;width:1px;height:1px}
+ html[data-lab-motion] #adminView #memberBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px;background:var(--lm-base)}
+ html[data-lab-motion] #adminView #memberBody:empty{display:none}
+ html[data-lab-motion] #adminView #memberBody tr:not([hidden]){display:flex;min-width:0;flex-direction:column;align-items:stretch;border:1px solid var(--lm-line);border-radius:14px;background:var(--lm-paper)!important;padding:14px;box-shadow:0 2px 8px #14354f06}
+ html[data-lab-motion] #adminView #memberBody tr:focus-within{border-color:var(--lm-blue)}
+ html[data-lab-motion] #adminView .tablewrap #memberBody tr td{display:block;position:static!important;white-space:normal;min-width:0!important;width:100%!important;max-width:none!important;margin:0;overflow-wrap:anywhere;text-align:left!important;background:transparent!important;border:0!important;box-shadow:none!important;font-size:14px!important;padding:0!important;color:var(--lm-ink)}
+ html[data-lab-motion] #adminView .tablewrap #memberBody td:first-child .member{display:flex;align-items:center;gap:11px}
+ html[data-lab-motion] #adminView .tablewrap #memberBody .avatar{width:40px;height:40px}
+ html[data-lab-motion] #adminView .tablewrap #memberBody .member>div:last-child{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
+ html[data-lab-motion] #adminView .tablewrap #memberBody .member>div:last-child>b{font-size:16px!important}
+ html[data-lab-motion] #adminView .tablewrap #memberBody .member .muted{flex:1 0 100%;font-size:11px!important}
+ html[data-lab-motion] #adminView .tablewrap #memberBody tr td:nth-child(n+2):nth-child(-n+4){position:relative!important;padding:8px 0 0 72px!important;line-height:1.6}
+ html[data-lab-motion] #adminView .tablewrap #memberBody tr td:nth-child(n+2):nth-child(-n+4):before{position:absolute;inset:9px auto auto 0;color:var(--lm-muted);font:500 13px/1.6 system-ui}
+ html[data-lab-motion] #adminView #memberBody td:nth-child(2):before{content:"专业"}
+ html[data-lab-motion] #adminView #memberBody td:nth-child(3):before{content:"进度"}
+ html[data-lab-motion] #adminView #memberBody td:nth-child(4):before{content:"最近动态"}
+ html[data-lab-motion] #adminView .tablewrap #memberBody .cycleStack{justify-content:start;font-size:12px;gap:4px}
+ html[data-lab-motion] #adminView #memberBody td:nth-child(4) b{font-weight:550}
+ html[data-lab-motion] #adminView .tablewrap #memberBody tr td:nth-child(5){margin-top:auto;padding-top:13px!important}
+ html[data-lab-motion] #adminView #memberBody .actions{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-start;gap:7px;padding-top:12px;border-top:1px solid var(--lm-line)}
+ html[data-lab-motion] #adminView #memberBody .actions .btn{min-width:0;flex:1 0 auto;padding:8px 10px!important;font-size:13px!important;line-height:1.5;min-height:42px}
+ html[data-lab-motion] #adminView #memberBody .promotionRow,html[data-lab-motion] #adminView #memberBody .accountActions{display:flex;flex-wrap:wrap;gap:7px;flex-basis:100%}
+ html[data-lab-motion] #adminView #memberBody .accountMenu{flex:1 0 100%;width:100%}
+ html[data-lab-motion] #adminView #memberBody .accountMenu summary{padding:10px 0;min-height:42px;font-size:13px}
+ html[data-lab-motion] #adminView #memberBody .accountMenu:not([open]) .accountActions{display:none}
+ html[data-lab-motion] #adminView #memberBody tr:has(td[colspan]){grid-column:1/-1}
+}
+@media(max-width:740px){
+ html[data-lab-motion] #adminView #memberBody{grid-template-columns:minmax(0,1fr);gap:10px;padding:10px 0}
+ html[data-lab-motion] #adminView .workspace{border:0!important;box-shadow:none!important;background:transparent!important;overflow:visible}
+ html[data-lab-motion] #adminView .workspaceHead{padding:12px 1px!important}
+ html[data-lab-motion] #adminView .toolbar{padding:0 0 4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ html[data-lab-motion] #adminView .toolbar #searchInput{grid-column:1/-1}
+ html[data-lab-motion] #adminView .toolbar #progressStatusFilter{grid-column:1/-1}
+ html[data-lab-motion] #adminView .tablewrap #memberBody .actions .btn{min-height:44px;white-space:normal}
+}
+/* A single existing theme switch moves to the menu on phones. */
+@media(max-width:720px){
+ html[data-lab-motion] .siteHeader .nav>#themeToggle{display:flex!important;align-items:center;justify-content:flex-start;gap:9px;min-height:44px;width:100%!important;padding:9px 13px!important;background:transparent!important;border:0!important;color:var(--lm-ink)!important}
+ html[data-lab-motion] .siteHeader .nav>#themeToggle:after{content:attr(aria-label);font:600 14px/1.5 system-ui}
+ html[data-lab-motion] .siteHeader .nav>#themeToggle svg{width:18px;height:18px}
+ html[data-lab-motion] .siteHeader.uxNavOpen .nav{max-height:min(66dvh,calc(100dvh - 194px - env(safe-area-inset-bottom)))!important;overscroll-behavior:contain}
+ html[data-lab-motion] .siteHeader.uxNavOpen .nav>*{flex-shrink:0}
+ html[data-lab-motion] .siteHeader .headerInner .acct .uxMobileMenuToggle{min-height:42px!important}
+ html[data-lab-motion] .uxBottomNav a[aria-current=page] .uxBottomIcon{color:var(--lm-blue)}
+ html[data-lab-motion] body:has(.uxBottomNav) :is(input,textarea,select,button,a){scroll-margin-block-end:calc(86px + env(safe-area-inset-bottom))}
+ html[data-lab-motion] body:has(.uxBottomNav) dialog :is(input,textarea,select,button,a){scroll-margin-block-end:16px}
+ html[data-lab-motion] .globalSearchResults{max-height:min(52dvh,440px);overscroll-behavior:contain}
+ html[data-lab-motion] .siteHeader .headerInner .acct #accountMenuPanel{max-height:56dvh;overflow-y:auto}
+ html[data-lab-motion] body.lmTyping .uxBottomNav{display:none!important}
+ html[data-lab-motion] body.lmTyping .siteHeader .globalSearchResults{max-height:max(80px,calc(var(--lm-visible-height,60dvh) - 146px))}
+ html[data-lab-motion] .lmHome .lmLower .moduleCard,.lmHome .homeWorkItem{touch-action:manipulation}
+}
+@media(max-width:720px) and (max-height:420px){
+ html[data-lab-motion] .siteHeader.uxNavOpen .nav{max-height:calc(100dvh - 128px)!important}
+ html[data-lab-motion] body:has(.uxNavOpen) .uxBottomNav{display:none!important}
+}
+/* Long names, upload filenames and server-supplied values stay in their cards. */
+html[data-lab-motion] :is(.lmLower,.announcementTop,.announcementMeta,.projectTopV2,.projectMembersV2,.projectStats,.progressDraftRow,.progressFilePreview,.spacePostHead,.spacePostBody,.spacePostActions,.progressUx43ReviewFields) > *{min-width:0;overflow-wrap:anywhere}
+html[data-lab-motion] :is(.lmLower .announcementMeta,.lmLower .announcementTop,.spacePostActions,.projectMembersV2){flex-wrap:wrap;row-gap:8px}
+html[data-lab-motion] #projectGrid :is(.projectChip,.projectMeta,.projectStat b,.projectDesc){white-space:normal;max-width:100%;overflow-wrap:anywhere}
+html[data-lab-motion] #projectGrid :is(.projectStats,.projectTopV2){min-width:0}
+html[data-lab-motion] #projectGrid .projectStats{grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-lab-motion] .projectSearchBar :is(select,input){width:100%;min-width:0;max-width:100%;text-overflow:ellipsis}
+html[data-lab-motion] #projectGrid>.empty,html[data-lab-motion] :is(#adminView,#announcementList,#spaceFeed)>.empty{grid-column:1/-1;max-width:100%;padding:24px 16px;color:var(--lm-muted)!important;line-height:1.7;overflow-wrap:anywhere;text-align:center}
+html[data-lab-motion] .lmLower .announcementCoverFrame{max-width:100%}
+html[data-lab-motion] :is(.spacePost,.progressComposer,.projectCardV2,.lmLower) img{max-width:100%}
+html[data-lab-motion] .lmLower .announcementMeta{white-space:normal}
+html[data-lab-motion] :is(.progressDraftRow,.progressFilePreview,.spacePostBody,.progressUx43ReviewFields){overflow-wrap:anywhere}
+html[data-lab-motion] .progressDraftRow button{min-height:38px}
+html[data-lab-motion] .progressComposerTab{min-height:44px}
+@supports selector(:has(*)){
+ html[data-lab-motion] .progressComposerTabs:has(>button:nth-child(2):last-child){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;isolation:isolate;gap:4px;padding:4px}
+ html[data-lab-motion] .progressComposerTabs:has(>button:nth-child(2):last-child):before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 6px);box-sizing:border-box;border-radius:9px;background:var(--lm-paper);border:1px solid var(--lm-frame);box-shadow:0 2px 6px #12396813;pointer-events:none;z-index:-1}
+ html[data-lab-motion] .progressComposerTabs:has(>button:nth-child(2):last-child[aria-selected=true]):before{transform:translateX(calc(100% + 4px))}
+ html[data-lab-motion] .progressComposerTabs:has(>button:nth-child(2):last-child) .progressComposerTab{background:transparent!important;border:0;box-shadow:none;color:var(--lm-muted);font-weight:600;animation:none}
+ html[data-lab-motion] .progressComposerTabs:has(>button:nth-child(2):last-child) .progressComposerTab[aria-selected=true]{color:var(--lm-blue);font-weight:750}
+}
+@media(max-width:720px){
+ html[data-lab-motion] .progressComposer .progressDualEntry{padding-inline:13px}
+ html[data-lab-motion] .progressComposer :is(textarea,input:not([type=file],[type=checkbox],[type=radio])){font-size:16px;max-width:100%;min-width:0}
+ html[data-lab-motion] .progressComposerTabs,html[data-lab-motion] .progressComposerHeader{min-width:0}
+ html[data-lab-motion] .progressReviewActions{flex-wrap:wrap;align-items:center}
+ html[data-lab-motion] :is(.progressReviewActions,.teamPickerFoot) .btn{min-height:44px;white-space:normal}
+ html[data-lab-motion] #projectGrid .projectCardV2 .actions .btn{flex:1 1 auto;white-space:normal;text-align:center;min-width:0}
+ html[data-lab-motion] #projectGrid :is(.projectStat,.projectChip){padding-inline:7px}
+ html[data-lab-motion] #projectGrid .projectStat b{font-size:14px}
+ html[data-lab-motion] body[data-page=projects] .projectSearchBar :is(select,input,.btn){min-height:44px}
+ html[data-lab-motion] body[data-page=space] .spaceCommentForm textarea{font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html[data-lab-motion] .progressComposerTabs:before{transition:transform 260ms var(--lm-ease)}
+ html[data-lab-motion] .uxBottomNav a[aria-current=page] .uxBottomIcon{animation:lmCheck .28s var(--lm-ease)}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-lab-motion] :is(.adminActionCard,.adminLink,.adminActionIcon,.adminActionArrow,.projectCardV2,#memberBody td,.storageTrack i,.progressComposerTab,.uxBottomNav a){animation:none!important;transition:none!important}
+ html[data-lab-motion] .lmLower .moduleCard:hover:after{translate:0}
 }
