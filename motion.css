@@ -418,3 +418,40 @@ html[data-lab-motion] .progressComposerTab{min-height:44px}
  html[data-lab-motion] :is(.adminActionCard,.adminLink,.adminActionIcon,.adminActionArrow,.projectCardV2,#memberBody td,.storageTrack i,.progressComposerTab,.uxBottomNav a){animation:none!important;transition:none!important}
  html[data-lab-motion] .lmLower .moduleCard:hover:after{translate:0}
 }
+
+/* A single pass of light, timed to the shaft seating. */
+@media(prefers-reduced-motion:no-preference){
+ @keyframes lmInscription{from{opacity:.25;translate:0 8px;clip-path:inset(0 65% -8px 0)}to{opacity:1;translate:0;clip-path:inset(0 -5px -8px 0)}}
+ @keyframes lmPolish{from{transform:translateX(-120%) skewX(-19deg)}to{transform:translateX(120%) skewX(-19deg)}}
+ html[data-lab-motion=on] .lmUnified .heroSchoolV18{animation:lmRise .38s var(--lm-ease) backwards}
+ html[data-lab-motion=on] .lmUnified .heroLabV18{animation:lmInscription .6s var(--lm-ease) 55ms backwards}
+ html[data-lab-motion=on] .lmUnified :is(.lmIntro>p,.homeHeroActions){animation:lmRise .41s var(--lm-ease) .14s backwards}
+ html[data-lab-motion=on] .lmUnified .stats .stat{animation:lmRise .44s var(--lm-ease) .16s backwards}
+ html[data-lab-motion=on] .lmUnified .stats .stat:nth-child(2){animation-delay:.22s}
+ html[data-lab-motion=on] .lmUnified .stats .stat:nth-child(3){animation-delay:.28s}
+ html[data-lab-motion=on] .lmUnified .stats .stat:nth-child(4){animation-delay:.34s}
+ html[data-lab-motion=on] body[data-page=home] .homeWorkItem:nth-child(4){animation-delay:.18s}
+ html[data-lab-motion=on] .lmUnified #homeProgressModule{position:relative;overflow:hidden}
+ html[data-lab-motion=on] .lmUnified #homeProgressModule:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 20%,#ffffff48 48%,transparent 80%);animation:lmPolish .87s ease-in-out .68s both}
+ html[data-lab-motion=on][data-lm-cover] .lmHome :is(.heroGrid,.lmDrawing,.heroSchoolV18,.heroLabV18,.lmIntro>p,.homeHeroActions,.stat,.homeWorkItem),
+ html[data-lab-motion=on][data-lm-cover] .lmUnified #homeProgressModule:after{animation-play-state:paused!important}
+
+ /* Native same-origin navigation keeps the history, scroll and form handlers. */
+ @view-transition{navigation:auto}
+ @keyframes lmDepart{to{opacity:0}}
+ @keyframes lmArrive{from{opacity:0;translate:0 9px}}
+ html:not(.lmSwitch)::view-transition-old(root){animation:lmDepart .19s ease-in both}
+ html:not(.lmSwitch)::view-transition-new(root){animation:lmArrive .29s var(--lm-ease,ease-out) both}
+ @media(hover:hover) and (pointer:fine){
+  @supports (mask-composite:exclude){
+   html[data-lab-motion=on] :is(.homeWorkItem,.adminActionCard,.adminDashCard,.projectCardV2,.moduleCard){position:relative}
+   html[data-lab-motion=on] :is(.homeWorkItem,.adminActionCard,.adminDashCard,.projectCardV2,.moduleCard):before{
+    content:"";position:absolute;inset:-1px;pointer-events:none;border-radius:inherit;padding:2px;
+    background:radial-gradient(145px circle at var(--lx,50%) var(--ly,50%),#65ddff,#2e8dff 39%,transparent);
+    mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);mask-composite:exclude;
+    opacity:0;transition:opacity .24s ease-out;
+   }
+   html[data-lab-motion=on] :is(.homeWorkItem,.adminActionCard,.adminDashCard,.projectCardV2,.moduleCard):hover:before{opacity:1}
+  }
+ }
+}
