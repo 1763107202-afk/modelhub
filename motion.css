@@ -33,14 +33,14 @@ html[data-lab-motion] :is(a,button,summary):focus-visible{outline:3px solid var(
  html[data-lab-motion=on] .globalSearchInputWrap{transition:box-shadow .25s,border-color .25s}
  html[data-lab-motion=on] .globalSearchInputWrap:focus-within{box-shadow:0 0 0 4px #368aff24!important;border-color:#4084e6!important}
  html[data-lab-motion=on] body[data-page=home] :is(.heroGrid,.homeWorkItem){animation:lmRise .44s var(--lm-ease) backwards}
- html[data-lab-motion=on] body[data-page=home] :is(.heroGrid,.homeWorkItem):nth-child(2){animation-delay:60ms}
+ html[data-lab-motion=on] body[data-page=home] .homeWorkItem:nth-child(2){animation-delay:60ms}
  html[data-lab-motion=on] body[data-page=home] .homeWorkItem:nth-child(3){animation-delay:120ms}
  html[data-lab-motion=on] body:not([data-page=home]) main{animation:lmGlow .23s ease-out}
  html.lmSwitch::view-transition-old(root){animation:none;mix-blend-mode:normal}
  html.lmSwitch::view-transition-new(root){animation:lmWipe .53s cubic-bezier(.33,.05,.15,1) both;mix-blend-mode:normal}
  @media(hover:hover) and (pointer:fine){
   html[data-lab-motion=on] .btn:not(:disabled):hover{translate:0 -2px}
-  html[data-lab-motion=on] body[data-page=home] :is(.homeWorkItem,.moduleCard):hover{transform:translateY(-4px);box-shadow:0 13px 28px #10488e1c!important;border-color:#649ee9!important}
+  html[data-lab-motion=on] body[data-page=home] :is(.homeWorkItem,.moduleCard):hover{transform:translateY(-2px);box-shadow:0 13px 28px #10488e1c!important;border-color:#649ee9!important}
   html[data-lab-motion=on] :is(.homeWorkItem:hover .homeWorkArrow,.homeHeroActions .pri:hover svg){transform:translateX(4px)}
   html[data-lab-motion=on] :is(.homeWorkItem:hover .homeWorkIcon,.moduleCard:hover .icon){transform:scale(1.09) rotate(-7deg)}
  }
@@ -94,11 +94,12 @@ html[data-lab-motion] .adminDashCard small{line-height:1.55}
 /* Keep decoration secondary to operational content. */
 html[data-lab-motion] .lmHome :is(.homeWorkbenchHead p,.homeWorkbenchHead .eyebrow,.section .head .eyebrow,.announcementSection .head p,.moduleCard .tag),
 html[data-lab-motion] #adminContent :is(.adminDash .eyebrow,.adminToolsHead p,.adminDrawerHeader .eyebrow){display:none!important}
-html[data-lab-motion] body[data-page=home] .lmHome .homeWorkbenchGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+html[data-lab-motion] body[data-page=home] .lmHome .homeWorkbenchGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:5px;background:var(--lm-paper);border:1px solid var(--lm-line);border-radius:16px;box-shadow:var(--lm-shadow)}
+html[data-lab-motion] .lmHome .homeWorkbenchHead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 html[data-lab-motion] body[data-page=home] .lmHome :is(.homeWorkbenchHead,.head){margin:0 0 14px}
 html[data-lab-motion] body[data-page=home] .lmHome :is(.homeWorkbenchHead,.head) h2,
 html[data-lab-motion] #adminContent :is(.adminDash,.adminActionSection) .head h2{font-size:21px;line-height:1.4;letter-spacing:0;margin:0;color:var(--lm-ink)!important}
-html[data-lab-motion] body[data-page=home] .lmHome .homeWorkItem{grid-column:auto;gap:12px;min-height:94px;padding:15px;border-radius:14px}
+html[data-lab-motion] body[data-page=home] .lmHome .homeWorkItem{grid-column:auto;gap:12px;min-height:80px;padding:13px 15px;border-radius:11px}
 html[data-lab-motion] .lmHome .homeWorkIcon{border:0!important;border-radius:12px!important}
 html[data-lab-motion] .lmHome .homeWorkCopy small{color:var(--lm-muted)!important}
 html[data-lab-motion] .lmHome .homeWorkArrow{font-size:18px!important;opacity:.72}
@@ -129,14 +130,14 @@ html[data-lab-motion] .siteHeader .nav>a.active{color:var(--lm-blue)!important;b
 html[data-lab-motion] .siteHeader .acct .btn:not(.pri){box-shadow:none!important;border-radius:11px!important}
 html[data-lab-motion] body[data-page=home] .lmHome .heroGrid.lmUnified{
  position:relative;display:grid;align-items:center;grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);
- padding:0;gap:0;margin-block:24px 18px;border:1px solid var(--lm-frame);border-radius:22px;
- background:linear-gradient(109deg,var(--lm-paper) 0%,var(--lm-sky) 39%,var(--lm-depth) 100%);
+ padding:0;gap:0;margin-block:24px 18px;border:1px solid var(--lm-frame);border-radius:23px 9px 23px 9px;
+ background:linear-gradient(112deg,var(--lm-paper) 6%,var(--lm-sky) 52%,var(--lm-depth) 100%);
  box-shadow:var(--lm-shadow);overflow:hidden;isolation:isolate;
 }
 .lmUnified:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.55;background-image:linear-gradient(90deg,#4586cc21 1px,transparent 1px),linear-gradient(#4586cc21 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(90deg,transparent 22%,black 76%)}
 html[data-lab-motion] .lmUnified .lmIntro{padding:clamp(24px,3.2vw,44px) 0 clamp(24px,3.2vw,44px) clamp(24px,3.6vw,52px);min-width:0}
 html[data-lab-motion] .lmUnified .lmIntro>.eyebrow{display:none}
-html[data-lab-motion] .lmUnified .heroTitleV18{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin:0!important;line-height:1.18!important}
+html[data-lab-motion] .lmUnified .heroTitleV18{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:0!important;line-height:1.18!important}
 html[data-lab-motion] .lmUnified .heroTitleV18 .heroSchoolV18{color:var(--lm-blue)!important;-webkit-text-fill-color:var(--lm-blue)!important;font-size:clamp(14px,1.2vw,17px);font-weight:650;letter-spacing:.05em}
 html[data-lab-motion] .lmUnified .heroTitleV18 .heroLabV18{font-size:clamp(32px,4.1vw,55px);letter-spacing:.01em;color:var(--lm-ink)!important;-webkit-text-fill-color:var(--lm-ink)!important;font-weight:850}
 html[data-lab-motion] .lmUnified .lmIntro>p{margin:13px 0 0;font-size:clamp(13px,1.25vw,16px);color:var(--lm-muted)!important;line-height:1.75}
@@ -151,13 +152,13 @@ html[data-lab-motion] .lmUnified .stat:nth-child(2) svg{color:#07a081;background
 html[data-lab-motion] .lmUnified .stat:nth-child(3) svg{color:#db731d;background:#fa962d1a}
 html[data-lab-motion] .lmUnified .stat:nth-child(4) svg{color:#7275df;background:#898bff19}
 html[data-lab-motion] body[data-page=home] .lmUnified .stats .stat span{margin-top:4px;line-height:1.5}
-html[data-lab-motion] body[data-page=home] .lmHome .homeWorkbench{padding-top:9px}
-html[data-lab-motion] body[data-page=home] .lmHome .homeWorkItem{background-color:var(--lm-paper);border-color:var(--lm-line);box-shadow:0 3px 10px #102a4b06}
+html[data-lab-motion] body[data-page=home] .lmHome .homeWorkbench{padding:0 0 6px}
+html[data-lab-motion] body[data-page=home] .lmHome .homeWorkItem{background:transparent;border:1px solid transparent;box-shadow:none;position:relative}
 html[data-lab-motion] body[data-page=home] .lmHome .homeWorkIcon{color:var(--lm-blue)!important;background:#3286ee18!important}
 html[data-lab-motion] body[data-page=home] .lmHome .homeWorkItem:nth-child(2) .homeWorkIcon{color:#168873!important;background:#35b7a118!important}
 html[data-lab-motion] body[data-page=home] .lmHome .homeWorkItem:nth-child(3) .homeWorkIcon{color:#cb751b!important;background:#eca4381b!important}
 html[data-lab-motion] body[data-page=home] .lmHome .homeWorkItem:nth-child(4) .homeWorkIcon{color:#6f66d4!important;background:#7a71ff18!important}
-.lmLower{display:grid;grid-template-columns:1.05fr 1fr;gap:24px;align-items:start}
+.lmLower{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,1fr);gap:24px;align-items:start}
 html[data-lab-motion] .lmHome .lmLower>.section{width:100%!important;min-width:0;margin:0;padding:18px 0 26px}
 html[data-lab-motion] .lmHome .lmLower .announcementList{display:grid;gap:10px;margin:0}
 html[data-lab-motion] .lmHome .lmLower .announcementList>:is(.announcement,.empty){margin:0;background:var(--lm-paper)!important;border:1px solid var(--lm-line)!important;border-radius:var(--lm-radius);padding:17px;box-shadow:none!important}
@@ -179,7 +180,9 @@ html[data-lab-motion] .lmLower .moduleCard p{grid-area:2/2;line-height:1.6!impor
  html[data-lab-motion] .siteHeader.homeSearchHeader .globalSearchInputWrap{height:42px!important}
 }
 @media(max-width:1000px){
- html[data-lab-motion] body[data-page=home] .lmHome .homeWorkbenchGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-lab-motion] body[data-page=home] .lmHome .homeWorkItem{padding:11px 9px;gap:8px}
+ html[data-lab-motion] body[data-page=home] .lmHome .homeWorkArrow{display:none}
+ html[data-lab-motion] body[data-page=home] .lmHome .homeWorkCopy strong{font-size:14px}
  html[data-lab-motion] body[data-page=home] .lmHome .homeWorkItem:last-child{grid-column:auto}
  html[data-lab-motion] .lmUnified .lmIntro{padding:24px 0 24px 24px}
  .lmLower{gap:16px}
@@ -187,13 +190,13 @@ html[data-lab-motion] .lmLower .moduleCard p{grid-area:2/2;line-height:1.6!impor
 @media(max-width:760px){
  .lmLower{grid-template-columns:minmax(0,1fr);gap:6px}
  html[data-lab-motion] .lmHome .lmLower>.section{padding-block:13px 6px}
- html[data-lab-motion] body[data-page=home] .lmHome .heroGrid.lmUnified{margin-block:14px 10px;border-radius:17px;grid-template-columns:56% 44%}
+ html[data-lab-motion] body[data-page=home] .lmHome .heroGrid.lmUnified{margin-block:14px 10px;border-radius:18px 7px 18px 7px;grid-template-columns:55% 45%}
  html[data-lab-motion] .lmUnified .lmIntro{display:contents}
  html[data-lab-motion] .lmUnified .lmIntro>p{display:none}
  html[data-lab-motion] .lmUnified .heroTitleV18{grid-area:1/1;gap:6px;padding:20px 0 14px 14px}
  html[data-lab-motion] .lmUnified .heroTitleV18 .heroSchoolV18{font-size:clamp(11px,3.1vw,15px);letter-spacing:0}
- html[data-lab-motion] .lmUnified .heroTitleV18 .heroLabV18{font-size:clamp(19px,6.15vw,33px);letter-spacing:-.025em}
- .lmDrawing{grid-area:1/2;width:106%;margin:6px 0 0 -4%}
+ html[data-lab-motion] .lmUnified .heroTitleV18 .heroLabV18{font-size:clamp(18px,6.08vw,33px);letter-spacing:-.025em}
+ .lmDrawing{grid-area:1/2;width:106%;margin:8px 0 0 -6%;max-width:none}
  html[data-lab-motion] body[data-page=home] .lmHome .lmUnified .homeHeroActions{grid-area:2/1/3/3;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;margin:0;padding:8px 14px 16px}
  html[data-lab-motion] body[data-page=home] .lmHome .lmUnified .homeHeroActions .btn{padding:9px 2px!important;gap:5px;font-size:14px;min-height:44px!important;width:100%}
  html[data-lab-motion] body[data-page=home] .lmUnified .stats{padding:15px 0}
@@ -201,12 +204,12 @@ html[data-lab-motion] .lmLower .moduleCard p{grid-area:2/2;line-height:1.6!impor
  html[data-lab-motion] .lmUnified .stat svg{display:none}
  html[data-lab-motion] body[data-page=home] .lmUnified .stats .stat b{font-size:22px}
  html[data-lab-motion] body[data-page=home] .lmUnified .stats .stat span{font-size:11px}
- html[data-lab-motion] body[data-page=home] .lmHome .homeWorkbenchGrid{gap:9px}
- html[data-lab-motion] body[data-page=home] .lmHome .homeWorkItem{padding:12px;display:grid;grid-template-columns:1fr auto;gap:8px;align-content:start;min-height:0}
- html[data-lab-motion] body[data-page=home] .lmHome .homeWorkIcon{width:34px;height:34px}
- html[data-lab-motion] .lmHome .homeWorkArrow{grid-area:1/2}
- html[data-lab-motion] .lmHome .homeWorkCopy{grid-column:1/-1;gap:2px}
- html[data-lab-motion] .lmHome .homeWorkCopy small{font-size:12px}
+ html[data-lab-motion] body[data-page=home] .lmHome .homeWorkbenchGrid{gap:0;padding:4px 2px;border-radius:14px}
+ html[data-lab-motion] body[data-page=home] .lmHome .homeWorkItem{padding:8px 1px;display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:76px}
+ html[data-lab-motion] body[data-page=home] .lmHome .homeWorkIcon{width:36px;height:36px;flex-basis:36px}
+ html[data-lab-motion] body[data-page=home] .lmHome .homeWorkCopy{flex:none;display:block;text-align:center}
+ html[data-lab-motion] body[data-page=home] .lmHome .homeWorkCopy strong{font-size:clamp(12px,3.35vw,14px);font-weight:650}
+ html[data-lab-motion] body[data-page=home] .lmHome .homeWorkCopy small{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
  html[data-lab-motion] body[data-page=home] .lmHome :is(.homeWorkbenchHead,.head) h2{font-size:19px}
  html[data-lab-motion] body[data-page=home] .lmHome :is(.homeWorkbenchHead,.head){margin-bottom:10px}
  html[data-lab-motion] .uxBottomNav{box-shadow:0 -5px 18px #14365a0d!important;border-top:1px solid var(--lm-line)!important}
@@ -217,7 +220,7 @@ html[data-lab-motion] .lmLower .moduleCard p{grid-area:2/2;line-height:1.6!impor
  html[data-lab-motion] .homeHeroActions svg{display:none}
  html[data-lab-motion] body[data-page=home] .lmUnified .stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:13px}
  html[data-lab-motion] body[data-page=home] .lmUnified .stats .stat:nth-child(3){border:0!important}
- html[data-lab-motion] .lmHome .homeWorkCopy small{font-size:11px}
+
 }
 /* Administration and team pages */
 html[data-lab-motion] :is(#adminContent,#adminView,#projectContent,#demoProjects) :is(input:not([type=checkbox],[type=radio],[type=file]),select,textarea){border-radius:10px!important;transition:border-color .18s,box-shadow .18s}
@@ -268,7 +271,7 @@ html[data-lab-motion] #projectGrid .projectChip:not(.pending){background:var(--l
 html[data-lab-motion] #projectGrid .projectCompletion{margin-block:14px;background:transparent!important;border:0!important;padding:0!important}
 html[data-lab-motion] #projectGrid .projectCompletionLabel{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--lm-muted)!important}
 html[data-lab-motion] #projectGrid .projectCompletionLabel strong{font-variant-numeric:tabular-nums;color:var(--lm-blue)!important}
-html[data-lab-motion] #projectGrid .projectCompletionBar{display:block;margin-top:8px;width:100%;height:7px!important;overflow:hidden;border:0;appearance:none;border-radius:8px;background:var(--lm-line)!important}
+html[data-lab-motion] #projectGrid .projectCompletionBar{display:block;margin-top:8px;width:100%;height:8px!important;overflow:hidden;border:0;appearance:none;border-radius:8px;background:var(--lm-line)!important}
 html[data-lab-motion] #projectGrid .projectCompletionBar::-webkit-progress-bar{background:var(--lm-line)}
 html[data-lab-motion] #projectGrid .projectCompletionBar::-webkit-progress-value{background:linear-gradient(90deg,#185bc7,#43a2ed);border-radius:8px}
 html[data-lab-motion] #projectGrid .projectCompletionBar::-moz-progress-bar{background:#2677d8}
@@ -299,11 +302,11 @@ html[data-lab-motion] .spacePostActions :is(.spaceLike,.spaceCommentToggle){bord
 @media(prefers-reduced-motion:no-preference){
  @keyframes lmTrace{from{stroke-dasharray:0 200}to{stroke-dasharray:200 0}}
  @keyframes lmSettle{from{opacity:.2;translate:14px -5px}to{opacity:1;translate:0}}
- html[data-lab-motion=on] .lmDrawing{animation:lmSettle .66s var(--lm-ease) both}
+ html[data-lab-motion=on] .lmDrawing{animation:lmSettle .45s var(--lm-ease) both}
  html[data-lab-motion=on] :is(.homeWorkItem,.adminActionCard):is(:hover,:focus-visible) svg path{animation:lmTrace .45s var(--lm-ease)}
 
- html[data-lab-motion=on] #projectGrid .projectCompletionBar{transform-origin:left;animation:lmMeter .42s var(--lm-ease)}
- @keyframes lmMeter{from{scale:.85 1;opacity:.5}}
+ @keyframes lmMeasure{from{clip-path:inset(0 100% 0 0 round 6px)}to{clip-path:inset(0 0 0 0 round 6px)}}
+ html[data-lab-motion=on] #projectGrid progress.projectCompletionBar.lmInView{animation:lmMeasure .64s var(--lm-ease) both}
 }
 @media(prefers-reduced-motion:reduce){
  html[data-lab-motion] .progressComposerTabs .progressComposerTab,html[data-lab-motion] .lmLower .moduleCard:after{transition:none}
@@ -433,7 +436,7 @@ html[data-lab-motion] .progressComposerTab{min-height:44px}
  html[data-lab-motion=on] body[data-page=home] .homeWorkItem:nth-child(4){animation-delay:.18s}
  html[data-lab-motion=on] .lmUnified #homeProgressModule{position:relative;overflow:hidden}
  html[data-lab-motion=on] .lmUnified #homeProgressModule:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 20%,#ffffff48 48%,transparent 80%);animation:lmPolish .87s ease-in-out .68s both}
- html[data-lab-motion=on][data-lm-cover] .lmHome :is(.heroGrid,.lmDrawing,.heroSchoolV18,.heroLabV18,.lmIntro>p,.homeHeroActions,.stat,.homeWorkItem),
+ html[data-lab-motion=on][data-lm-cover] .lmHome :is(.heroGrid,.lmDrawing,.heroSchoolV18,.heroLabV18,.lmIntro>p,.homeHeroActions,.stat,.homeWorkItem,.homeWorkIcon svg),
  html[data-lab-motion=on][data-lm-cover] .lmUnified #homeProgressModule:after{animation-play-state:paused!important}
 
  /* Native same-origin navigation keeps the history, scroll and form handlers. */
@@ -454,4 +457,70 @@ html[data-lab-motion] .progressComposerTab{min-height:44px}
    html[data-lab-motion=on] :is(.homeWorkItem,.adminActionCard,.adminDashCard,.projectCardV2,.moduleCard):hover:before{opacity:1}
   }
  }
+}
+
+/* The left column carries all text on wide screens. Art spans both rows. */
+@media(min-width:901px){
+ html[data-lab-motion] body[data-page=home] .lmHome .heroGrid.lmUnified{--inset:clamp(26px,3.25vw,46px);grid-template-columns:52% 48%;grid-template-rows:auto auto;align-content:center}
+ html[data-lab-motion] .lmUnified .lmIntro{grid-area:1/1;padding:30px 0 22px var(--inset);align-self:end}
+ html[data-lab-motion] .lmUnified .lmDrawing{grid-area:1/2/3/3;max-width:590px;padding-block:12px;box-sizing:content-box}
+ html[data-lab-motion] body[data-page=home] .lmUnified .panel.glass{grid-area:2/1;align-self:start;margin:0 0 24px var(--inset);width:auto;max-width:none;background:transparent!important;backdrop-filter:none!important}
+ html[data-lab-motion] body[data-page=home] .lmUnified .stats{padding:19px 0 0}
+ html[data-lab-motion] body[data-page=home] .lmUnified .stats .stat{display:flex;flex-direction:column;align-items:center;padding:0;gap:0}
+ html[data-lab-motion] .lmUnified .stat svg{display:none}
+ html[data-lab-motion] .lmHome .homeWorkItem+.homeWorkItem:after{content:"";height:36px;border-left:1px solid var(--lm-line);position:absolute;left:-3px;top:calc(50% - 18px)}
+}
+html[data-lab-motion]{--lm-green:#4ce0bb;--lm-amber:#ffb76d}
+html[data-theme=light][data-lab-motion]{--lm-green:#07816c;--lm-amber:#b85c13}
+html[data-lab-motion] body[data-page=home] .lmUnified #homeProgressModule{background:linear-gradient(114deg,#0747b8,#1176ef)!important;border-color:#125ec9!important;border-radius:12px 5px 12px 5px!important}
+html[data-lab-motion] body[data-page=home] .lmUnified #homeUpdatedMembers{color:var(--lm-green)!important}
+html[data-lab-motion] body[data-page=home] .lmUnified #homeOverdueMembers{color:var(--lm-amber)!important}
+html[data-lab-motion] .lmHome .lmLower .announcementList{position:relative;gap:12px;padding-left:21px}
+html[data-lab-motion] .lmHome .lmLower .announcementList:before{content:"";position:absolute;left:4px;top:25px;bottom:8px;width:1px;background:linear-gradient(var(--lm-blue),var(--lm-frame) 60%,transparent);transform-origin:top}
+html[data-lab-motion] .lmHome .lmLower .announcementList>.announcement{position:relative;overflow:visible;border-radius:5px 15px 15px 15px}
+html[data-lab-motion] .lmHome .lmLower .announcementList>.announcement.important{border-inline-start:1px solid var(--lm-line)!important}
+html[data-lab-motion] .lmHome .lmLower .announcementList>.announcement:before{position:absolute;content:"";left:-22px;top:21px;width:9px;height:9px;border-radius:50%;background:var(--lm-blue);box-shadow:0 0 0 4px var(--lm-base)}
+html[data-lab-motion] .lmHome .lmLower .announcementList>.announcement.important:before{background:#f69a26;box-shadow:0 0 0 4px #f8a32928}
+html[data-lab-motion] .lmHome .lmLower .announcementList:not(:has(.announcement)){padding-left:0}
+html[data-lab-motion] .lmHome .lmLower .announcementList:not(:has(.announcement)):before{display:none}
+html[data-lab-motion] .lmLower .moduleCard p{font-size:12px!important;color:var(--lm-muted)!important}
+@media(max-width:720px){
+ html[data-lab-motion] body .uxBottomNav{border-radius:19px 19px 0 0;box-shadow:0 -5px 24px #12396610!important}
+ html[data-lab-motion] body .uxBottomNav a[aria-current=page]{color:var(--lm-blue)!important;background:transparent!important}
+ html[data-lab-motion] body .uxBottomNav a[aria-current=page]:before{content:"";position:absolute;top:-6px;width:26px;height:3px;border-radius:0 0 4px 4px;background:currentColor;box-shadow:0 3px 9px #227cff4d}
+}
+html[data-lab-motion] #projectGrid .projectCompletion{position:relative}
+html[data-lab-motion] #projectGrid .projectCompletion:has(progress[value]):after{content:"";position:absolute;bottom:0;left:0;right:0;height:8px;border-radius:6px;pointer-events:none;background:repeating-linear-gradient(to right,transparent 0 calc(10% - 1px),var(--lm-paper) calc(10% - 1px) 10%)}
+html[data-lab-motion] #projectGrid .projectCompletionBar[value="100"][max="100"]::-webkit-progress-value{background:linear-gradient(90deg,#007d72,#19c09b)}
+html[data-lab-motion] #projectGrid .projectCompletionBar[value="100"][max="100"]::-moz-progress-bar{background:#079779}
+
+/* The authorization gate still controls whether this block is visible. */
+@media(min-width:981px){
+ html[data-lab-motion] #adminContent:not(.hidden):not([hidden]){display:grid;grid-template-columns:minmax(258px,29fr) minmax(0,71fr);align-items:start;gap:23px}
+ html[data-lab-motion] #adminContent .adminDash{grid-column:1/-1;margin:0}
+ html[data-lab-motion] #adminContent>.adminLinks{grid-template-columns:minmax(0,1fr);margin:0;border-radius:14px;align-self:stretch;padding:6px 16px}
+ html[data-lab-motion] body #adminContent .adminLinks .adminLink{padding:12px 3px}
+ html[data-lab-motion] #adminContent .adminLinks .adminLink+.adminLink{border-top:1px solid var(--lm-line)!important}
+ html[data-lab-motion] #adminContent>.adminActionSection{margin:0;min-width:0}
+ html[data-lab-motion] #adminContent .adminToolsHead{margin:0 0 14px}
+ html[data-lab-motion] #adminContent .adminActionGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ html[data-lab-motion] #adminContent .adminActionGrid .adminActionCard{min-height:100px;border-radius:12px!important;grid-template-columns:42px minmax(0,1fr) 14px}
+}
+html[data-lab-motion] #adminContent .adminDashGrid{gap:0!important;padding:6px;border:1px solid var(--lm-line);background:var(--lm-paper);border-radius:16px;box-shadow:var(--lm-shadow)}
+html[data-lab-motion] #adminContent .adminDashGrid .adminDashCard{border:0!important;box-shadow:none!important;border-radius:10px!important}
+html[data-lab-motion] #adminContent .adminDashGrid .adminDashCard:nth-child(3){background-color:#10b5920c!important}
+html[data-lab-motion] #adminContent .adminDashGrid .adminDashCard:nth-child(4){background-color:#f89e180f!important}
+html[data-lab-motion] #adminContent .adminDashGrid .adminDashCard b{margin-bottom:2px}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes lmExtend{from{scale:1 0}}
+ @keyframes lmRail{from{scale:.18 1;opacity:.25}}
+ @keyframes lmDock{from{opacity:.3;translate:-7px 0}}
+ html[data-lab-motion=on] .uxBottomNav a[aria-current=page]:before{animation:lmRail .38s var(--lm-ease)}
+ html[data-lab-motion=on] .lmHome .lmLower .announcementList.lmInView:before{animation:lmExtend .8s var(--lm-ease)}
+ html[data-lab-motion=on] .lmLower .announcementList>.announcement.lmInView{animation:lmDock .44s var(--lm-ease) backwards}
+ html[data-lab-motion=on] .lmLower .announcementList>.announcement:nth-child(2){animation-delay:.08s}
+ html[data-lab-motion=on] .lmLower .announcementList>.announcement:nth-child(3){animation-delay:.16s}
+ html[data-lab-motion=on] .lmLower .announcement.important.lmInView:before{animation:lmCheck .56s var(--lm-ease)}
+ html[data-lab-motion=on] .lmHome .homeWorkItem .homeWorkIcon svg{animation:lmCheck .42s var(--lm-ease) .2s backwards}
+ html[data-lab-motion=on] #adminContent .adminActionCard:active .adminActionIcon{scale:.88}
 }
