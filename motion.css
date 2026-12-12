@@ -1,0 +1,310 @@
+/* JUST Lab — keep role-gated visibility and all business state intact. */
+html[data-lab-motion] {--lm-ink:#e1efff;--lm-muted:#adc4dd;--lm-line:#324b68;--lm-blue:#83bdff;--lm-paper:#102037;--lm-base:#0c1829;--lm-ease:cubic-bezier(.19,.85,.28,1)}
+html[data-theme=light][data-lab-motion] {--lm-ink:#132e52;--lm-muted:#516783;--lm-line:#dae5f2;--lm-blue:#125dc7;--lm-paper:white;--lm-base:#f4f8fd}
+html[data-lab-motion] body[data-page=home]{background:var(--lm-base)!important}
+html[data-lab-motion] body[data-page=home] .heroGrid .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;padding:20px 0}
+html[data-lab-motion] body[data-page=home] .heroGrid .stats .stat{padding:0 2px;min-width:0;background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important}
+html[data-lab-motion] body[data-page=home] .heroGrid .stats .stat+.stat{border-left:1px solid var(--lm-line)!important}
+html[data-lab-motion] body[data-page=home] .stats .stat b{font:700 clamp(23px,2vw,29px)/1.1 system-ui;color:var(--lm-ink)!important;font-variant-numeric:tabular-nums}
+html[data-lab-motion] body[data-page=home] .stats .stat span{font-size:12px;color:var(--lm-muted)!important;display:block;margin-top:7px}
+html[data-lab-motion] body[data-page=home] .heroGrid .actions .btn.pri{background:#1460d5!important;color:white!important;box-shadow:0 5px 14px #145fcc30!important;border-color:#1460d5!important;gap:10px}
+html[data-lab-motion] body[data-page=home] .homeHeroActions .btn{border-radius:11px!important;display:inline-flex;justify-content:center;align-items:center;font-weight:650}
+html[data-lab-motion] .globalSearchIcon,html[data-lab-motion] .homeWorkIcon,html[data-lab-motion] .uxBottomIcon{line-height:0}
+html[data-lab-motion] .moduleCard .icon{color:var(--lm-blue)!important;display:inline-flex}
+html[data-lab-motion] .siteHeader .nav{position:relative}
+.lmUnderline{position:absolute;display:block;height:3px;bottom:0;left:0;border-radius:4px;background:var(--lm-blue);pointer-events:none;opacity:0}
+.lmInk{display:block;position:fixed;overflow:hidden;z-index:2147483646;pointer-events:none!important}
+.lmInk>span{position:absolute;display:block;border-radius:50%}
+html[data-lab-motion] :is(a,button,summary):focus-visible{outline:3px solid var(--lm-blue)!important;outline-offset:3px}
+@media(max-width:720px){.lmUnderline{display:none}}
+@keyframes lmRise{from{opacity:0;translate:0 12px}}
+@keyframes lmSheet{from{opacity:0;translate:0 32px;scale:.984}}
+@keyframes lmWipe{from{clip-path:var(--lm-begin)}to{clip-path:var(--lm-end)}}
+@keyframes lmGlow{from{opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+
+ html[data-lab-motion=on] .lmUnderline{transition:transform .28s var(--lm-ease),width .26s var(--lm-ease),opacity .15s}
+ html[data-lab-motion=on] :is(.btn,.spaceLike,.spaceCommentToggle,.homeWorkItem,.moduleCard,.uxBottomNav a){transition:scale .23s var(--lm-ease),translate .26s var(--lm-ease),box-shadow .26s,border-color .2s,background-color .2s,transform .23s var(--lm-ease)}
+ html[data-lab-motion=on] :is(.btn,.spaceLike,.spaceCommentToggle,.homeWorkItem,.moduleCard,.uxBottomNav a):active:not(:disabled){scale:.963;transition-duration:80ms}
+ html[data-lab-motion=on] :is(.homeWorkArrow,.homeWorkIcon,.homeHeroActions svg,.moduleCard .icon,.uxBottomIcon){transition:transform .32s var(--lm-ease)}
+ html[data-lab-motion=on] .uxBottomNav a:active .uxBottomIcon{transform:translateY(-3px) scale(1.13)}
+ html[data-lab-motion=on] :is(dialog[open],.uxNavMore[open] .uxMorePanel,.globalSearchResults:not(.hidden),#accountMenuPanel:not(.hidden)){animation:lmSheet .29s var(--lm-ease) both}
+ html[data-lab-motion=on] dialog[open]::backdrop{animation:lmGlow .2s both}
+ html[data-lab-motion=on] .globalSearchInputWrap{transition:box-shadow .25s,border-color .25s}
+ html[data-lab-motion=on] .globalSearchInputWrap:focus-within{box-shadow:0 0 0 4px #368aff24!important;border-color:#4084e6!important}
+ html[data-lab-motion=on] body[data-page=home] :is(.heroGrid,.homeWorkItem){animation:lmRise .44s var(--lm-ease) backwards}
+ html[data-lab-motion=on] body[data-page=home] :is(.heroGrid,.homeWorkItem):nth-child(2){animation-delay:60ms}
+ html[data-lab-motion=on] body[data-page=home] .homeWorkItem:nth-child(3){animation-delay:120ms}
+ html[data-lab-motion=on] body:not([data-page=home]) main{animation:lmGlow .23s ease-out}
+ html.lmSwitch::view-transition-old(root){animation:none;mix-blend-mode:normal}
+ html.lmSwitch::view-transition-new(root){animation:lmWipe .53s cubic-bezier(.33,.05,.15,1) both;mix-blend-mode:normal}
+ @media(hover:hover) and (pointer:fine){
+  html[data-lab-motion=on] .btn:not(:disabled):hover{translate:0 -2px}
+  html[data-lab-motion=on] body[data-page=home] :is(.homeWorkItem,.moduleCard):hover{transform:translateY(-4px);box-shadow:0 13px 28px #10488e1c!important;border-color:#649ee9!important}
+  html[data-lab-motion=on] :is(.homeWorkItem:hover .homeWorkArrow,.homeHeroActions .pri:hover svg){transform:translateX(4px)}
+  html[data-lab-motion=on] :is(.homeWorkItem:hover .homeWorkIcon,.moduleCard:hover .icon){transform:scale(1.09) rotate(-7deg)}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-lab-motion]@media(max-width:720px){.lmUnderline{display:none}}
+ html[data-lab-motion] :is(.btn,.moduleCard,.homeWorkItem,.uxBottomNav a,.spaceLike){transition:none!important;transform:none!important;animation:none!important}
+}
+/* Interactive controls shared with the administration views. */
+html[data-lab-motion] :is(#adminContent .adminActionCard,#adminContent .adminDashCard,#adminContent .adminLink,#adminView .stats .stat,#projectGrid .projectCardV2){background:var(--lm-paper)!important;color:var(--lm-ink)!important;border:1px solid var(--lm-line)!important;border-radius:15px!important;box-shadow:0 4px 14px #102b5407!important}
+html[data-lab-motion] :is(.adminDashCard,#adminView .stats .stat) b{font-variant-numeric:tabular-nums;color:var(--lm-ink)!important}
+html[data-lab-motion] #adminContent .adminDashCard #dashOverdue{color:#b65512!important}
+html[data-lab-motion] #adminContent .adminDashCard #dashUpdated{color:#087c67!important}
+html[data-lab-motion] #adminContent .adminActionIcon{display:grid;place-items:center;background:#4693ec18!important;color:var(--lm-blue)!important;border-radius:12px}
+html[data-lab-motion] :is(.projectSearchBar :is(input,select):focus,#adminView .toolbar :is(input,select):focus){border-color:#4787ed!important;box-shadow:0 0 0 4px #4692ff24!important}
+html[data-lab-motion] #memberBody tr:is(:hover,:focus-within) td{background:#479bfc10!important}
+html[data-lab-motion] #memberBody tr:is(:hover,:focus-within) td:first-child{box-shadow:inset 3px 0 var(--lm-blue)}
+@keyframes lmDrawer{from{translate:36px 0;opacity:.5}}
+@keyframes lmCheck{from{scale:.8;opacity:.5}60%{scale:1.06}}
+@media(prefers-reduced-motion:no-preference){
+ html[data-lab-motion=on] .adminDrawer[open]{animation:lmDrawer .32s var(--lm-ease)}
+ html[data-lab-motion] .adminDrawer .adminDrawerShell{animation:none}
+ html[data-lab-motion=on] :is(.adminActionCard,.adminActionIcon,.adminActionArrow,.adminLink,.projectCardV2,#adminView .toolbar input,.projectSearchBar input,#memberBody td,#adminView .storageTrack i){transition:translate .28s var(--lm-ease),scale .25s var(--lm-ease),background-color .2s,border-color .2s,box-shadow .25s,width .45s var(--lm-ease)}
+ html[data-lab-motion=on] :is(.adminActionCard,.adminLink):active{scale:.975}
+ html[data-lab-motion=on] :is(#projectGrid .projectCardV2:nth-child(-n+6),#memberBody tr:nth-child(-n+8)){animation:lmGlow .22s ease-out}
+ html[data-lab-motion=on] .adminActionCard:hover .adminActionArrow{translate:4px 0}
+ html[data-lab-motion=on] .adminActionCard:hover .adminActionIcon{scale:1.09}
+ @media(hover:hover) and (pointer:fine){
+  html[data-lab-motion=on] body :is(.homeWorkItem,.moduleCard,.adminActionCard,.adminLink,.projectCardV2,.adminDashCard,#adminView .stats .stat):hover{background-image:radial-gradient(195px circle at var(--lx,50%) var(--ly,50%),#529eff27,transparent)!important;border-color:#649ee9!important}
+  html[data-lab-motion=on] body :is(#adminContent .adminActionCard,#adminContent .adminLink,#projectGrid .projectCardV2):hover{translate:0 -3px;box-shadow:0 12px 26px #10488e19!important}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+
+ html[data-lab-motion] .adminDrawer .adminDrawerShell{animation:none!important}
+}
+html[data-lab-motion] .adminDashCard small{line-height:1.55}
+@keyframes lmSweep{from{background-position:130% 0}to{background-position:-60% 0}}
+@keyframes lmBell{0%,100%{rotate:0deg}30%{rotate:12deg}67%{rotate:-9deg}}
+@media(prefers-reduced-motion:no-preference){
+ html[data-lab-motion=on] .btn[aria-busy=true]{background-size:250% 100%!important;background-image:linear-gradient(104deg,transparent 32%,#ffffff38 50%,transparent 68%)!important;animation:lmSweep 1.35s linear infinite}
+ html[data-lab-motion=on] #themeToggle .themeGlyph{animation:lmCheck .32s var(--lm-ease)}
+ html[data-lab-motion=on] #notifyOpen:has(.notifyDot:not(.hidden)){animation:lmBell .48s ease-in-out}
+ html[data-lab-motion=on] .siteHeader.uxNavOpen .nav{animation:lmSheet .26s var(--lm-ease)}
+ html[data-lab-motion=on] .adminDashCard{transition:box-shadow .24s,border-color .24s}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-lab-motion]{scroll-behavior:auto}
+ html[data-lab-motion] .adminActionCard:hover{transform:none!important}
+}
+/* Keep decoration secondary to operational content. */
+html[data-lab-motion] .lmHome :is(.homeWorkbenchHead p,.homeWorkbenchHead .eyebrow,.section .head .eyebrow,.announcementSection .head p,.moduleCard .tag),
+html[data-lab-motion] #adminContent :is(.adminDash .eyebrow,.adminToolsHead p,.adminDrawerHeader .eyebrow){display:none!important}
+html[data-lab-motion] body[data-page=home] .lmHome .homeWorkbenchGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+html[data-lab-motion] body[data-page=home] .lmHome :is(.homeWorkbenchHead,.head){margin:0 0 14px}
+html[data-lab-motion] body[data-page=home] .lmHome :is(.homeWorkbenchHead,.head) h2,
+html[data-lab-motion] #adminContent :is(.adminDash,.adminActionSection) .head h2{font-size:21px;line-height:1.4;letter-spacing:0;margin:0;color:var(--lm-ink)!important}
+html[data-lab-motion] body[data-page=home] .lmHome .homeWorkItem{grid-column:auto;gap:12px;min-height:94px;padding:15px;border-radius:14px}
+html[data-lab-motion] .lmHome .homeWorkIcon{border:0!important;border-radius:12px!important}
+html[data-lab-motion] .lmHome .homeWorkCopy small{color:var(--lm-muted)!important}
+html[data-lab-motion] .lmHome .homeWorkArrow{font-size:18px!important;opacity:.72}
+html[data-lab-motion] body[data-page=home] .lmHome .moduleGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+html[data-lab-motion] body[data-page=home] .lmHome .moduleCard{min-height:0;border-radius:14px!important;background-color:var(--lm-paper)!important;border:1px solid var(--lm-line)!important;box-shadow:none}
+html[data-lab-motion] body[data-page=home] .lmHome .moduleCard h3{font-size:16px;margin:6px 0}
+html[data-lab-motion] body[data-page=home] .lmHome .moduleCard p{font-size:13px;margin:0;line-height:1.65}
+html[data-lab-motion] .lmHome .heroGrid .homeHeroActions #homeProgressModule.progressOverdue{box-shadow:0 0 0 3px #ed962a88!important}
+html[data-lab-motion] .lmHome .section{padding-block:22px 14px}
+html[data-lab-motion] #adminContent .adminActionCard{min-height:98px;gap:12px;padding:16px}
+html[data-lab-motion] #adminContent .adminActionCard .adminActionArrow{font-size:18px;color:var(--lm-muted);opacity:.7}
+html[data-lab-motion] #adminContent .adminActionText small{line-height:1.55;color:var(--lm-muted)!important}
+html[data-lab-motion] #adminContent .adminDashCard:nth-child(-n+2) small{display:none}
+/* Page hierarchy. Selectors include the enhancement flag so a missing script leaves the original layout intact. */
+html[data-lab-motion] {--lm-sky:#0e213c;--lm-depth:#113f73;--lm-frame:#294263;--lm-radius:16px;--lm-shadow:0 5px 22px #060b161c}
+html[data-lab-motion][data-theme=light]{--lm-base:#f4f7fb;--lm-line:#dce6f1;--lm-frame:#d2e1f1;--lm-sky:#f7fbff;--lm-depth:#cfe7ff;--lm-shadow:0 5px 20px #143d7010}
+html[data-lab-motion] body:is([data-page=admin],[data-page=projects],[data-page=progress],[data-page=space]),html[data-lab-motion] body:has(#adminView){background:var(--lm-base)!important}
+html[data-lab-motion] .siteHeader,html[data-lab-motion] .top:has(~ #adminView){border-bottom:1px solid var(--lm-line)!important;box-shadow:0 3px 18px #15345406!important}
+html[data-lab-motion] .siteHeader .brandText small{display:none}
+html[data-lab-motion] .siteHeader .brandText b{display:grid;gap:3px;line-height:1.24}
+html[data-lab-motion] .siteHeader .brandText .brandSchoolName{color:var(--lm-muted);font-size:12px;font-weight:600}
+html[data-lab-motion] .siteHeader .brandText .brandLabName{font-size:16px;letter-spacing:.025em;color:var(--lm-ink)}
+html[data-lab-motion] .siteHeader .globalSearchInputWrap{background:var(--lm-base)!important;box-shadow:none!important;border:1px solid var(--lm-line)!important;border-radius:12px!important}
+html[data-lab-motion] .siteHeader .globalSearchIcon{color:var(--lm-muted)!important}
+html[data-lab-motion] .siteHeader .globalSearchInputWrap input{background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-lab-motion] .siteHeader .globalSearchResults:not(.hidden),html[data-lab-motion] .siteHeader .uxMorePanel{border-color:var(--lm-line)!important;border-radius:15px!important;box-shadow:0 14px 42px #061d3c21!important}
+html[data-lab-motion] .siteHeader .nav>a.active{color:var(--lm-blue)!important;background:transparent!important;border-color:transparent!important}
+html[data-lab-motion] .siteHeader .acct .btn:not(.pri){box-shadow:none!important;border-radius:11px!important}
+html[data-lab-motion] body[data-page=home] .lmHome .heroGrid.lmUnified{
+ position:relative;display:grid;align-items:center;grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);
+ padding:0;gap:0;margin-block:24px 18px;border:1px solid var(--lm-frame);border-radius:22px;
+ background:linear-gradient(109deg,var(--lm-paper) 0%,var(--lm-sky) 39%,var(--lm-depth) 100%);
+ box-shadow:var(--lm-shadow);overflow:hidden;isolation:isolate;
+}
+.lmUnified:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.55;background-image:linear-gradient(90deg,#4586cc21 1px,transparent 1px),linear-gradient(#4586cc21 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(90deg,transparent 22%,black 76%)}
+html[data-lab-motion] .lmUnified .lmIntro{padding:clamp(24px,3.2vw,44px) 0 clamp(24px,3.2vw,44px) clamp(24px,3.6vw,52px);min-width:0}
+html[data-lab-motion] .lmUnified .lmIntro>.eyebrow{display:none}
+html[data-lab-motion] .lmUnified .heroTitleV18{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin:0!important;line-height:1.18!important}
+html[data-lab-motion] .lmUnified .heroTitleV18 .heroSchoolV18{color:var(--lm-blue)!important;-webkit-text-fill-color:var(--lm-blue)!important;font-size:clamp(14px,1.2vw,17px);font-weight:650;letter-spacing:.05em}
+html[data-lab-motion] .lmUnified .heroTitleV18 .heroLabV18{font-size:clamp(32px,4.1vw,55px);letter-spacing:.01em;color:var(--lm-ink)!important;-webkit-text-fill-color:var(--lm-ink)!important;font-weight:850}
+html[data-lab-motion] .lmUnified .lmIntro>p{margin:13px 0 0;font-size:clamp(13px,1.25vw,16px);color:var(--lm-muted)!important;line-height:1.75}
+html[data-lab-motion] body[data-page=home] .lmUnified .homeHeroActions{margin:24px 0 0;gap:12px}
+html[data-lab-motion] body[data-page=home] .lmUnified .homeHeroActions .btn{min-height:46px;font-size:14px;padding:10px 18px}
+html[data-lab-motion] body[data-page=home] .lmUnified .homeHeroActions .btn.sec{background:var(--lm-paper)!important;color:var(--lm-ink)!important;border:1px solid var(--lm-frame)!important;box-shadow:0 2px 5px #0c355708!important}
+.lmDrawing{display:block;width:100%;max-width:550px;height:auto;aspect-ratio:1.8;justify-self:center;pointer-events:none}
+html[data-lab-motion] body[data-page=home] .lmUnified .panel.glass{grid-column:1/-1;min-width:0;background:var(--lm-paper)!important;padding:0!important;border:0!important;border-top:1px solid var(--lm-line)!important;box-shadow:none!important;border-radius:0!important}
+html[data-lab-motion] body[data-page=home] .lmUnified .stats .stat{display:grid;grid-template-columns:auto auto;column-gap:14px;justify-content:center;align-items:center;text-align:left}
+html[data-lab-motion] .lmUnified .stat svg{grid-row:1/3;box-sizing:content-box;padding:11px;border-radius:14px;color:var(--lm-blue);background:#3182ef15}
+html[data-lab-motion] .lmUnified .stat:nth-child(2) svg{color:#07a081;background:#0ac8a117}
+html[data-lab-motion] .lmUnified .stat:nth-child(3) svg{color:#db731d;background:#fa962d1a}
+html[data-lab-motion] .lmUnified .stat:nth-child(4) svg{color:#7275df;background:#898bff19}
+html[data-lab-motion] body[data-page=home] .lmUnified .stats .stat span{margin-top:4px;line-height:1.5}
+html[data-lab-motion] body[data-page=home] .lmHome .homeWorkbench{padding-top:9px}
+html[data-lab-motion] body[data-page=home] .lmHome .homeWorkItem{background-color:var(--lm-paper);border-color:var(--lm-line);box-shadow:0 3px 10px #102a4b06}
+html[data-lab-motion] body[data-page=home] .lmHome .homeWorkIcon{color:var(--lm-blue)!important;background:#3286ee18!important}
+html[data-lab-motion] body[data-page=home] .lmHome .homeWorkItem:nth-child(2) .homeWorkIcon{color:#168873!important;background:#35b7a118!important}
+html[data-lab-motion] body[data-page=home] .lmHome .homeWorkItem:nth-child(3) .homeWorkIcon{color:#cb751b!important;background:#eca4381b!important}
+html[data-lab-motion] body[data-page=home] .lmHome .homeWorkItem:nth-child(4) .homeWorkIcon{color:#6f66d4!important;background:#7a71ff18!important}
+.lmLower{display:grid;grid-template-columns:1.05fr 1fr;gap:24px;align-items:start}
+html[data-lab-motion] .lmHome .lmLower>.section{width:100%!important;min-width:0;margin:0;padding:18px 0 26px}
+html[data-lab-motion] .lmHome .lmLower .announcementList{display:grid;gap:10px;margin:0}
+html[data-lab-motion] .lmHome .lmLower .announcementList>:is(.announcement,.empty){margin:0;background:var(--lm-paper)!important;border:1px solid var(--lm-line)!important;border-radius:var(--lm-radius);padding:17px;box-shadow:none!important}
+html[data-lab-motion] .lmHome .lmLower .announcementList .announcement.important{border-inline-start:3px solid #ef9c32!important}
+html[data-lab-motion] .lmHome .lmLower .announcement h3{font-size:16px;line-height:1.55;overflow-wrap:anywhere;margin:6px 0}
+html[data-lab-motion] .lmHome .lmLower .announcement p{font-size:14px;line-height:1.8;color:var(--lm-muted)!important;overflow-wrap:anywhere}
+html[data-lab-motion] body[data-page=home] .lmHome .lmLower .moduleGrid{grid-template-columns:1fr;gap:0;background:var(--lm-paper);border:1px solid var(--lm-line);padding:0 16px;border-radius:var(--lm-radius)}
+html[data-lab-motion] body[data-page=home] .lmHome .lmLower .moduleCard{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:13px 0;transform:none}
+html[data-lab-motion] body[data-page=home] .lmHome .lmLower .moduleCard+.moduleCard{border-top:1px solid var(--lm-line)!important}
+html[data-lab-motion] .lmLower .moduleCard .icon{grid-row:1/3}
+html[data-lab-motion] body[data-page=home] .lmHome .lmLower .moduleCard h3{margin:0;font-size:15px}
+html[data-lab-motion] .lmLower .moduleCard:after{content:'›';font:22px/1 system-ui;color:var(--lm-muted);grid-column:3;grid-row:1/3;transition:translate .2s}
+html[data-lab-motion] .lmLower .moduleCard:hover:after{translate:3px 0;color:var(--lm-blue)}
+html[data-lab-motion] .lmLower .moduleCard p{grid-area:2/2;line-height:1.6!important}
+@media(min-width:1121px){
+ html[data-lab-motion] .siteHeader.homeSearchHeader .headerInner{width:min(1180px,calc(100% - 40px))!important;grid-template-columns:225px minmax(260px,1fr) auto!important;row-gap:7px!important;padding:11px 0 0!important}
+ html[data-lab-motion] .siteHeader.homeSearchHeader .headerInner>.nav{padding:4px 0!important;gap:10px!important;justify-content:flex-start!important}
+ html[data-lab-motion] .siteHeader.homeSearchHeader .globalSearch{max-width:640px}
+ html[data-lab-motion] .siteHeader.homeSearchHeader .globalSearchInputWrap{height:42px!important}
+}
+@media(max-width:1000px){
+ html[data-lab-motion] body[data-page=home] .lmHome .homeWorkbenchGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-lab-motion] body[data-page=home] .lmHome .homeWorkItem:last-child{grid-column:auto}
+ html[data-lab-motion] .lmUnified .lmIntro{padding:24px 0 24px 24px}
+ .lmLower{gap:16px}
+}
+@media(max-width:760px){
+ .lmLower{grid-template-columns:minmax(0,1fr);gap:6px}
+ html[data-lab-motion] .lmHome .lmLower>.section{padding-block:13px 6px}
+ html[data-lab-motion] body[data-page=home] .lmHome .heroGrid.lmUnified{margin-block:14px 10px;border-radius:17px;grid-template-columns:56% 44%}
+ html[data-lab-motion] .lmUnified .lmIntro{display:contents}
+ html[data-lab-motion] .lmUnified .lmIntro>p{display:none}
+ html[data-lab-motion] .lmUnified .heroTitleV18{grid-area:1/1;gap:6px;padding:20px 0 14px 14px}
+ html[data-lab-motion] .lmUnified .heroTitleV18 .heroSchoolV18{font-size:clamp(11px,3.1vw,15px);letter-spacing:0}
+ html[data-lab-motion] .lmUnified .heroTitleV18 .heroLabV18{font-size:clamp(19px,6.15vw,33px);letter-spacing:-.025em}
+ .lmDrawing{grid-area:1/2;width:106%;margin:6px 0 0 -4%}
+ html[data-lab-motion] body[data-page=home] .lmHome .lmUnified .homeHeroActions{grid-area:2/1/3/3;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;margin:0;padding:8px 14px 16px}
+ html[data-lab-motion] body[data-page=home] .lmHome .lmUnified .homeHeroActions .btn{padding:9px 2px!important;gap:5px;font-size:14px;min-height:44px!important;width:100%}
+ html[data-lab-motion] body[data-page=home] .lmUnified .stats{padding:15px 0}
+ html[data-lab-motion] body[data-page=home] .lmUnified .stats .stat{display:block;text-align:center}
+ html[data-lab-motion] .lmUnified .stat svg{display:none}
+ html[data-lab-motion] body[data-page=home] .lmUnified .stats .stat b{font-size:22px}
+ html[data-lab-motion] body[data-page=home] .lmUnified .stats .stat span{font-size:11px}
+ html[data-lab-motion] body[data-page=home] .lmHome .homeWorkbenchGrid{gap:9px}
+ html[data-lab-motion] body[data-page=home] .lmHome .homeWorkItem{padding:12px;display:grid;grid-template-columns:1fr auto;gap:8px;align-content:start;min-height:0}
+ html[data-lab-motion] body[data-page=home] .lmHome .homeWorkIcon{width:34px;height:34px}
+ html[data-lab-motion] .lmHome .homeWorkArrow{grid-area:1/2}
+ html[data-lab-motion] .lmHome .homeWorkCopy{grid-column:1/-1;gap:2px}
+ html[data-lab-motion] .lmHome .homeWorkCopy small{font-size:12px}
+ html[data-lab-motion] body[data-page=home] .lmHome :is(.homeWorkbenchHead,.head) h2{font-size:19px}
+ html[data-lab-motion] body[data-page=home] .lmHome :is(.homeWorkbenchHead,.head){margin-bottom:10px}
+ html[data-lab-motion] .uxBottomNav{box-shadow:0 -5px 18px #14365a0d!important;border-top:1px solid var(--lm-line)!important}
+ html[data-lab-motion] .siteHeader .brandText .brandLabName{font-size:13px}
+ html[data-lab-motion] .siteHeader .brandText .brandSchoolName{font-size:11px}
+}
+@media(max-width:370px){
+ html[data-lab-motion] .homeHeroActions svg{display:none}
+ html[data-lab-motion] body[data-page=home] .lmUnified .stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:13px}
+ html[data-lab-motion] body[data-page=home] .lmUnified .stats .stat:nth-child(3){border:0!important}
+ html[data-lab-motion] .lmHome .homeWorkCopy small{font-size:11px}
+}
+/* Administration and team pages */
+html[data-lab-motion] :is(#adminContent,#adminView,#projectContent,#demoProjects) :is(input:not([type=checkbox],[type=radio],[type=file]),select,textarea){border-radius:10px!important;transition:border-color .18s,box-shadow .18s}
+html[data-lab-motion] :is(#adminContent,#adminView,#projectContent,#demoProjects) :is(input,select,textarea):focus-visible{outline:2px solid var(--lm-blue)!important;outline-offset:2px}
+html[data-lab-motion] :is(#adminContent,#adminView,#projectContent,#demoProjects,.progressComposer,.spacePost) .btn{border-radius:10px!important;font-weight:600}
+html[data-lab-motion] :is(.adminDashGrid,#adminView>.stats){gap:14px!important}
+html[data-lab-motion] :is(#adminContent .adminDashCard,#adminView>.stats .stat){position:relative;padding:18px!important;min-width:0;box-shadow:var(--lm-shadow)!important}
+html[data-lab-motion] :is(#adminContent .adminDashCard,#adminView>.stats .stat)>svg{position:absolute;top:16px;right:15px;color:var(--lm-blue)}
+html[data-lab-motion] :is(#adminContent .adminDashCard,#adminView>.stats .stat)>span{display:block;font-size:14px;color:var(--lm-ink)!important;padding-right:24px;font-weight:600;line-height:1.5}
+html[data-lab-motion] :is(#adminContent .adminDashCard,#adminView>.stats .stat)>b{display:block;font:700 32px/1.14 system-ui!important;margin:10px 0 6px;letter-spacing:-.025em}
+html[data-lab-motion] :is(#adminContent .adminDashCard,#adminView>.stats .stat)>small{font-size:12px;color:var(--lm-muted)!important;line-height:1.6}
+html[data-lab-motion] #adminContent .adminDashCard:nth-child(3)>svg{color:#16a886}
+html[data-lab-motion] #adminContent .adminDashCard:nth-child(4)>svg{color:#e48128}
+html[data-lab-motion][data-theme=dark] #adminContent #dashOverdue{color:#ffb46e!important}
+html[data-lab-motion][data-theme=dark] #adminContent #dashUpdated{color:#5ae1bc!important}
+html[data-lab-motion] #adminContent .adminLinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0!important;overflow:hidden;margin:20px 0 26px;padding:4px 16px;border-radius:16px;border:1px solid var(--lm-line);background:var(--lm-paper)}
+html[data-lab-motion] body #adminContent .adminLinks .adminLink{min-width:0;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:5px;padding:15px 12px;box-shadow:none!important;border:0!important;border-radius:0!important;translate:0;transform:none}
+html[data-lab-motion] #adminContent .adminLinks .adminLink:nth-child(n+4){border-top:1px solid var(--lm-line)!important}
+html[data-lab-motion] #adminContent .adminLink b{font-size:15px;font-weight:650;color:var(--lm-ink)!important}
+html[data-lab-motion] #adminContent .adminLink span{font-size:12px;line-height:1.6;color:var(--lm-muted)!important}
+html[data-lab-motion] #adminContent .adminLink:hover b{color:var(--lm-blue)!important}
+html[data-lab-motion] #adminContent .adminActionCard .adminActionIcon{width:42px;height:42px;flex:none}
+html[data-lab-motion] #adminContent .adminActionCard .adminActionText b{font-size:15px}
+html[data-lab-motion] .adminDrawerHeader{border-color:var(--lm-line)!important}
+html[data-lab-motion] .adminDrawerHeader h2{font-size:21px!important;line-height:1.4}
+html[data-lab-motion] dialog::backdrop{background:#071c3a62!important;backdrop-filter:blur(5px)}
+html[data-lab-motion] #adminView .workspace{border-radius:16px!important;box-shadow:var(--lm-shadow)}
+html[data-lab-motion] #adminView .workspaceHead{padding:18px!important;align-items:baseline}
+html[data-lab-motion] #adminView .toolbar :is(input,select,.btn){height:41px!important}
+html[data-lab-motion] #adminView .tablewrap th{font-size:13px;color:var(--lm-muted)!important;background:var(--lm-base)!important}
+html[data-lab-motion] #memberBody td{vertical-align:middle;line-height:1.55;overflow-wrap:anywhere}
+html[data-lab-motion] #memberBody .member{display:flex;gap:10px;align-items:center}
+html[data-lab-motion] #memberBody .avatar{box-sizing:border-box;display:grid;place-items:center;height:38px;width:38px;flex:none;border-radius:50%!important;background:#2978db19!important;color:var(--lm-blue)!important;font-weight:700;font-size:15px;box-shadow:none}
+html[data-lab-motion] #memberBody .identityTag{font-size:11px;color:var(--lm-muted);line-height:1.5}
+html[data-lab-motion] #memberBody .actions{gap:6px}
+html[data-lab-motion] #memberBody .actions .btn:not(.danger){border-color:var(--lm-line)!important;box-shadow:none!important}
+html[data-lab-motion] #projectGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+html[data-lab-motion] #projectGrid article.projectCardV2{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:20px;overflow-wrap:anywhere}
+html[data-lab-motion] #projectGrid .projectTopV2 h3{font-size:19px;line-height:1.45;letter-spacing:0;margin:9px 0 4px;color:var(--lm-ink)!important}
+html[data-lab-motion] #projectGrid .projectMeta{font-size:13px;line-height:1.6;color:var(--lm-muted)!important}
+html[data-lab-motion] #projectGrid .statusTag{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:1.4;font-weight:650;background:transparent!important;padding:0;color:var(--lm-blue)!important}
+html[data-lab-motion] #projectGrid .statusTag:before{content:'';background:currentColor;width:7px;height:7px;border-radius:50%}
+html[data-lab-motion] #projectGrid .statusTag.completed{color:#119174!important}
+html[data-lab-motion] #projectGrid .statusTag.paused{color:#bf7114!important}
+html[data-lab-motion] #projectGrid .statusTag.archived{color:var(--lm-muted)!important}
+html[data-lab-motion] #projectGrid .projectMembersV2{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+html[data-lab-motion] #projectGrid .projectChip:not(.pending){background:var(--lm-base)!important;color:var(--lm-muted)!important;font-size:12px;padding:4px 9px;border-radius:7px;border:1px solid var(--lm-line)}
+html[data-lab-motion] #projectGrid .projectCompletion{margin-block:14px;background:transparent!important;border:0!important;padding:0!important}
+html[data-lab-motion] #projectGrid .projectCompletionLabel{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--lm-muted)!important}
+html[data-lab-motion] #projectGrid .projectCompletionLabel strong{font-variant-numeric:tabular-nums;color:var(--lm-blue)!important}
+html[data-lab-motion] #projectGrid .projectCompletionBar{display:block;margin-top:8px;width:100%;height:7px!important;overflow:hidden;border:0;appearance:none;border-radius:8px;background:var(--lm-line)!important}
+html[data-lab-motion] #projectGrid .projectCompletionBar::-webkit-progress-bar{background:var(--lm-line)}
+html[data-lab-motion] #projectGrid .projectCompletionBar::-webkit-progress-value{background:linear-gradient(90deg,#185bc7,#43a2ed);border-radius:8px}
+html[data-lab-motion] #projectGrid .projectCompletionBar::-moz-progress-bar{background:#2677d8}
+html[data-lab-motion] #projectGrid .projectStat{border:1px solid var(--lm-line)!important;border-radius:10px;background:var(--lm-base)!important;color:var(--lm-ink)!important;min-width:0}
+html[data-lab-motion] #projectGrid .projectCardV2>.actions{margin-top:auto;padding-top:15px;display:flex;flex-wrap:wrap;gap:8px}
+html[data-lab-motion] :is(.spaceDeskMain .spacePost,.progressComposer.glass,.progressSummary.glass,.progressReminder.glass){border:1px solid var(--lm-line)!important;border-radius:var(--lm-radius)!important;box-shadow:var(--lm-shadow)!important}
+html[data-lab-motion] .progressComposerTabs .progressComposerTab{transition:color .2s,background .2s,box-shadow .2s}
+html[data-lab-motion] .spacePostActions :is(.spaceLike,.spaceCommentToggle){border-radius:10px!important;min-height:38px}
+@media(max-width:800px){
+ html[data-lab-motion] #projectGrid{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+ html[data-lab-motion] #projectGrid article.projectCardV2{padding:16px}
+ html[data-lab-motion] #adminContent .adminLinks{grid-template-columns:repeat(2,minmax(0,1fr));padding:4px 9px}
+ html[data-lab-motion] #adminContent .adminLinks .adminLink:nth-child(n+3){border-top:1px solid var(--lm-line)!important}
+ html[data-lab-motion] #adminContent .adminLinks .adminLink{padding:12px 7px}
+ html[data-lab-motion] #adminContent .adminLink span{display:none}
+ html[data-lab-motion] #adminContent .adminLink b{font-size:14px}
+ html[data-lab-motion] #adminContent .adminDashGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}
+ html[data-lab-motion] :is(#adminContent .adminDashCard,#adminView>.stats .stat){padding:13px!important}
+ html[data-lab-motion] :is(#adminContent .adminDashCard,#adminView>.stats .stat)>b{font-size:26px!important}
+ html[data-lab-motion] :is(#adminContent .adminDashCard,#adminView>.stats .stat)>svg{top:14px;right:12px;width:16px}
+ html[data-lab-motion] :is(#adminContent .adminDashCard,#adminView>.stats .stat)>span{font-size:13px}
+ html[data-lab-motion] #adminContent .adminDash .head>small{display:none}
+ html[data-lab-motion] #adminView .toolbar :is(input,select,.btn){height:44px!important}
+ html[data-lab-motion] #memberBody .actions .btn{min-height:41px}
+ html[data-lab-motion] #memberBody .avatar{height:32px;width:32px}
+ html[data-lab-motion] :is(.spacePostActions,.projectCardV2>.actions) :is(.btn,.spaceLike,.spaceCommentToggle){min-height:44px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes lmTrace{from{stroke-dasharray:0 200}to{stroke-dasharray:200 0}}
+ @keyframes lmSettle{from{opacity:.2;translate:14px -5px}to{opacity:1;translate:0}}
+ html[data-lab-motion=on] .lmDrawing{animation:lmSettle .66s var(--lm-ease) both}
+ html[data-lab-motion=on] :is(.homeWorkItem,.adminActionCard):is(:hover,:focus-visible) svg path{animation:lmTrace .45s var(--lm-ease)}
+ html[data-lab-motion=on] .progressComposerTab.is-active{animation:lmCheck .23s ease-out}
+ html[data-lab-motion=on] #projectGrid .projectCompletionBar{transform-origin:left;animation:lmMeter .42s var(--lm-ease)}
+ @keyframes lmMeter{from{scale:.85 1;opacity:.5}}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-lab-motion] .progressComposerTabs .progressComposerTab,html[data-lab-motion] .lmLower .moduleCard:after{transition:none}
+}
