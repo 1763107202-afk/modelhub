@@ -213,27 +213,54 @@ function pop(el){
  el.animate([{scale:'1'},{scale:'1.16',offset:.38},{scale:'.97',offset:.75},{scale:'1'}],{duration:380,easing:'ease-out'});
 }
 const clickable='.adminActionCard,.adminLink,.btn,.spaceLike,.spaceCommentToggle,.homeWorkItem,.moduleCard,.uxBottomNav a,.nav>a';
-document.addEventListener('pointerdown',e=>{
- const el=e.target.closest(clickable);
- if(!el||e.button!==0||!enabled()||el.matches(':disabled,[aria-disabled=true]')||!el.animate)return;
+// A finger sliding over a link is usually scrolling. Wait for a short tap before drawing ink.
+let touch=null,layer=null;
+function clearInk(){
+ touch=null;
+ if(layer){layer.remove();layer=null}
+}
+function ripple(el,x,y){
+ if(!el||!enabled()||el.matches(':disabled,[aria-disabled=true]')||!el.animate||!el.isConnected)return;
  if(el.closest('dialog[open]')){el.animate([{opacity:.72},{opacity:1}],{duration:180});return}
- const r=el.getBoundingClientRect(),size=Math.hypot(r.width,r.height)*2;
+ const r=el.getBoundingClientRect();
+ if(!r.width||!r.height||x<r.left||x>r.right||y<r.top||y>r.bottom)return;
+ const size=2*Math.hypot(Math.max(x-r.left,r.right-x),Math.max(y-r.top,r.bottom-y));
  const clip=document.createElement('span'),pulse=document.createElement('span');
  clip.className='lmInk';clip.setAttribute('aria-hidden','true');
  Object.assign(clip.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:getComputedStyle(el).borderRadius});
- Object.assign(pulse.style,{left:e.clientX-r.left-size/2+'px',top:e.clientY-r.top-size/2+'px',width:size+'px',height:size+'px',background:el.matches('.pri')?'#fff':'#549dff'});
- clip.append(pulse);document.body.append(clip);
- const wave=pulse.animate([{opacity:.32,transform:'scale(.02)'},{opacity:0,transform:'scale(1)'}],{duration:430,easing:'cubic-bezier(.2,.66,.28,1)'});
- wave.onfinish=wave.oncancel=()=>clip.remove();
+ Object.assign(pulse.style,{left:x-r.left-size/2+'px',top:y-r.top-size/2+'px',width:size+'px',height:size+'px',background:el.matches('.pri')?'#fff':'#549dff'});
+ clip.append(pulse);document.body.append(clip);layer=clip;
+ const wave=pulse.animate([{opacity:.28,transform:'scale(.025)'},{opacity:0,transform:'scale(1)'}],{duration:335,easing:'cubic-bezier(.2,.66,.28,1)'});
+ wave.onfinish=wave.oncancel=()=>{clip.remove();if(layer===clip)layer=null};
+}
+document.addEventListener('pointerdown',e=>{
+ clearInk();
+ if(!e.isPrimary||e.button!==0||!enabled())return;
+ const el=e.target.closest(clickable);if(!el)return;
+ if(e.pointerType==='touch'){touch={id:e.pointerId,el,x:e.clientX,y:e.clientY,at:e.timeStamp};return}
+ ripple(el,e.clientX,e.clientY);
 },{passive:true});
+const moved=e=>Math.hypot(e.clientX-touch.x,e.clientY-touch.y)>9;
+document.addEventListener('pointermove',e=>{
+ if(touch&&touch.id===e.pointerId&&moved(e))touch=null;
+},{passive:true});
+document.addEventListener('pointerup',e=>{
+ if(!touch||touch.id!==e.pointerId)return;
+ if(!moved(e)&&e.timeStamp-touch.at<550)ripple(touch.el,e.clientX,e.clientY);
+ touch=null;
+},{passive:true});
+document.addEventListener('pointercancel',clearInk,{passive:true});
+document.addEventListener('scroll',clearInk,{capture:true,passive:true});
+window.addEventListener?.('pagehide',clearInk);
 document.addEventListener('click',e=>{
  const like=e.target.closest('.spaceLike');
- if(!like||like.classList.contains('isLiked')||!enabled())return;
+ if(!like||like.disabled||like.classList.contains('isLiked')||!enabled())return;
  const obs=new MutationObserver(()=>{
-  if(like.classList.contains('isLiked')){pop(like);obs.disconnect()}
+  if(like.classList.contains('isLiked')){obs.disconnect();clearTimeout(expire);pop(like)}
+  else if(!like.disabled){obs.disconnect();clearTimeout(expire)}
  });
- obs.observe(like,{attributes:true,attributeFilter:['class']});
- setTimeout(()=>obs.disconnect(),10000);
+ obs.observe(like,{attributes:true,attributeFilter:['class','disabled']});
+ const expire=setTimeout(()=>obs.disconnect(),10000);
 },true);
 const nav=$('.siteHeader .nav');
 if(nav){
@@ -245,21 +272,61 @@ if(nav){
   bar.style.transform='translateX('+(r.left-p.left+nav.scrollLeft+11)+'px)';
   bar.style.opacity='1';
  }
- const reset=()=>target(nav.querySelector(':scope > a.active, .uxMoreHasActive summary'));
+ const reset=()=>target(nav.querySelector(':scope > a:focus-visible, summary:focus-visible')||nav.querySelector(':scope > a.active, .uxMoreHasActive summary'));
  for(const el of nav.querySelectorAll(':scope > a,summary')){
   el.addEventListener('pointerenter',()=>target(el));
   el.addEventListener('focus',()=>target(el));
  }
- nav.addEventListener('pointerleave',reset);nav.addEventListener('focusout',reset);
+ nav.addEventListener('pointerleave',reset);nav.addEventListener('focusout',()=>queueMicrotask(reset));
  if(window.ResizeObserver)new ResizeObserver(reset).observe(nav);
  window.addEventListener("resize",reset,{passive:true});
  reset();
 }
 const theme=$('#themeToggle');
+// Reuse the platform's existing theme control and listener at both breakpoints.
+const phone=matchMedia('(max-width:720px)');
+if(nav&&theme&&theme.closest('.acct')){
+ const homeSlot=theme.parentNode,next=theme.nextSibling;
+ const more=nav.querySelector('.uxNavMore');
+ const placeTheme=()=>{
+  const slot=phone.matches?nav:homeSlot;
+  if(theme.parentNode===slot)return;
+  const before=phone.matches?more:next;
+  slot.insertBefore(theme,before?.parentNode===slot?before:null);
+ };
+ placeTheme();phone.addEventListener?.('change',placeTheme);
+}
+const bottom=$('.uxBottomNav');
+if(bottom){
+ const viewport=window.visualViewport;
+ if(viewport){
+  let pending=0;
+  const adjust=()=>{
+   pending=0;
+   const field=document.activeElement;
+   const editing=field?.matches('input:not([type=checkbox],[type=radio],[type=button],[type=submit],[type=file],[type=range],[type=hidden],[type=reset]),textarea,[contenteditable=true]');
+   const keyboard=!!(editing&&phone.matches&&Math.abs(viewport.scale-1)<.05&&innerHeight-viewport.height>120);
+   document.body.classList.toggle('lmTyping',keyboard);
+   if(keyboard)root.style.setProperty('--lm-visible-height',Math.round(viewport.height)+'px');
+   else root.style.removeProperty('--lm-visible-height');
+  };
+  const schedule=()=>{if(!pending)pending=requestAnimationFrame(adjust)};
+  viewport.addEventListener('resize',schedule,{passive:true});
+  document.addEventListener('focusin',schedule);document.addEventListener('focusout',schedule);
+  phone.addEventListener?.('change',schedule);
+  window.addEventListener('pageshow',schedule);
+ }
+ window.addEventListener('pageshow',()=>{
+  bottom.removeAttribute('aria-busy');
+  bottom.querySelectorAll('.uxBottomNavigating').forEach(link=>link.classList.remove('uxBottomNavigating'));
+ });
+}
 if(theme?.onclick && document.startViewTransition){
  const apply=theme.onclick;
+ let generation=0;
  theme.onclick=function(e){
   if(!enabled())return apply.call(this,e);
+  const version=++generation;
   const r=this.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
   const radius=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
   const origin='px at '+x+'px '+y+'px)';
@@ -271,7 +338,7 @@ if(theme?.onclick && document.startViewTransition){
   try{
    const transition=document.startViewTransition(update);
    transition.ready.catch(()=>{});
-   transition.finished.finally(()=>root.classList.remove('lmSwitch')).catch(()=>{});
+   transition.finished.finally(()=>{if(version===generation)root.classList.remove('lmSwitch')}).catch(()=>{});
   }catch{root.classList.remove('lmSwitch');update()}
  };
 }
