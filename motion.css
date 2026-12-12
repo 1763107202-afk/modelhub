@@ -704,126 +704,172 @@ html[data-lab-motion] body[data-page=space] .spacePostActions .spaceCommentToggl
   html[data-lab-motion=on] .lmHome .lmLower .moduleCard:active .icon { transform: scale(.92); }
 }
 
-/* Announcement, lab introduction and resource browsing. */
-html[data-lab-motion] #importantAnnouncementDialog .importantAnnouncementBox {
-  width: min(580px, calc(100vw - 28px));
-  max-height: 85dvh;
-  padding: clamp(19px, 4vw, 32px);
-  gap: 11px;
-  border: 1px solid var(--lm-frame) !important;
-  border-radius: 19px;
-  background: var(--lm-paper) !important;
-  box-shadow: 0 20px 80px #071f4b42 !important;
-  grid-template-columns: 32px minmax(0, 1fr);
+/* Laboratory spread */
+html[data-lab-motion] body:is([data-page=lab],[data-page=files],[data-page=tutorials]){background:var(--lm-base)!important}
+.mill.wrap{margin:clamp(16px,3vw,40px) auto 50px;color:var(--lm-ink)}
+.millHero{
+  position:relative;isolation:isolate;display:grid;grid-template-columns:55% 45%;align-items:center;
+  border-radius:22px;overflow:hidden;background:linear-gradient(115deg,var(--lm-paper) 18%,transparent 95%),linear-gradient(130deg,var(--lm-base),#589afa45);
+  border:1px solid var(--lm-line)
 }
-html[data-lab-motion] .importantAnnouncementBox > :not(.importantAnnouncementIcon, .eyebrow) { grid-column: 1/-1; }
-html[data-lab-motion] .importantAnnouncementBox .importantAnnouncementIcon {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: #e9a34120 !important;
-  border: 0;
-  color: var(--lm-amber) !important;
-  font-size: 19px;
+.millCopy{padding:clamp(32px,5vw,76px) 0 clamp(32px,5vw,76px) clamp(26px,5vw,76px);position:relative;z-index:1}
+.millSchool,.millTools{display:flex;align-items:center;gap:12px}
+.millSchool{font-size:15px;color:var(--lm-blue);letter-spacing:.18em;font-weight:650}
+.millSchool:before{content:"";width:32px;height:2px;background:currentColor}
+html .mill .millHero h1{font-size:clamp(34px,4.15vw,66px);line-height:1.2;letter-spacing:-.035em;margin:17px 0;color:var(--lm-ink)!important}
+html .mill .millHero p{font-size:clamp(14px,1.2vw,18px);color:var(--lm-muted)!important;line-height:1.95;margin:0;text-wrap:pretty}
+.millTools{font:600 12px/1.5 system-ui;letter-spacing:.075em;color:var(--lm-muted);margin-top:clamp(24px,3vw,48px)}
+.millTools i{width:4px;height:4px;border-radius:50%;background:#669fef}
+.millArt{position:relative;display:grid;place-items:center;height:100%;min-height:320px}
+.millArt:before,.millDial,.millArt:after{content:"";position:absolute;pointer-events:none}
+.millArt:before{inset:0 0 0 -40%;background:linear-gradient(#4582d41a 1px,transparent 1px),linear-gradient(90deg,#4582d41a 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(90deg,transparent,#000 64%)}
+.millDial{width:89%;aspect-ratio:1;border:1px solid #5c8fcd59;border-radius:50%;outline:1px dashed #719fde63;outline-offset:14px}
+.millDial:after{content:"";position:absolute;top:50%;left:-4px;width:7px;height:7px;border-radius:50%;background:#468eea;box-shadow:0 0 0 5px #468eea20}
+.millArt:after{width:67%;height:9%;bottom:3%;background:radial-gradient(ellipse,#183b724d,transparent 69%);filter:blur(6px)}
+.millArt img{position:absolute;width:86%;height:90%;object-fit:contain;z-index:1;filter:drop-shadow(0 14px 11px #0a387425)}
+.millLinks{display:grid;grid-template-columns:repeat(4,1fr);background:var(--lm-paper);border-radius:16px;border:1px solid var(--lm-line);margin-top:18px;padding-block:18px}
+.millLinks a{display:flex;align-items:center;gap:clamp(10px,1.2vw,20px);padding:9px clamp(16px,2vw,34px);color:var(--lm-blue)!important;text-decoration:none}
+.millLinks a+a{border-left:1px solid var(--lm-line)}
+.millLinks b,.millLinks small{display:block}
+.millLinks b{font-size:17px;color:var(--lm-ink)}
+.millLinks small{margin-top:5px;color:var(--lm-muted);font-size:13px}
+.millLinks svg:last-child{margin-left:auto;color:var(--lm-muted);opacity:.7}
+.millLinks a:is(:hover,:focus-visible) :is(b,svg){color:var(--lm-blue);opacity:1}
+@media(max-width:970px){
+ .millLinks{grid-template-columns:1fr 1fr;row-gap:14px}
+ .millLinks a:nth-child(odd){border-left:0}
 }
-html[data-lab-motion] .importantAnnouncementBox .eyebrow {
-  font-size: 0;
-  align-self: center;
+@media(max-width:740px){
+ .millHero{grid-template-columns:1fr;background:linear-gradient(165deg,var(--lm-paper) 29%,#559aff38)}
+ .millCopy{padding:25px 21px 0}
+ html .mill .millHero h1{font-size:clamp(29px,8.8vw,42px);margin:10px 0}
+ .millSchool{font-size:12px}
+ .millTools{font-size:11px;margin-top:15px}
+ .millArt{min-height:0;height:clamp(206px,60vw,270px)}
+ .millArt:before{inset:0;mask-image:linear-gradient(transparent,#000)}
+ .millDial{width:min(72%,275px)}
+ .millLinks{margin-top:12px;padding-block:12px}
+ .millLinks a{padding:6px 12px;gap:9px}
+ .millLinks b{font-size:15px}
+ .millLinks small{font-size:11px}
+ .millLinks svg:first-child{width:21px}
+ .millLinks svg:last-child{display:none}
 }
-html[data-lab-motion] .importantAnnouncementBox .eyebrow:after {
-  content: "重要公告";
-  color: var(--lm-amber);
-  font-size: 13px;
-  letter-spacing: .08em;
+@media(max-width:405px){.millCopy br{display:none}}
+/* Important notice */
+html[data-lab-motion] #importantAnnouncementDialog{width:fit-content!important;padding:0!important;background:transparent!important;border:none!important;border-radius:22px!important;box-shadow:0 22px 90px #071f4652!important}
+html[data-lab-motion] #importantAnnouncementDialog::backdrop{background:#0b224255!important;backdrop-filter:blur(8px)}
+html[data-lab-motion] #importantAnnouncementDialog .importantAnnouncementBox{
+ --inset:clamp(20px,4vw,32px);position:relative;width:min(460px,calc(100vw - 32px));max-height:85dvh;
+ padding:var(--inset);display:flex;flex-direction:column;gap:0;overflow:auto;
+ background:radial-gradient(ellipse at 90% -18%,#428fff49,transparent 47%),var(--lm-paper)!important;
+ border:none!important;box-shadow:none!important;border-radius:0
 }
-html[data-lab-motion] #importantAnnouncementTitle { font-size: clamp(22px, 3vw, 28px); color: var(--lm-ink) !important; }
-html[data-lab-motion] #importantAnnouncementContent { font-size: 15px; color: var(--lm-ink) !important; }
-html[data-lab-motion] #importantAnnouncementMeta { font-size: 12px; color: var(--lm-muted) !important; }
-html[data-lab-motion] #importantAnnouncementDialog .actions {
-  justify-content: flex-end;
-  border-top: 1px solid var(--lm-line);
-  padding-top: 13px;
+#importantAnnouncementDialog .importantAnnouncementBox>*{flex-shrink:0}
+html[data-lab-motion] #importantAnnouncementDialog .importantAnnouncementIcon{
+ position:absolute;right:4%;top:10px;width:24%;height:95px;font-size:0;border:0!important;
+ background:transparent url("./assets/horn.webp") no-repeat center/contain!important;box-shadow:none!important;pointer-events:none
 }
-html[data-lab-motion] #importantAnnouncementDialog .actions .btn { min-height: 44px; }
-
-html[data-lab-motion] body[data-page=lab] { background: var(--lm-base) !important; }
-html[data-lab-motion] body[data-page=lab] .labIntro {
-  padding: clamp(18px, 3vw, 32px);
-  border: 1px solid var(--lm-frame) !important;
-  border-radius: 18px !important;
-  background: linear-gradient(135deg,var(--lm-paper),var(--lm-sky)) !important;
+html[data-lab-motion] #importantAnnouncementDialog .eyebrow{margin:0;color:var(--lm-blue)!important;font-size:0;letter-spacing:0}
+#importantAnnouncementDialog .eyebrow:after{content:"重要公告";font-size:13px;letter-spacing:.1em;font-weight:650}
+html[data-lab-motion] #importantAnnouncementTitle{font-size:clamp(21px,4vw,26px);line-height:1.4;margin:9px 23% 22px 0;overflow-wrap:anywhere;color:var(--lm-ink)!important}
+html[data-lab-motion] #importantAnnouncementContent{font-size:15px;color:var(--lm-ink)!important;line-height:1.85}
+html[data-lab-motion] #importantAnnouncementMeta{font-size:12px;color:var(--lm-muted)!important;margin:16px 0 22px}
+html[data-lab-motion] #importantAnnouncementDialog .actions{margin:0}
+html[data-lab-motion] #closeImportantAnnouncement.btn{width:100%;background:#1460d5!important;color:white!important;border:none!important;min-height:46px;border-radius:11px!important;box-shadow:0 4px 12px #0c56c522!important}
+html[data-lab-motion] #closeImportantAnnouncement.btn:focus:not(:focus-visible){outline:0}
+/* Library and lessons */
+html[data-lab-motion] body:is([data-page=files],[data-page=tutorials]) .compactPageHero h1{font-size:clamp(26px,3vw,38px)!important;letter-spacing:-.025em;color:var(--lm-ink)!important}
+html[data-lab-motion] body:is([data-page=files],[data-page=tutorials]) .compactPageHero p{font-size:14px!important;color:var(--lm-muted)!important}
+html[data-lab-motion] body .fileToolbar.compactFileToolbar,html[data-lab-motion] body .tutorialToolbar{
+ box-shadow:none!important;border:0!important;background:transparent!important;padding:0;margin-bottom:16px
 }
-html[data-lab-motion] body[data-page=lab] .labIntroTop h3 { font-size: clamp(19px, 2vw, 25px); }
-html[data-lab-motion] body[data-page=lab] .labTags {
-  border-top: 1px solid var(--lm-line);
-  padding-top: 16px;
+html[data-lab-motion] body :is(#fileSearch,#fileFilter,#tutorialSearch,#fileRefresh){min-height:44px;border-radius:10px!important;font-size:14px}
+html[data-lab-motion] body :is(#fileSearch,#fileFilter,#tutorialSearch):focus{border-color:var(--lm-blue)!important;box-shadow:0 0 0 4px #1a76f018!important}
+html[data-lab-motion] #fileGrid{
+ display:block;background:var(--lm-paper);border:1px solid var(--lm-line);border-radius:16px;overflow:hidden;box-shadow:0 7px 20px #1b396706
 }
-html[data-lab-motion] body[data-page=lab] .labPoints { gap: 8px; }
-html[data-lab-motion] body[data-page=lab] .labPoint {
-  padding: 16px;
-  border: 1px solid var(--lm-line) !important;
-  border-radius: 12px !important;
-  border-inline-start: 3px solid var(--lm-frame) !important;
-  box-shadow: none !important;
+html[data-lab-motion] #fileGrid .fileCard{
+ display:grid;grid-template-columns:44px minmax(0,1fr);gap:20px;align-items:center;padding:21px clamp(16px,2vw,30px);
+ background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;transform:none!important
 }
-
-html[data-lab-motion] body[data-page=tutorials] .tutorialFilters { gap: 3px; }
-html[data-lab-motion] body[data-page=tutorials] .tutorialFilterBtn {
-  min-height: 42px;
-  padding: 7px 13px;
-  border: 1px solid transparent !important;
-  background: transparent !important;
-  color: var(--lm-muted) !important;
-  border-radius: 8px;
-  font-weight: 650;
+html[data-lab-motion] #fileGrid .fileCard+.fileCard{border-top:1px solid var(--lm-line)!important}
+html[data-lab-motion] #fileGrid .fileCard:is(:hover,:focus-within){background:#438aee0b!important}
+html[data-lab-motion] #fileGrid .fileBody{
+ display:grid;min-width:0;overflow:visible;align-items:center;grid-template-columns:minmax(0,1fr) minmax(140px,17%) auto;gap:4px 20px
 }
-html[data-lab-motion] body[data-page=tutorials] .tutorialFilterBtn:hover { background: #3985e814 !important; color: var(--lm-blue) !important; }
-html[data-lab-motion] body[data-page=tutorials] .tutorialFilterBtn.active {
-  background: #3184e820 !important;
-  color: var(--lm-blue) !important;
-  border-color: #3184e838 !important;
+#fileGrid .fileBody>*{grid-column:1;min-width:0;overflow-wrap:anywhere}
+html[data-lab-motion] #fileGrid .fileBody h3{font-size:17px;line-height:1.5;letter-spacing:0;margin:0;color:var(--lm-ink)!important}
+html[data-lab-motion] #fileGrid .fileBody p{font-size:14px;line-height:1.65;color:var(--lm-muted)!important}
+html[data-lab-motion] #fileGrid .fileBody :is(.fileTop,.fileMeta,.publisherMeta,.fileTop small){font-size:12px;margin:0;color:var(--lm-muted)!important;line-height:1.6}
+#fileGrid .fileTop{grid-column:2;grid-row:1;justify-content:flex-start}
+#fileGrid .fileBody .publisherMeta{grid-column:2;grid-row:2}
+#fileGrid .fileTop .resourceType{display:none}
+#fileGrid .fileBody .actions{grid-column:3;grid-row:1/span 2;align-self:center;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin:0}
+#fileGrid .fileBody .actions:empty{display:none}
+html[data-lab-motion] #fileGrid .actions .btn,html[data-lab-motion] #videoGrid .actions .btn{border:0!important;border-radius:9px!important;font-size:14px;min-height:42px;padding:9px 15px;box-shadow:none!important;background:#448ef51a!important;color:var(--lm-blue)!important}
+html[data-lab-motion] :is(#fileGrid,#videoGrid) .actions .btn:is(.danger,.ghost){background:transparent!important;color:var(--lm-muted)!important;padding-inline:10px}
+html[data-lab-motion] :is(#fileGrid,#videoGrid) .actions .btn:is(:hover,:focus-visible){background:#155dd5!important;color:white!important}
+html[data-lab-motion] :is(#fileGrid,#videoGrid) .actions .btn.danger:is(:hover,:focus-visible){background:#b62e3b!important;color:white!important}
+html[data-lab-motion] :is(#fileGrid .fileIcon,#videoGrid .docIcon){
+ --sheet:#1764db;position:relative;display:grid;place-items:center;flex-shrink:0;
+ width:44px;height:54px;border-radius:7px;border:none!important;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);
+ background:linear-gradient(160deg,#fff3,transparent 72%),var(--sheet)!important;color:white!important;font:700 12px/1 system-ui;letter-spacing:0;padding:10px 0 0
 }
-html[data-lab-motion] .tutorialFilterBtn:focus-visible { outline: 2px solid var(--lm-blue); outline-offset: 2px; }
-
-html[data-lab-motion] #fileGrid .fileCard {
-  grid-template-columns: 54px minmax(0, 1fr);
-  padding: 16px;
-  gap: 12px;
-  background: var(--lm-paper) !important;
-  border: 1px solid var(--lm-line) !important;
-  border-radius: 14px !important;
-  box-shadow: 0 3px 12px #13335a08 !important;
+:is(#fileGrid .fileIcon,#videoGrid .docIcon):after{content:"";position:absolute;top:0;right:0;background:#ffffff87;border-radius:0 0 0 4px;width:14px;height:14px;box-shadow:-1px 2px 5px #131c5b20}
+html[data-lab-motion] :is(#fileGrid .fileIcon,#videoGrid .docIcon).archive{--sheet:#7751ce}
+html[data-lab-motion] :is(#fileGrid .fileIcon,#videoGrid .docIcon).pdf{--sheet:#de4551}
+html[data-lab-motion] :is(#fileGrid .fileIcon,#videoGrid .docIcon).ppt{--sheet:#dc602b}
+html[data-lab-motion] :is(#fileGrid .fileIcon,#videoGrid .docIcon):is(.sheet,.video){--sheet:#047f77}
+html[data-lab-motion] body[data-page=tutorials] .tutorialFilters{display:flex;flex-wrap:nowrap;overflow:auto;gap:clamp(15px,2vw,32px);border-bottom:1px solid var(--lm-line);max-width:100%}
+html[data-lab-motion] body[data-page=tutorials] .tutorialFilterBtn{
+ flex:none;position:relative;border:none!important;border-radius:0!important;padding:0 2px;min-height:48px;background:transparent!important;color:var(--lm-muted)!important;box-shadow:none!important;font-size:15px;font-weight:550
 }
-html[data-lab-motion] #fileGrid .fileIcon {
-  width: 54px;
-  height: 54px;
-  font-size: 14px;
-  border-radius: 11px;
+html[data-lab-motion] body[data-page=tutorials] .tutorialFilterBtn:is(:hover,.active){color:var(--lm-blue)!important}
+.tutorialFilterBtn:after{position:absolute;content:"";inset:auto 0 0;height:3px;background:currentColor;border-radius:2px;transform:scaleX(0)}
+.tutorialFilterBtn.active:after{transform:scaleX(1)}
+html[data-lab-motion] .tutorialFilterBtn:focus-visible{outline-offset:-3px}
+html[data-lab-motion] #videoGrid .video{border-radius:16px!important;border:1px solid var(--lm-line)!important;box-shadow:0 6px 18px #10326907!important}
+html[data-lab-motion] #videoGrid .docPreview{
+ --wash:#549fff29;background:linear-gradient(130deg,transparent 30%,var(--wash)),repeating-linear-gradient(115deg,transparent 0 14px,#6d8daf10 14px 15px),var(--lm-base);
+ color:var(--lm-ink)!important;padding:20px;overflow-wrap:anywhere
 }
-html[data-lab-motion] #fileGrid .fileBody { display: flex; flex-direction: column; }
-html[data-lab-motion] #fileGrid .fileBody :is(h3,p) { overflow-wrap: anywhere; }
-html[data-lab-motion] #fileGrid .fileTop { flex-wrap: wrap; row-gap: 3px; }
-html[data-lab-motion] #fileGrid .fileBody .actions {
-  margin-top: auto;
-  padding-top: 12px;
-  flex-wrap: wrap;
+#videoGrid .docPreview:has(.pdf){--wash:#fb53682b!important}
+#videoGrid .docPreview:has(.archive){--wash:#8860ff33!important}
+#videoGrid .docPreview:has(.ppt){--wash:#f89c4840!important}
+html[data-lab-motion] #videoGrid .docPreview :is(span,strong){max-width:100%;color:var(--lm-muted)!important}
+html[data-lab-motion] #videoGrid .docPreview strong{font-size:14px;color:var(--lm-ink)!important}
+html[data-lab-motion] #videoGrid .docIcon{width:56px;height:68px;font-size:15px;transform:rotate(-7deg)}
+@media(max-width:900px){
+ html[data-lab-motion] #fileGrid .fileCard{align-items:start;gap:13px;padding:16px;grid-template-columns:38px minmax(0,1fr)}
+ html[data-lab-motion] #fileGrid .fileIcon{width:38px;height:48px;font-size:11px}
+ html[data-lab-motion] #fileGrid .fileBody{display:flex;flex-direction:column;align-items:stretch}
+ html[data-lab-motion] #fileGrid .fileBody h3{font-size:16px;order:-1}
+ #fileGrid .fileBody .fileTop{order:1}
+ #fileGrid .fileBody .actions{order:2}
+ #fileGrid .fileTop{justify-content:flex-start}
+ #fileGrid .fileBody .actions{margin-top:6px;align-self:stretch;justify-content:flex-start}
+ html[data-lab-motion] #fileGrid .actions .btn{min-height:44px;padding-inline:10px}
+ html[data-lab-motion] body .tutorialToolbar{flex-direction:column;align-items:stretch}
+ html[data-lab-motion] body[data-page=tutorials] .tutorialFilters{justify-content:space-between;gap:10px}
+ html[data-lab-motion] body[data-page=tutorials] .tutorialFilterBtn{font-size:14px}
 }
-html[data-lab-motion] #fileGrid .fileBody .actions .btn { min-height: 44px; }
-html[data-lab-motion] #fileGrid .fileBody .actions .btn.danger {
-  margin-inline-start: auto;
-  border: 1px solid transparent !important;
-  background: transparent !important;
-}
-html[data-lab-motion] #fileGrid .fileBody .actions .btn.danger:is(:hover,:focus-visible) {
-  background: #e34b6020 !important;
-}
-@media (max-width: 425px) {
-  html[data-lab-motion] #fileGrid .fileCard { grid-template-columns: 40px minmax(0, 1fr); gap: 9px; padding: 12px; }
-  html[data-lab-motion] #fileGrid .fileIcon { width: 40px; height: 40px; font-size: 11px; }
-  html[data-lab-motion] body[data-page=tutorials] .tutorialFilterBtn { padding-inline: 10px; min-height: 44px; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html[data-lab-motion=on] .tutorialFilterBtn { transition: color .2s, background-color .2s, scale .22s var(--lm-ease); }
-  html[data-lab-motion=on] .tutorialFilterBtn:active { scale: .96; }
-  html[data-lab-motion=on] #fileGrid .fileCard:nth-child(-n+6) { animation: lmDock .24s var(--lm-ease) both; }
+@keyframes millFloat{from{translate:0 1%;rotate:-1deg}to{translate:0 -1.3%;rotate:1deg}}
+@keyframes millTurn{to{transform:rotate(360deg)}}
+@keyframes millBell{from{transform:translate(12px,-5px) rotate(-12deg) scale(.82);opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ html[data-lab-motion=on] .millArt img{animation:lmRise .8s var(--lm-ease) backwards,millFloat 4s ease-in-out .8s alternate infinite}
+ html[data-lab-motion=on] .millDial{animation:millTurn 40s linear infinite}
+ html[data-lab-motion=on] .millCopy>*{animation:lmRise .6s var(--lm-ease) backwards}
+ .millCopy h1{animation-delay:65ms!important}
+ .millCopy p{animation-delay:125ms!important}
+ .millCopy .millTools{animation-delay:185ms!important}
+ html[data-lab-motion=on] .millLinks svg,html[data-lab-motion=on] #videoGrid .docIcon,html[data-lab-motion=on] .tutorialFilterBtn:after{transition:transform .35s var(--lm-ease)}
+ .millLinks a:hover svg:last-child{transform:translate(3px,-3px)}
+ .millLinks a:hover svg:first-child{transform:translateY(-2px)}
+ html[data-lab-motion=on] #importantAnnouncementDialog[open] .importantAnnouncementIcon{animation:millBell .56s .08s var(--lm-ease) backwards}
+ html[data-lab-motion=on] :is(#videoGrid .video,#fileGrid .fileCard):nth-child(-n+6){animation:lmRise .36s var(--lm-ease) backwards}
+ html[data-lab-motion=on] :is(#videoGrid .video,#fileGrid .fileCard):nth-child(2){animation-delay:50ms}
+ html[data-lab-motion=on] :is(#videoGrid .video,#fileGrid .fileCard):nth-child(3){animation-delay:95ms}
+ html[data-lab-motion=on] #videoGrid .video:hover .docIcon{transform:rotate(0) translateY(-4px)}
 }

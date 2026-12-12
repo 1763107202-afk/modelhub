@@ -6,7 +6,7 @@
   const loadMainApp=script?.dataset.app!=="false";
   const VERSION_KEY="justLabSiteVersionV1";
   const VERSION_CHECK_KEY="justLabSiteVersionCheckedAtV1";
-  const BOOTSTRAP_VERSION="2026.12.12.ui-6";
+  const BOOTSTRAP_VERSION="2026.12.12.ui-7";
   const VERSION_CHECK_INTERVAL=2*60*1000;
   let routeVersion=BOOTSTRAP_VERSION;
 
@@ -203,13 +203,13 @@
     if(!loadMainApp&&!standaloneMembers)return;
     const css=document.createElement("link");
     css.rel="stylesheet";
-    css.href=withVersion(new URL("motion.css",base).href,"lab-ui-20261212-6");
+    css.href=withVersion(new URL("motion.css",base).href,"lab-ui-20261212-7");
     let styled=false,ready=standaloneMembers?document.readyState==="complete":!!globalThis.JUST_CHROME_READY;
     const activate=()=>{
       if(!styled||!ready||document.getElementById("labMotionScript"))return;
       const script=document.createElement("script");
       script.id="labMotionScript";
-      script.src=withVersion(new URL("motion.js",base).href,"lab-ui-20261212-6");
+      script.src=withVersion(new URL("motion.js",base).href,"lab-ui-20261212-7");
       document.head.append(script);
     };
     css.addEventListener("load",()=>{styled=true;activate()},{once:true});
