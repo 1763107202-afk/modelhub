@@ -86,7 +86,34 @@ for(const [selector,name] of [
 }
 const launch=$('.homeHeroActions .btn.pri');
 launch?.insertAdjacentHTML('beforeend',icon('arrow',18));
-// One module for both pitch circles. Project the entire drive into a common plane.
+// A shared module and pressure angle define both involutes in the unprojected plane.
+const gearModule=10,driverTeeth=24,pinionTeeth=16;
+function toothLoop(count){
+ const pressure=Math.PI/8,pitch=gearModule*count/2,step=Math.PI*2/count;
+ const base=pitch*Math.cos(pressure),root=pitch-1.25*gearModule,tip=pitch+.96*gearModule;
+ // Small visual backlash leaves room for both antialiased outlines at phone scale.
+ const half=step/4-.88/pitch,inv=t=>Math.tan(t)-t;
+ const widthAt=r=>half+inv(pressure)-inv(Math.acos(base/r));
+ const flank=[],points=[];
+ for(let j=0;j<=5;j++){
+  const r=base+(tip-base)*(j/5)**1.35;
+  flank.push([r,widthAt(r)]);
+ }
+ const add=(r,t)=>points.push([r*Math.cos(t),r*Math.sin(t)]);
+ for(let i=0;i<count;i++){
+  const a=i*step,foot=flank[0][1],blend=Math.min(.015,(base-root)*.35/pitch);
+  add(root,a-step/2);
+  add(root,a-foot-blend);
+  add(root+(base-root)*.22,a-foot-blend*.26);
+  for(const [r,w] of flank)add(r,a-w);
+  add(tip,a);
+  for(let j=flank.length-1;j>=0;j--)add(flank[j][0],a+flank[j][1]);
+  add(root+(base-root)*.22,a+foot+blend*.26);
+  add(root,a+foot+blend);
+ }
+ return points;
+}
+const toothLoops=new Map([driverTeeth,pinionTeeth].map(n=>[n,toothLoop(n)]));
 function drawAssembly(c,phase,night=false,time=3000,hoverX=0,hoverY=0){
  const clamp=x=>Math.min(1,Math.max(0,x));
  const ease=(start,len)=>{const k=clamp((time-start)/len);return k*k*(3-2*k)};
@@ -109,7 +136,16 @@ function drawAssembly(c,phase,night=false,time=3000,hoverX=0,hoverY=0){
  const cobalt=['#073168','#3e9aff','#116de4','#104aa1','#0c367a','#2279ed','#103e82'];
  const dark=['#0b2450','#34577f','#83adcc','#18335a','#071f43','#3b5a7f'];
  const edge=['#061832','#2b5583','#93c4ec','#e9f6ff','#5786ba','#143a67','#081b39'];
- const hubs=[[166,161,24,heading+phase],[166+200*Math.cos(heading),161+200*Math.sin(heading),16,heading+Math.PI/16-phase*1.5]];
+ // Project the centre displacement with exactly the same tilt as the tooth loops.
+ const spacing=gearModule*(driverTeeth+pinionTeeth)/2;
+ const follower=heading+Math.PI+Math.PI/pinionTeeth-phase*driverTeeth/pinionTeeth;
+ const hubs=[[166,161,driverTeeth,heading+phase],
+  [166+spacing*Math.cos(heading),161+tilt*spacing*Math.sin(heading),pinionTeeth,follower]];
+ const meshes=hubs.map(([x,y,n,a])=>{
+  const cs=Math.cos(a),sn=Math.sin(a);
+  const outline=toothLoops.get(n).map(([u,v])=>[u*cs-v*sn,u*sn+v*cs]);
+  return [x,y,n,a,outline];
+ });
  const tick=(x,y,n)=>{
   const r=n*5+22,dir=n===24?1:-1;
   c.save();c.translate(x,y);c.scale(1,tilt);
@@ -130,16 +166,10 @@ function drawAssembly(c,phase,night=false,time=3000,hoverX=0,hoverY=0){
   }
   c.restore();
  };
- function wheel(x,y,n,a,wire){
-  const big=n===24,r=n*5,d=(big?10:8)+(1-ease(50,1350))*8;
+ function wheel(x,y,n,a,outline,wire,sideOnly=false){
+  const big=n===driverTeeth,r=n*gearModule/2,d=7+(1-ease(50,1350))*6;
   const top=big?cobalt:steel;
   c.save();c.translate(x,y);c.scale(1,tilt);c.lineJoin='round';
-  const outline=[];
-  for(let i=0;i<n;i++){
-   for(const [f,h] of [[-.5,-11.6],[-.335,-11.6],[-.284,-9],[-.251,-3],[-.202,4],[-.136,9],[.136,9],[.202,4],[.251,-3],[.284,-9],[.335,-11.6]]){
-    const b=a+(i+f)*tau/n;outline.push([(r+h)*Math.cos(b),(r+h)*Math.sin(b)]);
-   }
-  }
   const gradient=(rad,palette)=>g(-rad,-rad*.75+hoverX*15,rad,rad*.69,palette);
   const disk=(rad,color,outline,w=1)=>{
    circle(0,0,rad);if(!wire)fill(color);stroke(wire?blue:outline,w);
@@ -156,7 +186,7 @@ function drawAssembly(c,phase,night=false,time=3000,hoverX=0,hoverY=0){
    }else c.arc(ax*45,ay*45+drop,9.6,0,tau);
    c.closePath();
   };
-  if(!wire){
+  if(sideOnly){
    c.save();c.translate(0,d);path(outline);c.closePath();fill('#061e45');stroke('#0b2652');c.restore();
    for(let i=0;i<outline.length;i++){
     const [u,v]=outline[i],[s,t]=outline[(i+1)%outline.length];
@@ -164,12 +194,13 @@ function drawAssembly(c,phase,night=false,time=3000,hoverX=0,hoverY=0){
     const k=Math.round((1+(.32*(u-s)-.86*(t-v))/Math.hypot(t-v,u-s))*3);
     path([[u,v],[s,t],[s,t+d],[u,v+d]]);c.closePath();
     const color=big?['#02193d','#06234d','#03337a','#074095','#1553a7','#276ed2','#438eea'][k]:dark[Math.min(k,5)];
-    fill(color);stroke(color,.85);
+    fill(color);stroke(color,.65);
    }
+   c.restore();return;
   }
   path(outline);c.closePath();
   if(!wire)fill(gradient(r,top));
-  stroke(wire?blue:big?'#9bceff':'#6087a9',1.15);
+  stroke(wire?blue:big?'#9bceff':'#6087a9',.84);
   if(!wire){
    c.save();c.scale(.984,.984);path(outline);c.closePath();stroke(big?'#4299ff':'#ffffff',1.3);c.restore();
   }
@@ -224,7 +255,7 @@ function drawAssembly(c,phase,night=false,time=3000,hoverX=0,hoverY=0){
  c.translate(hoverX*4,hoverY*3);
  if(flash<1){
   c.save();c.beginPath();c.rect(scan,-20,600,360);c.clip();
-  for(const p of hubs)wheel(...p,true);
+  for(const p of meshes)wheel(...p,true);
   c.restore();
  }
  if(flash>0){
@@ -235,7 +266,9 @@ function drawAssembly(c,phase,night=false,time=3000,hoverX=0,hoverY=0){
    shadow.addColorStop(0,'#022664ab');shadow.addColorStop(.7,'#0e397456');shadow.addColorStop(1,'#16499100');
    circle(0,0,r);fill(shadow);c.restore();
   }
-  for(const p of hubs)wheel(...p,false);
+  // Both wheels share one top plane. Neither rim may cover the other face.
+  for(const p of meshes)wheel(...p,false,true);
+  for(const p of meshes)wheel(...p,false);
   c.restore();
  }
  c.translate(-hoverX*4,-hoverY*3);
@@ -249,7 +282,7 @@ function drawAssembly(c,phase,night=false,time=3000,hoverX=0,hoverY=0){
   c.globalAlpha=fold;
   path([[x,y],[x+dir*34*fold,y+dir*34*fold],[x+dir*(34*fold+41*end),y+dir*34*fold]]);stroke(lineColor,1.2);
   circle(x,y,3);fill(blue);stroke('#dbf4ff',1);
-  c.globalAlpha=end;c.fillStyle=blue;c.fillText(label,dir<0?x-72:x+46,y+dir*34-7);
+  c.globalAlpha=end;c.fillStyle=blue;c.fillText(label,dir<0?x-68:x+46,y+dir*34-7);
  }
  c.restore();
 }
