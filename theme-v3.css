@@ -383,8 +383,8 @@ html[data-theme="light"] .startupSplashStatus{color:#71869b}
 }
 
 
-/* Homepage logo hard-circle fix v4 */
-body[data-page="home"] .brand img,
+/* Keep the header emblem circular across all pages. */
+body .siteHeader .brand > img,
 body[data-page="home"] .labHero img,
 body[data-page="home"] .startupSplashLogo{
   border-radius:50%!important;
