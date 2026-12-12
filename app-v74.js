@@ -2306,6 +2306,37 @@ async function loadResourceShares(){
     await loadResourceShares();
   });
 }
+// A URL can be followed by a download hint. Keep the hint in the row and
+// expose the full address for copying without wrapping it across the table.
+function librarySummary(x,mode){
+  const title=String(x.title||"").trim(),name=String(x.file_name||"").trim();
+  let note=String(x.description||"").trim();
+  if(note===title||note===name)note="";
+  const url=String(x.external_url||"").trim();
+  let host="";
+  if(mode==="link"&&/^https?:\/\//i.test(url)){
+    try{host=new URL(url).hostname}catch{}
+    if(host&&note.startsWith(url))note=note.slice(url.length).trim();
+  }
+  const size=Number(x.file_size);
+  const fileInfo=[name&&name!==title?name:"",size>0?bytesText(size):""].filter(Boolean).join(" · ");
+  const subtitle=host||fileInfo||(!note?labFileTypeName(x.category):"");
+  const line=[subtitle,note].filter(Boolean).join("  ·  ");
+  if(!line)return "";
+  if(host||line.length>44||line.includes("\n")){
+    const full=host?url:line;
+    return '<details class="resourceDetails"><summary title="'+esc(host?"查看完整链接":"展开说明")+'"><span>'+esc(line)+'</span></summary>'+
+      '<div class="resourceFull">'+esc(full)+(host&&note?'<br>'+esc(note):"")+'</div></details>';
+  }
+  return '<div class="resourceLine">'+esc(line)+'</div>';
+}
+function libraryTimestamp(value){
+  const dt=new Date(value);
+  if(!value||!Number.isFinite(dt.getTime()))return "—";
+  const pad=v=>String(v).padStart(2,"0");
+  const date=[dt.getFullYear(),pad(dt.getMonth()+1),pad(dt.getDate())].join("-");
+  return '<time datetime="'+dt.toISOString()+'" title="'+esc(fmt(value))+'">'+date+' <span>'+pad(dt.getHours())+':'+pad(dt.getMinutes())+'</span></time>';
+}
 let __fileLibraryLoadSeq=0;
 async function initFiles(){
   const loadSeq=++__fileLibraryLoadSeq;
@@ -2359,7 +2390,10 @@ async function initFiles(){
       return hay.includes(term);
     });
     q("#fileCount").textContent=String(data.length);
-    q("#fileGrid").innerHTML=data.length?data.map(x=>{
+    const canManage=isAdmin();
+    const headings='<div class="resourceColumns" aria-hidden="true"><span>资料名称</span><span>发布人</span><span>发布时间</span><span>操作</span></div>';
+    q("#fileGrid").classList.toggle("resourceAdmin",canManage);
+    q("#fileGrid").innerHTML=data.length?headings+data.map(x=>{
       const mode=x.resource_mode||"file";
       let action="";
       if(mode==="file"&&x.storage_path){
@@ -2374,16 +2408,16 @@ async function initFiles(){
       }else if(mode==="link"&&x.external_url){
         action='<a class="btn sec" href="'+esc(x.external_url)+'" target="_blank" rel="noopener noreferrer">打开链接</a>';
       }
-      const meta=x._source==="share"?"资料分享":mode==="file"?(esc(x.file_name||"文件")+' · '+bytesText(Number(x.file_size||0))):mode==="link"?"外部链接":"文字资料";
       const image=x.image_url||x.image_path?siteImageMarkup(x.image_url,x.image_path,"libraryShareImage","资料图片"):"";
       return '<article class="fileCard '+esc(mode)+'Mode">'+
-        '<div class="fileIcon '+esc(x.category)+'">'+labFileIcon(x.category)+'</div>'+
-        '<div class="fileBody"><div class="fileTop"><span class="resourceType">'+labFileTypeName(x.category)+'</span><small>'+fmt(x.created_at)+'</small></div>'+
-        '<h3>'+esc(x.title)+'</h3>'+image+(x.description?'<p>'+esc(x.description)+'</p>':'')+
-        '<div class="fileMeta">'+meta+'</div><div class="publisherMeta">发布人：'+esc(x.publisher_name||"管理员")+'</div><div class="actions">'+action+
-        (isAdmin()&&x._source==="share"&&!x.file_path?'<button class="btn ghost attachShareFile" data-id="'+esc(x.id)+'">补传文件</button>':'')+
-        (isAdmin()?'<button class="btn danger delUnifiedResource" data-id="'+esc(x.id)+'" data-source="'+esc(x._source)+'" data-backend="'+esc(x._source==="share"?(x.file_storage_backend||"supabase"):(x.storage_backend||"supabase"))+'" data-path="'+esc(x.storage_path||x.file_path||x.image_path||"")+'" data-filepath="'+esc(x.file_path||"")+'" data-imagepath="'+esc(x.image_path||"")+'">删除</button>':'')+
-        '</div></div></article>';
+        '<div class="resourceName"><div class="fileIcon '+esc(x.category)+'">'+labFileIcon(x.category)+'</div>'+
+        '<div class="resourceCopy"><h3>'+esc(x.title)+'</h3>'+librarySummary(x,mode)+image+'</div></div>'+
+        '<div class="resourceBy">'+esc(x.publisher_name||"管理员")+'</div>'+
+        '<div class="resourceDate">'+libraryTimestamp(x.created_at)+'</div>'+
+        '<div class="resourceActions">'+action+
+        (canManage&&x._source==="share"&&!x.file_path?'<button class="btn ghost attachShareFile" type="button" title="补传文件" data-id="'+esc(x.id)+'">补传文件</button>':'')+
+        (canManage?'<button class="btn danger delUnifiedResource" type="button" title="删除资料" data-id="'+esc(x.id)+'" data-source="'+esc(x._source)+'" data-backend="'+esc(x._source==="share"?(x.file_storage_backend||"supabase"):(x.storage_backend||"supabase"))+'" data-path="'+esc(x.storage_path||x.file_path||x.image_path||"")+'" data-filepath="'+esc(x.file_path||"")+'" data-imagepath="'+esc(x.image_path||"")+'">删除</button>':'')+
+        '</div></article>';
     }).join(""):'<div class="empty">'+(term?"没有找到匹配的资料。":"当前分类暂无资料。")+'</div>';
     bindQiniuOpenButtons(q("#fileGrid"));
     bindSiteMedia(q("#fileGrid"));

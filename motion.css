@@ -789,25 +789,7 @@ html:is([data-lab-motion],[data-lab-ui]) body :is(#fileSearch,#fileFilter,#tutor
 html:is([data-lab-motion],[data-lab-ui]) #fileGrid{
  display:block;background:var(--lm-paper);border:1px solid var(--lm-line);border-radius:16px;overflow:hidden;box-shadow:0 7px 20px #1b396706
 }
-html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileCard{
- display:grid;grid-template-columns:44px minmax(0,1fr);gap:20px;align-items:center;padding:21px clamp(16px,2vw,30px);
- background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;transform:none!important
-}
-html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileCard+.fileCard{border-top:1px solid var(--lm-line)!important}
-html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileCard:is(:hover,:focus-within){background:#438aee0b!important}
-html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileBody{
- display:grid;min-width:0;overflow:visible;align-items:center;grid-template-columns:minmax(0,1fr) minmax(140px,17%) auto;gap:4px 20px
-}
-#fileGrid .fileBody>*{grid-column:1;min-width:0;overflow-wrap:anywhere}
-html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileBody h3{font-size:17px;line-height:1.5;letter-spacing:0;margin:0;color:var(--lm-ink)!important}
-html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileBody p{font-size:14px;line-height:1.65;color:var(--lm-muted)!important}
-html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileBody :is(.fileTop,.fileMeta,.publisherMeta,.fileTop small){font-size:12px;margin:0;color:var(--lm-muted)!important;line-height:1.6}
-#fileGrid .fileTop{grid-column:2;grid-row:1;justify-content:flex-start}
-#fileGrid .fileBody .publisherMeta{grid-column:2;grid-row:2}
-#fileGrid .fileTop .resourceType{display:none}
-#fileGrid .fileBody .actions{grid-column:3;grid-row:1/span 2;align-self:center;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin:0}
-#fileGrid .fileBody .actions:empty{display:none}
-html:is([data-lab-motion],[data-lab-ui]) #fileGrid .actions .btn,html:is([data-lab-motion],[data-lab-ui]) #videoGrid .actions .btn{border:0!important;border-radius:9px!important;font-size:14px;min-height:42px;padding:9px 15px;box-shadow:none!important;background:#448ef51a!important;color:var(--lm-blue)!important}
+html:is([data-lab-motion],[data-lab-ui]) #videoGrid .actions .btn{border:0!important;border-radius:9px!important;font-size:14px;min-height:42px;padding:9px 15px;box-shadow:none!important;background:#448ef51a!important;color:var(--lm-blue)!important}
 html:is([data-lab-motion],[data-lab-ui]) :is(#fileGrid,#videoGrid) .actions .btn:is(.danger,.ghost){background:transparent!important;color:var(--lm-muted)!important;padding-inline:10px}
 html:is([data-lab-motion],[data-lab-ui]) :is(#fileGrid,#videoGrid) .actions .btn:is(:hover,:focus-visible){background:#155dd5!important;color:white!important}
 html:is([data-lab-motion],[data-lab-ui]) :is(#fileGrid,#videoGrid) .actions .btn.danger:is(:hover,:focus-visible){background:#b62e3b!important;color:white!important}
@@ -841,15 +823,6 @@ html:is([data-lab-motion],[data-lab-ui]) #videoGrid .docPreview :is(span,strong)
 html:is([data-lab-motion],[data-lab-ui]) #videoGrid .docPreview strong{font-size:14px;color:var(--lm-ink)!important}
 html:is([data-lab-motion],[data-lab-ui]) #videoGrid .docIcon{width:56px;height:68px;font-size:15px;transform:rotate(-7deg)}
 @media(max-width:900px){
- html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileCard{align-items:start;gap:13px;padding:16px;grid-template-columns:38px minmax(0,1fr)}
- html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileIcon{width:38px;height:48px;font-size:11px}
- html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileBody{display:flex;flex-direction:column;align-items:stretch}
- html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileBody h3{font-size:16px;order:-1}
- #fileGrid .fileBody .fileTop{order:1}
- #fileGrid .fileBody .actions{order:2}
- #fileGrid .fileTop{justify-content:flex-start}
- #fileGrid .fileBody .actions{margin-top:6px;align-self:stretch;justify-content:flex-start}
- html:is([data-lab-motion],[data-lab-ui]) #fileGrid .actions .btn{min-height:44px;padding-inline:10px}
  html:is([data-lab-motion],[data-lab-ui]) body .tutorialToolbar{flex-direction:column;align-items:stretch}
  html:is([data-lab-motion],[data-lab-ui]) body[data-page=tutorials] .tutorialFilters{justify-content:space-between;gap:10px}
  html:is([data-lab-motion],[data-lab-ui]) body[data-page=tutorials] .tutorialFilterBtn{font-size:14px}
@@ -876,8 +849,93 @@ html:is([data-lab-motion],[data-lab-ui]) #videoGrid .docIcon{width:56px;height:6
 
 body[data-page=files] .compactPageHero h1{display:flex;align-items:center;gap:10px}
 body[data-page=files] .compactPageHero h1 svg{flex:none;width:1.12em;height:1.12em}
-@media(max-width:900px){
- html[data-lab-ui] #fileGrid .fileBody{display:flex;flex-flow:row wrap;gap:5px 12px;align-items:center}
- #fileGrid .fileBody>:not(.fileTop,.publisherMeta){flex:1 0 100%;max-width:100%}
- #fileGrid .fileBody :is(.fileTop,.publisherMeta){order:1}
+
+/* All rows and the header use one column template, including admin rows
+   which do not have an attachment action. */
+body[data-page=files] .fileToolbar.compactFileToolbar{
+ display:grid;grid-template-columns:minmax(max-content,1fr) minmax(260px,1.9fr) minmax(135px,.65fr) max-content;
+ align-items:center;gap:12px
+}
+body[data-page=files] .fileToolbar.compactFileToolbar>*{grid-area:auto;min-width:0}
+html body[data-page=files] .fileToolbar.compactFileToolbar #fileRefresh{grid-column:auto;min-width:96px}
+#fileGrid{--action-width:104px;--name-inset:52px;--library-cols:minmax(0,1fr) clamp(82px,10vw,128px) clamp(138px,14vw,172px) var(--action-width)}
+#fileGrid.resourceAdmin{--action-width:228px}
+html #fileGrid :is(.resourceColumns,.fileCard){
+ display:grid;grid-template-columns:var(--library-cols);align-items:center;gap:16px;
+ margin:0;padding:14px clamp(17px,2vw,26px);min-width:0;box-shadow:none!important;
+ border:0!important;border-radius:0!important;background:transparent!important
+}
+html #fileGrid .resourceColumns{
+ padding-block:13px;background:var(--lm-base)!important;color:var(--lm-muted)!important;
+ font-size:13px;font-weight:600;line-height:1.4
+}
+#fileGrid .resourceColumns span:first-child{padding-left:var(--name-inset)}
+#fileGrid .resourceColumns span:last-child{text-align:center}
+html #fileGrid article.fileCard{
+ border-top:1px solid var(--lm-line)!important;min-height:78px;transform:none!important
+}
+html #fileGrid .fileCard:is(:hover,:focus-within){background:#4285ed09!important}
+#fileGrid .fileCard>*{min-width:0}
+#fileGrid .resourceName{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:16px}
+html[data-lab-ui] #fileGrid .resourceName .fileIcon{height:44px;width:36px;font-size:10px;letter-spacing:.015em;padding-top:7px;border-radius:6px}
+#fileGrid .resourceCopy{min-width:0;overflow-wrap:anywhere}
+html #fileGrid .resourceCopy h3{color:var(--lm-ink)!important;font-size:16px;line-height:1.5;letter-spacing:0;margin:0;font-weight:650}
+#fileGrid .resourceLine,#fileGrid .resourceDetails{margin-top:3px;font-size:13px;line-height:1.55;color:var(--lm-muted)}
+#fileGrid .resourceDetails summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;width:fit-content;max-width:100%}
+#fileGrid .resourceDetails summary span{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#fileGrid .resourceDetails summary:after{content:"";flex:none;width:6px;height:6px;margin:0 4px 3px 0;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+#fileGrid .resourceDetails[open] summary:after{transform:rotate(225deg);margin-block:3px 0}
+#fileGrid .resourceDetails summary:is(:hover,:focus-visible){color:var(--lm-blue)}
+#fileGrid .resourceFull{margin-top:7px;line-height:1.7;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text;background:var(--lm-base);border-radius:8px;padding:9px 12px}
+#fileGrid .resourceCopy .libraryShareImage{max-width:100%;max-height:200px;object-fit:contain;border-radius:8px;margin-top:8px}
+#fileGrid .resourceBy,#fileGrid .resourceDate{color:var(--lm-muted);line-height:1.55;overflow-wrap:anywhere;font-size:14px}
+#fileGrid .resourceDate{font-size:13px;font-variant-numeric:tabular-nums}
+#fileGrid .resourceDate span{white-space:nowrap;margin-left:3px}
+#fileGrid .resourceActions{display:grid;align-items:center;grid-template-columns:104px;gap:4px}
+#fileGrid.resourceAdmin .resourceActions{grid-template-columns:104px 72px 44px}
+#fileGrid .resourceActions>*{grid-column:1;grid-row:1;min-width:0}
+html #fileGrid .resourceActions .btn{
+ margin:0;display:inline-flex;justify-content:center;align-items:center;font-size:13px;min-height:38px;
+ padding:7px 3px;line-height:1.5;white-space:normal;overflow-wrap:anywhere;font-weight:600;
+ border:0!important;border-radius:9px!important;box-shadow:none!important;color:var(--lm-blue)!important;background:#4389f415!important
+}
+#fileGrid .resourceActions>.notice{font-size:12px;line-height:1.45;background:none!important;padding:0;border:0;overflow-wrap:anywhere}
+html #fileGrid .resourceActions .btn.attachShareFile{grid-column:2;color:var(--lm-muted)!important;background:transparent!important}
+html #fileGrid .resourceActions .btn.delUnifiedResource{grid-column:3;color:var(--lm-muted)!important;background:transparent!important;font-weight:500}
+html #fileGrid .resourceActions .btn:is(:hover,:focus-visible):enabled,
+html #fileGrid .resourceActions a.btn:is(:hover,:focus-visible){color:white!important;background:#165ecc!important}
+html #fileGrid .resourceActions .btn.delUnifiedResource:is(:hover,:focus-visible){background:#b32e41!important;color:white!important}
+@media(prefers-reduced-motion:no-preference){
+ #fileGrid .resourceDetails summary:after{transition:transform .22s var(--lm-ease)}
+ #fileGrid .resourceFull{animation:lmRise .2s var(--lm-ease)}
+ #fileGrid .fileCard{transition:background-color .18s ease}
+}
+@media(max-width:860px){
+ body[data-page=files] .fileToolbar.compactFileToolbar{grid-template-columns:minmax(0,1fr) minmax(108px,auto) auto;gap:9px}
+ body[data-page=files] .fileToolbar.compactFileToolbar .fileSearchWrap{grid-column:1/-1;grid-row:1}
+ body[data-page=files] .fileToolbar.compactFileToolbar .compactResultCount{margin:0;font-size:13px}
+ html #fileGrid .resourceColumns{display:none}
+ html #fileGrid article.fileCard{grid-template-columns:36px minmax(0,1fr) auto var(--action-width);gap:4px 13px;padding:15px 16px}
+ html #fileGrid .fileCard:first-of-type{border-top:0!important}
+ #fileGrid .resourceName{grid-column:1/4;grid-row:1;gap:13px}
+ #fileGrid .resourceBy,#fileGrid .resourceDate{grid-column:2;grid-row:2;font-size:12px}
+ #fileGrid .resourceBy{justify-self:start}
+ #fileGrid .resourceDate{grid-column:3;justify-self:end}
+ #fileGrid .resourceActions{grid-column:4;grid-row:1/3}
+ html #fileGrid .resourceActions .btn{min-height:44px}
+}
+@media(max-width:630px){
+ html #fileGrid article.fileCard{grid-template-columns:36px minmax(0,1fr) auto;gap:6px 12px;padding:16px 14px}
+ #fileGrid .resourceName{gap:12px;align-items:start}
+ #fileGrid .resourceActions{grid-column:2/4;grid-row:3;margin-top:3px}
+ #fileGrid .resourceActions:empty{display:none}
+ #fileGrid.resourceAdmin .resourceActions{grid-template-columns:minmax(84px,104px) minmax(62px,72px) 44px}
+ #fileGrid .resourceDetails summary span{white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:370px){
+ body[data-page=files] .fileToolbar.compactFileToolbar{grid-template-columns:1fr 1fr}
+ body[data-page=files] .fileToolbar.compactFileToolbar .compactResultCount{grid-column:1/-1}
+ #fileGrid .resourceBy{grid-column:2/4}
+ #fileGrid .resourceDate{grid-column:2/4;grid-row:3;justify-self:start}
+ #fileGrid .resourceActions{grid-column:1/-1;grid-row:4}
 }
