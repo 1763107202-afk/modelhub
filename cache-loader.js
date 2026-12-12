@@ -203,13 +203,13 @@
     if(!loadMainApp&&!standaloneMembers)return;
     const css=document.createElement("link");
     css.rel="stylesheet";
-    css.href=withVersion(new URL("motion.css",base).href,"lab-ui-20261212-1");
+    css.href=withVersion(new URL("motion.css",base).href,"lab-ui-20261212-2");
     let styled=false,ready=standaloneMembers?document.readyState==="complete":!!globalThis.JUST_CHROME_READY;
     const activate=()=>{
       if(!styled||!ready||document.getElementById("labMotionScript"))return;
       const script=document.createElement("script");
       script.id="labMotionScript";
-      script.src=withVersion(new URL("motion.js",base).href,"lab-ui-20261212-1");
+      script.src=withVersion(new URL("motion.js",base).href,"lab-ui-20261212-2");
       document.head.append(script);
     };
     css.addEventListener("load",()=>{styled=true;activate()},{once:true});
