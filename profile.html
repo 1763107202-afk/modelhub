@@ -7,162 +7,304 @@
   <title>个人主页 | 江苏科技大学机械创新实验室交流平台</title>
   <link rel="stylesheet" data-cache-managed href="./styles-v43.css">
   <link rel="stylesheet" data-cache-managed href="./theme-v3.css">
-  <style>
-    body[data-page="profile"] .pageHero{padding-top:12px!important;padding-bottom:4px!important;min-height:0!important}
-    body[data-page="profile"] .pageHero h1{margin-top:2px!important;margin-bottom:4px!important}
-    body[data-page="profile"] .pageHero p{margin:0!important;max-width:880px;line-height:1.45}
-    body[data-page="profile"] main>.section{padding-top:0!important;margin-top:0!important}
-    .myHome{display:grid;gap:14px}
-    .myHero{display:grid;grid-template-columns:auto minmax(220px,1fr) minmax(280px,.72fr) auto;gap:18px;align-items:center;padding:22px 24px;border-radius:24px}
-    .myAvatar{width:88px;height:88px;border-radius:25px;display:grid;place-items:center;font-size:35px;font-weight:950;background:linear-gradient(135deg,#4d8cff,#7658ff);color:#fff;box-shadow:0 16px 36px rgba(69,101,220,.20)}
-    .myIdentity h2{margin:3px 0 3px;font-size:clamp(28px,5vw,40px)}
-    .myIdentity p{margin:0;color:#7188a4}
-    .myBadges{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-    .myHeroInfo{padding:14px 16px;border:1px solid rgba(110,142,176,.22);border-radius:16px;background:rgba(88,130,177,.045)}
-    .myHeroInfoTitle{font-size:10px;font-weight:900;letter-spacing:.12em;color:#4d83bd;margin-bottom:6px}
-    .myHeroInfoRow{display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;padding:5px 0;border-top:1px solid rgba(110,142,176,.12);font-size:12px}
-    .myHeroInfoRow:first-of-type{border-top:0}
-    .myHeroInfoRow span{color:#7188a4}
-    .myHeroInfoRow b{overflow-wrap:anywhere}
-    .myHeroActions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
-    .myStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-    .myStat{padding:16px 18px;border-radius:18px;position:relative;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
-    .myStatLink{display:block;color:inherit;text-decoration:none;cursor:pointer}
-    .myStatLink:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(52,86,130,.10);border-color:rgba(83,127,191,.30)}
-    .myStatLink:active{transform:translateY(0)}
-    .myStatTop{display:flex;align-items:center;justify-content:space-between;gap:10px}
-    .myStat span{display:block;color:#7188a4;font-size:12px}
-    .myStatArrow{font-size:18px;color:#6d8db3;line-height:1}
-    .myStat b{display:block;margin-top:5px;font-size:32px;line-height:1.05;letter-spacing:-.02em}
-    .myStat small{display:block;margin-top:8px;color:#8ca0b8;font-size:11px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .myGrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(310px,.75fr);gap:18px;align-items:start}
-    .myPanel{padding:22px;border-radius:22px}
-    .myPanel+.myPanel{margin-top:18px}
-    .myPanelHead{display:flex;justify-content:space-between;gap:14px;align-items:flex-end;margin-bottom:14px}
-    .myPanelHead h3{margin:3px 0 0;font-size:22px}
-    .myPanelHead small{color:#7188a4}
-    .myProjectList,.myActivityList{display:grid;gap:11px}
-    .myProjectItem,.myActivityItem,.myContactItem,.myLatestCard{padding:15px;border:1px solid rgba(110,142,176,.22);border-radius:16px;background:rgba(88,130,177,.045)}
-    .myProjectTop,.myActivityTop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-    .myProjectItem h4,.myLatestCard h4{margin:0 0 5px;font-size:17px}
-    .myProjectMeta,.myActivityMeta{color:#7188a4;font-size:12px}
-    .myProjectDesc{margin:9px 0 0;color:#607994;font-size:13px;line-height:1.65}
-    .myStatus{display:inline-flex;padding:5px 9px;border-radius:999px;background:rgba(51,116,255,.09);color:#4e77aa;font-size:11px;font-weight:800;white-space:nowrap}
-    .myActivityItem b{display:block;margin-top:3px}
-    .myActivityItem p{margin:6px 0 0;color:#607994;font-size:13px;line-height:1.6}
-    .myActivityType{font-size:10px;font-weight:900;letter-spacing:.11em;color:#4d83bd}
-    .myContactList{display:grid;gap:9px}
-    .myContactItem{display:grid;grid-template-columns:70px 1fr;gap:12px;align-items:start}
-    .myContactItem span{color:#7188a4;font-size:12px}
-    .myContactItem b{overflow-wrap:anywhere}
-    .myLatestCols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-    .myLatestCols section{padding:12px;border-radius:14px;background:rgba(80,125,171,.06)}
-    .myLatestCols span{display:block;color:#7188a4;font-size:11px;margin-bottom:5px}
-    .myLatestCols p{margin:0;white-space:pre-wrap;font-size:13px;line-height:1.6}
-    .profileEditBox{width:min(720px,92vw)}
-    .profileEditBox h2{margin:0}
-    .profileEditGrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-    .profileEditGrid label{display:grid;gap:7px}
-    .profileEditGrid input{width:100%}
-    .profileEditFull{grid-column:1/-1}
-    .profileRead{min-height:44px;display:flex;align-items:center;padding:10px 12px;border:1px solid rgba(110,142,176,.25);border-radius:12px;background:rgba(85,123,165,.05)}
-    .emptyHome{padding:24px;border:1px dashed rgba(110,142,176,.3);border-radius:15px;text-align:center;color:#7188a4}
-    @media(max-width:1050px){.myHero{grid-template-columns:auto minmax(0,1fr) minmax(260px,.85fr)}.myHeroActions{grid-column:1/-1;justify-content:flex-start}}
-    @media(max-width:900px){.myHero{grid-template-columns:auto 1fr}.myHeroInfo{grid-column:1/-1}.myHeroActions{grid-column:1/-1;justify-content:flex-start}.myStats{grid-template-columns:1fr 1fr}.myGrid{grid-template-columns:1fr}}
-    @media(max-width:600px){body[data-page="profile"] .pageHero{padding-top:8px!important;padding-bottom:2px!important}body[data-page="profile"] main>.section{padding-top:6px}.myHome{gap:10px}.myHero{grid-template-columns:1fr;text-align:center;padding:18px 16px;gap:14px}.myAvatar{width:80px;height:80px;margin:auto;font-size:32px}.myBadges,.myHeroActions{justify-content:center}.myHeroInfo{text-align:left;width:100%}.myStats{grid-template-columns:1fr 1fr;gap:10px}.myStat{padding:14px 15px}.profileEditGrid{grid-template-columns:1fr}.profileEditFull{grid-column:auto}.myLatestCols{grid-template-columns:1fr}.myProjectTop,.myActivityTop{display:block}.myStatus{margin-top:8px}}
-  .avatarEditWrap{display:grid;justify-items:center;gap:5px;max-width:130px}.avatarEditWrap .myAvatar{overflow:hidden}.myAvatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}.avatarUploadBtn,.avatarRemoveBtn{font:inherit;font-size:11px;color:#80bfff;cursor:pointer;border:0;background:transparent;padding:3px}.avatarUploadBtn:hover,.avatarRemoveBtn:hover{text-decoration:underline}#avatarStatus{font-size:10px;color:#88a3c0;max-width:130px;text-align:center;overflow-wrap:anywhere}@media(max-width:600px){.avatarEditWrap{margin:auto;max-width:160px}}</style>
   <script src="./theme-init-v2.js?v=2026.12.07.light-default"></script>
-<link rel="stylesheet" data-cache-managed href="./compact-pages-v1.css"></head>
+  <link rel="stylesheet" data-cache-managed href="./compact-pages-v1.css">
+  <style>
+body[data-page=profile]{
+ --sp-ink:#edf5ff;--sp-muted:#abbed7;--sp-edge:#2b425e;--sp-paper:#102138;
+ --sp-blue:#8bc3ff;--sp-wash:#193b62;--sp-teal:#70dbbf;--sp-green:#103c3a;--sp-amber:#ffc773;--sp-ease:cubic-bezier(.2,.8,.22,1)
+}
+html[data-theme=light] body[data-page=profile]{
+ --sp-ink:#122b4c;--sp-muted:#536b87;--sp-edge:#dce6f1;--sp-paper:white;--sp-blue:#125ecb;
+ --sp-wash:#eaf3ff;--sp-teal:#08765f;--sp-green:#e6f7f0;--sp-amber:#9d6005;background:#f3f7fc!important
+}
+.selfPage{padding-block:22px 48px}
+#profileHome{color:var(--sp-ink);overflow-wrap:anywhere}
+#profileHome :is(h1,h2,h3,h4,p,dd,dl){margin:0}
+#profileHome svg{flex:none;vertical-align:middle}
+.selfBar,.myHeroActions,.selfPerson,.selfName,.photoActions,.myBadges,.selfContact dt,.myStat,.myPanelHead,.myPanelHead h3,.myPanelHead a,.myProjectTop,.myActivityTop{display:flex;align-items:center}
+.selfBar,.myPanelHead,.myProjectTop,.myActivityTop{justify-content:space-between;gap:12px}
+.selfBar{margin-bottom:18px;flex-wrap:wrap}
+#selfHeading{font-size:clamp(24px,2.3vw,32px);line-height:1.3;letter-spacing:-.025em}
+.myHeroActions{gap:9px}
+#profileHome .myHeroActions .btn{padding:9px 15px;font-size:14px;min-height:42px;font-weight:600;gap:8px;line-height:1.35;border-radius:10px!important;box-shadow:none!important}
+#profileHome .myHeroActions .btn svg{width:17px;height:17px}
+#profileHome .myHeroActions .btn.pri{background:#1460d5!important;color:white!important;border:1px solid #1460d5!important}
+#profileHome .myHeroActions .btn.sec{color:var(--sp-ink)!important;background:var(--sp-paper)!important;border:1px solid var(--sp-edge)!important}
+#profileHome .myHeroActions .btn.sec:hover{border-color:var(--sp-blue)!important;color:var(--sp-blue)!important}
+.selfIdentity,.myPanel{border-radius:18px;background:var(--sp-paper);box-shadow:0 6px 22px #132c4d06;border:1px solid var(--sp-edge);min-width:0}
+.selfIdentity{overflow:hidden;margin-bottom:19px}
+.selfCover{
+ position:relative;isolation:isolate;overflow:hidden;display:grid;align-items:center;
+ grid-template-columns:minmax(0,1fr) minmax(275px,30%);gap:20px;
+ padding:24px 3.2%;min-height:166px;color:#fff;
+ background:radial-gradient(ellipse at 55% 120%,#1576f2,transparent 55%),linear-gradient(110deg,#092d68,#0d55b5 55%,#07387e)
+}
+.selfCover:before{
+ content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(#c6ebff14 1px,transparent 1px),linear-gradient(90deg,#c6ebff14 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(90deg,transparent 20%,black 54%,transparent 86%)
+}
+.selfCover .blueprint{position:absolute;z-index:-1;left:51%;top:50%;translate:-50% -50%;width:39%;min-width:330px;max-width:510px;pointer-events:none;color:#c4eaff;opacity:.58}
+.selfPerson{gap:23px;min-width:0}
+.photoArea{position:relative;flex:none}
+#profileAvatar{
+ display:grid;place-items:center;border-radius:50%;overflow:hidden;width:90px;height:90px;border:3px solid white;
+ background:linear-gradient(145deg,#fff,#b7d9ff);color:#10458c;font-size:36px;font-weight:750;box-shadow:0 0 0 6px #ffffff24,0 8px 24px #0027584d
+}
+#profileAvatar img{width:100%;height:100%;display:block;object-fit:cover}
+.camera{position:absolute;bottom:-2px;right:-4px;display:grid;place-items:center;background:white;width:32px;height:32px;color:#1254b5;border-radius:50%;overflow:hidden;box-shadow:0 2px 9px #042e6466}
+.camera svg{width:17px;height:17px}
+#avatarUpload{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0}
+.camera:focus-within,#avatarRemove:focus-visible{outline:2px solid #fff!important;outline-offset:4px}
+.selfText{min-width:0;max-width:50%}
+.selfName{flex-wrap:wrap;gap:6px 14px}
+#profileDisplayName{font-size:clamp(27px,3vw,37px);line-height:1.22;letter-spacing:.015em;color:white!important}
+.myBadges{gap:6px;flex-wrap:wrap}
+.myBadges span{font-size:12px;font-weight:550;padding:3px 8px;border:1px solid #ffffff44;border-radius:7px;background:#ffffff16;color:white;line-height:1.45}
+#profileHome #profileDisplayMajor{margin-top:5px;color:#e1efff!important;font-size:15px}
+.photoActions{gap:14px;flex-wrap:wrap;row-gap:0;margin-top:5px}
+.photoActions label,#avatarRemove{display:inline-flex;align-items:center;font:inherit;font-size:12px;min-height:27px;padding:0;border:0;background:none;color:#daeaff;cursor:pointer}
+#avatarRemove[hidden],#avatarStatus:empty{display:none!important}
+.photoActions label:hover,#avatarRemove:hover{text-decoration:underline;text-underline-offset:4px;color:white}
+#avatarStatus{display:block;color:#fff;font-size:12px}
+.selfContact{display:grid;gap:12px;border-left:1px solid #ffffff3d;padding-left:25px;font-size:14px;min-width:0}
+.selfContact>div{display:grid;align-items:center;grid-template-columns:68px minmax(0,1fr);gap:10px}
+.selfContact dt{gap:9px;color:#cbe1ff;font-size:13px}
+.selfContact dd{font-weight:550;font-variant-numeric:tabular-nums;color:white}
+.myStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:18px 0}
+.myStat{gap:14px;min-width:0;position:relative;padding:1px clamp(16px,2.4vw,34px);color:var(--sp-ink)!important;text-decoration:none}
+.myStat+.myStat{border-left:1px solid var(--sp-edge)}
+.myStat svg{padding:10px;background:var(--sp-wash);color:var(--sp-blue);border-radius:12px;box-sizing:content-box}
+.myStat span,.myStat b{display:block}
+.myStat span{color:var(--sp-muted);font-size:13px;line-height:1.45}
+.myStat b{font-size:24px;font-weight:710;line-height:1.25;margin-top:3px;font-variant-numeric:tabular-nums}
+#profileJoinDays{font-size:21px;line-height:30px}
+#profileJoinDate{font-size:11px;line-height:1.65;color:var(--sp-muted);max-width:78px}
+.myStat:last-child{display:grid;grid-template-columns:auto 1fr auto;padding-right:18px;gap:10px}
+.myStat:hover b,.myStat:focus-visible b{color:var(--sp-blue)}
+.myStat:focus-visible{outline-offset:-3px!important}
+.myGrid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr);align-items:start;gap:19px}
+.selfStack{display:grid;grid-template-columns:minmax(0,1fr);gap:19px;min-width:0}
+.myPanel{padding:21px 24px}
+.myPanelHead{margin-bottom:16px;flex-wrap:wrap;row-gap:6px}
+.myPanelHead h3{gap:9px;font-size:18px;line-height:1.4}
+.myPanelHead svg{color:var(--sp-blue)}
+.myPanelHead a{font-size:14px;gap:5px;color:var(--sp-blue);font-weight:600}
+.myPanelHead small,.myProjectMeta,.myActivityMeta{font-size:12px;color:var(--sp-muted);line-height:1.55}
+.myLatestCard h4{font-size:21px;line-height:1.45}
+.myLatestCols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-top:15px;margin-top:14px;border-top:1px solid var(--sp-edge);gap:20px}
+.myLatestCols section+section{padding-left:20px;border-left:1px solid var(--sp-edge)}
+.myLatestCols span{font-weight:650;font-size:13px;color:var(--sp-blue)}
+.myLatestCols span:before{content:"";display:inline-block;background:currentColor;width:7px;height:7px;border-radius:50%;margin:0 8px 2px 0}
+.myLatestCols section+section span{color:var(--sp-teal)}
+#profileHome .myLatestCols p{white-space:pre-wrap;margin-top:6px;font-size:15px;line-height:1.75}
+.myProjectItem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center}
+.myProjectItem+.myProjectItem{border-top:1px solid var(--sp-edge);margin-top:16px;padding-top:16px}
+.myProjectTop{justify-content:flex-start;align-items:flex-start;gap:12px}
+.myProjectTop h4,.myActivityItem b{font-size:16px;line-height:1.5}
+.myProjectMeta{padding-top:4px}
+.myProjectDesc{grid-column:1/-1}
+.myProjectItem .actions{grid-column:2;grid-row:1;margin:0}
+#profileHome .myProjectItem .actions a.btn{background:var(--sp-wash)!important;color:var(--sp-blue)!important;border:none!important;box-shadow:none!important;font-size:13px;min-height:40px;font-weight:600;border-radius:9px!important;padding:9px 13px}
+.myStatus{padding:3px 9px;font-size:12px;line-height:1.5;flex:none;background:var(--sp-wash);color:var(--sp-blue);border-radius:7px}
+.myProjectItem[data-status=active] .myStatus{background:var(--sp-green);color:var(--sp-teal)}
+.myActivityItem{position:relative;padding:0 0 23px 21px;margin-left:5px;--marker:var(--sp-blue)}
+.myActivityItem:last-child{padding-bottom:0}
+.myActivityItem[data-kind="队伍进度"]{--marker:var(--sp-teal)}
+.myActivityItem[data-kind="作业提交"]{--marker:var(--sp-amber)}
+.myActivityItem:after{content:"";position:absolute;top:6px;left:-4px;width:9px;height:9px;background:var(--marker);border-radius:50%;box-shadow:0 0 0 4px var(--sp-paper)}
+.myActivityItem:not(:last-child):before{content:"";position:absolute;left:0;top:12px;bottom:-9px;border-left:1px solid var(--sp-edge)}
+.myActivityTop{flex-wrap:wrap;row-gap:3px;margin-bottom:5px}
+.myActivityType{font-size:13px;font-weight:650;color:var(--marker)}
+#profileHome .myActivityItem p,.myProjectDesc{font-size:14px;color:var(--sp-muted);line-height:1.7;margin-top:4px;white-space:pre-wrap}
+.emptyHome{font-size:14px;color:var(--sp-muted);padding:12px 0}
+.profileEditBox{width:min(620px,92vw);max-height:88dvh;overflow:auto}
+.profileEditBox h2{margin:0;font-size:23px}
+.profileEditGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.profileEditGrid label{display:grid;gap:6px;font-size:14px;min-width:0}
+.profileEditGrid input{min-width:0;width:100%;min-height:44px}
+.profileEditFull{grid-column:1/-1}
+.profileRead{min-height:43px;padding:9px 12px;border-radius:9px;border:1px solid var(--sp-edge);overflow-wrap:anywhere;color:var(--sp-muted)}
+@media(max-width:1050px){
+ .myStat{padding:0 15px;gap:10px}
+ .myStat:last-child{grid-template-columns:auto 1fr;gap:2px 9px;align-content:center}
+ .myStat:last-child svg{grid-row:1/3}
+ #profileJoinDate{max-width:none;line-height:1.2}
+ .myStat b,#profileJoinDays{font-size:21px;line-height:1.15}
+ .selfText{max-width:68%}
+ .selfCover .blueprint{opacity:.33}
+ .selfContact{padding-left:16px}
+ .myGrid,.selfStack{gap:15px}
+ .myPanel{padding:18px}
+}
+@media(max-width:850px){
+ .myGrid{grid-template-columns:minmax(0,1fr)}
+ .selfCover{grid-template-columns:minmax(0,1fr) 245px;gap:12px;padding:20px}
+ .selfContact>div{grid-template-columns:55px minmax(0,1fr);gap:8px}
+ .selfContact dt{gap:5px}
+ .selfContact{font-size:13px}
+ .selfPerson{gap:15px}
+ #profileAvatar{width:72px;height:72px}
+ .selfCover .blueprint{opacity:.19}
+ .myStat svg{display:none}
+ .myStat:last-child{grid-template-columns:1fr}
+ .myHeroActions .btn svg{display:none}
+}
+@media(max-width:650px){
+ .selfPage{padding-top:14px}
+ .selfBar{display:grid;grid-template-columns:minmax(0,1fr);margin-bottom:13px}
+ .myHeroActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #profileHome .myHeroActions .btn{min-height:44px;font-size:14px;white-space:nowrap;padding-inline:3px}
+ .selfCover{grid-template-columns:minmax(0,1fr);padding:20px 18px 14px;gap:12px}
+ .selfText{max-width:none}
+ .selfName{gap:6px 10px}
+ #profileDisplayName{font-size:25px}
+ #profileHome #profileDisplayMajor{font-size:13px}
+ .selfCover .blueprint{top:55px;left:87%;opacity:.24;min-width:250px}
+ .myBadges span{font-size:11px;padding:2px 6px}
+ .photoActions label,#avatarRemove{min-height:32px}
+ .selfContact{border:0;border-top:1px solid #ffffff38;display:flex;flex-wrap:wrap;gap:5px 17px;padding:12px 0 0}
+ .selfContact>div{display:flex;gap:6px;min-width:0}
+ .selfContact dt{flex:none;font-size:12px}
+ .selfContact dd{min-width:0}
+ .selfContact dt svg{display:none}
+ .selfContact>div:last-child{width:100%}
+ .myStats{grid-template-columns:repeat(2,minmax(0,1fr));padding-block:15px;row-gap:12px}
+ .myStat{padding-inline:12px;gap:9px}
+ .myStat:nth-child(3){border-left:none}
+ .myStat:last-child{padding-right:6px;grid-template-columns:auto 1fr}
+ .myStat svg{display:block;padding:7px;width:16px;height:16px;border-radius:9px}
+ .myStat span{font-size:12px}
+ .myStat b,#profileJoinDays{font-size:19px}
+ .selfIdentity{margin-bottom:14px}
+ .myPanel{padding:17px 16px;border-radius:15px}
+ .myPanelHead h3{font-size:17px}
+ .myPanelHead{margin-bottom:12px}
+ .myLatestCard h4{font-size:18px}
+ .myLatestCols,.myProjectItem,.profileEditGrid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .myLatestCols section+section{padding:0;border:0}
+ .myProjectTop{justify-content:space-between}
+ .myProjectItem .actions{grid-column:1;grid-row:auto}
+ #profileHome .myProjectItem .actions a.btn{min-height:44px;width:100%}
+}
+@media(max-width:390px){
+ .myStat svg{display:none}
+ .myStat:last-child{grid-template-columns:1fr}
+ .myHeroActions{gap:5px}
+ .myBadges{gap:4px}
+ #profileAvatar{width:62px;height:62px}
+ .selfCover{padding-inline:14px}
+}
+@keyframes selfRise{from{opacity:0;transform:translateY(8px)}}
+@keyframes selfFlange{to{transform:rotate(360deg)}}
+@keyframes selfTrace{to{stroke-dashoffset:-180}}
+@media(prefers-reduced-motion:no-preference){
+ .selfCover .rotor{animation:selfFlange 48s linear infinite;transform-origin:210px 120px}
+ .selfCover .probe{animation:selfTrace 9s linear infinite}
+ .selfIdentity,.myStat,.myPanel,.myActivityItem:nth-child(-n+4){animation:selfRise .42s var(--sp-ease) backwards}
+ .myStat:nth-child(2),.myActivityItem:nth-child(2){animation-delay:65ms}
+ .myStat:nth-child(3),.myActivityItem:nth-child(3),.myPanel{animation-delay:120ms}
+ .myStat:nth-child(4),.myActivityItem:nth-child(4),.myPanel:nth-child(2){animation-delay:170ms}
+ .camera,.myStat svg,.myPanelHead a svg{transition:transform .32s var(--sp-ease)}
+ .camera:hover,.myStat:hover svg{transform:translateY(-2px)}
+ .myPanelHead a:hover svg{transform:translateX(3px)}
+}
+  </style>
+</head>
 <body data-page="profile">
   <div id="siteHeader"></div>
-  <main>
-    <section class="pageHero wrap compactPageHero">
-      
-      <h1>个人主页</h1>
-    </section>
+  <main class="wrap selfPage">
+    <div id="pageGate"></div>
+    <section id="profileHome" class="hidden" aria-labelledby="selfHeading">
+      <div class="selfBar">
+        <h1 id="selfHeading">个人主页</h1>
+        <div class="myHeroActions">
+          <a class="btn pri" href="./progress.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 4H5q-2 0-2 2v13q0 2 2 2h13q2 0 2-2v-7M9 15l1-4 9-9 3 3-9 9Z"/></svg> 更新进度</a>
+          <button id="openProfileEdit" class="btn sec" type="button"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 3a4 4 0 1 0 .01 0ZM4 21v-2a6 6 0 0 1 6-6h3M14 21l1-4 5-5 2 2-5 5Z"/></svg> 编辑资料</button>
+          <button id="openProfilePassword" class="btn sec" type="button"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg> 修改密码</button>
+        </div>
+      </div>
+      <article class="selfIdentity" aria-labelledby="profileDisplayName">
+        <div class="selfCover">
+          <svg class="blueprint" aria-hidden="true" viewBox="0 0 420 240" stroke="currentColor" fill="none" stroke-width="1">
+  <defs>
+    <g id="hole"><circle cx="210" cy="42" r="11"/><circle cx="210" cy="42" r="8"/><path d="M194 42h32M210 26v32" stroke-width=".55"/></g>
+    <g id="groove"><path d="M195.8 65a57 57 0 0 1 28.4 0l3-12a69 69 0 0 0-34.4 0Z" fill="currentColor" fill-opacity=".09"/></g>
+  </defs>
+  <g stroke-width=".7" opacity=".78">
+    <path d="M10 120H410M210 0V240" stroke-dasharray="18 4 3 4"/>
+    <path d="M34 35h85l22 22m139 124 21 21h83M265 79l30-30h80M145 156l-30 30H48"/>
+    <path d="M28 30v10M23 35h10M387 197v10m-5-5h10M381 44v10m-5-5h10"/>
+    <circle cx="210" cy="120" r="114" stroke-dasharray="2 5"/>
+    <circle cx="210" cy="120" r="78" stroke-dasharray="10 5 2 5"/>
+  </g>
+  <g class="rotor">
+    <circle cx="210" cy="120" r="100"/><circle cx="210" cy="120" r="96"/>
+    <circle cx="210" cy="120" r="51"/><circle cx="210" cy="120" r="47"/>
+    <circle cx="210" cy="120" r="36" stroke-width="2"/>
+    <path d="M202 93a28 28 0 1 0 16 0V85h-16Z"/>
+    <use href="#hole" transform="rotate(0 210 120)"/><use href="#groove" transform="rotate(22.5 210 120)"/><use href="#hole" transform="rotate(45 210 120)"/><use href="#groove" transform="rotate(67.5 210 120)"/><use href="#hole" transform="rotate(90 210 120)"/><use href="#groove" transform="rotate(112.5 210 120)"/><use href="#hole" transform="rotate(135 210 120)"/><use href="#groove" transform="rotate(157.5 210 120)"/><use href="#hole" transform="rotate(180 210 120)"/><use href="#groove" transform="rotate(202.5 210 120)"/><use href="#hole" transform="rotate(225 210 120)"/><use href="#groove" transform="rotate(247.5 210 120)"/><use href="#hole" transform="rotate(270 210 120)"/><use href="#groove" transform="rotate(292.5 210 120)"/><use href="#hole" transform="rotate(315 210 120)"/><use href="#groove" transform="rotate(337.5 210 120)"/>
+  </g>
+  <circle class="probe" cx="210" cy="120" r="106" stroke="#e1ffff" stroke-width="2.5" stroke-dasharray="58 275"/>
+  <path d="M38 104h27m-27 5h16m284 26h36m-26 5h26" stroke-width="1.5"/>
+</svg>
 
-    <section class="section wrap myHome compactProfileContent">
-      <div id="pageGate"></div>
-
-      <section id="profileHome" class="hidden">
-        <article class="glass myHero">
-          <div class="avatarEditWrap"><div id="profileAvatar" class="myAvatar">—</div><label class="avatarUploadBtn" for="avatarUpload">更换头像</label><input id="avatarUpload" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="avatarRemove" class="avatarRemoveBtn" type="button" hidden>恢复默认头像</button><small id="avatarStatus" role="status"></small></div>
-          <div class="myIdentity">
-            <span class="eyebrow">MEMBER PROFILE</span>
-            <h2 id="profileDisplayName">—</h2>
-            <p id="profileDisplayMajor">—</p>
-            <div class="myBadges">
-              <span id="profileRole" class="pill">普通成员</span>
-              <span id="profileMembership" class="pill">成员</span>
+          <div class="selfPerson">
+            <div class="photoArea">
+              <div id="profileAvatar" class="myAvatar">—</div>
+              <label class="camera" title="更换头像"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2ZM12 9a4 4 0 1 0 .01 0Z"/></svg>
+                <input id="avatarUpload" type="file" aria-label="更换头像" accept="image/png,image/jpeg,image/webp">
+              </label>
+            </div>
+            <div class="selfText">
+              <div class="selfName">
+                <h2 id="profileDisplayName">—</h2>
+                <div class="myBadges"><span id="profileRole">普通成员</span><span id="profileMembership">成员</span></div>
+              </div>
+              <p id="profileDisplayMajor">—</p>
+              <div class="photoActions">
+                <label for="avatarUpload">更换头像</label>
+                <button id="avatarRemove" type="button" hidden>恢复默认头像</button>
+              </div>
+              <small id="avatarStatus" role="status"></small>
             </div>
           </div>
-          <div class="myHeroInfo">
-            <div class="myHeroInfoTitle">MY INFORMATION</div>
-            <div class="myHeroInfoRow"><span>电话</span><b id="profileDisplayPhone">未填写</b></div>
-            <div class="myHeroInfoRow"><span>QQ</span><b id="profileDisplayQQ">未填写</b></div>
-            <div class="myHeroInfoRow"><span>邮箱</span><b id="profileEmail">—</b></div>
-          </div>
-          <div class="myHeroActions">
-            <a class="btn sec" href="./progress.html">更新进度</a>
-            <button id="openProfileEdit" class="btn pri" type="button">编辑资料</button>
-            <button id="openProfilePassword" class="btn sec" type="button">修改密码</button>
-          </div>
-        </article>
-
+          <dl class="selfContact">
+            <div><dt><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4q0 2-2 2C10 20 4 14 3 5q0-2 2-2Z"/></svg> 电话</dt><dd id="profileDisplayPhone">未填写</dd></div>
+            <div><dt><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M21 11a9 8 0 0 1-9 8 12 12 0 0 1-4-.8L3 20l1.4-5A9 8 0 1 1 21 11ZM8 11h.2M12 11h.2M16 11h.2"/></svg> QQ</dt><dd id="profileDisplayQQ">未填写</dd></div>
+            <div><dt><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM3 6l9 7 9-7"/></svg> 邮箱</dt><dd id="profileEmail">—</dd></div>
+          </dl>
+        </div>
         <div class="myStats">
-          <a class="glass myStat myStatLink" href="./projects.html" aria-label="查看我的项目">
-            <div class="myStatTop"><span>参与项目</span><span class="myStatArrow">›</span></div>
-            <b id="profileProjectCount">0</b>
-            <small>个人项目与团队项目</small>
-          </a>
-          <a class="glass myStat myStatLink" href="./progress.html" aria-label="查看我的进度">
-            <div class="myStatTop"><span>进度记录</span><span class="myStatArrow">›</span></div>
-            <b id="profileProgressCount">0</b>
-            <small>个人进度 + 队伍进度</small>
-          </a>
-          <a class="glass myStat myStatLink" href="./mine.html" aria-label="查看我的作业提交">
-            <div class="myStatTop"><span>作业提交</span><span class="myStatArrow">›</span></div>
-            <b id="profileSubmissionCount">0</b>
-            <small>本人累计提交记录</small>
-          </a>
-          <div class="glass myStat">
-            <div class="myStatTop"><span>平台注册</span></div>
-            <b id="profileJoinDays">—</b>
-            <small id="profileJoinDate">—</small>
-          </div>
+          <a class="myStat" href="./projects.html" title="个人项目和团队项目"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 8l9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg> <div><span>参与项目</span><b id="profileProjectCount">—</b></div></a>
+          <a class="myStat" href="./progress.html" title="个人进度和队伍进度"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg> <div><span>进度记录</span><b id="profileProgressCount">—</b></div></a>
+          <a class="myStat" href="./mine.html" title="我的作业提交"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M9 5H5v16h14V5h-4M9 3h6v4H9zM8 13l3 3 5-6"/></svg> <div><span>作业提交</span><b id="profileSubmissionCount">—</b></div></a>
+          <div class="myStat"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4M17 3v4M3 10h18M8 15h2m4 0h2"/></svg> <div><span>加入平台</span><b id="profileJoinDays">—</b></div><small id="profileJoinDate">—</small></div>
         </div>
-
-        <div class="myGrid">
-          <div>
-            <section class="glass myPanel">
-              <div class="myPanelHead"><div><span class="eyebrow">PROJECTS & TEAMS</span><h3>我的项目</h3></div><a class="btn ghost" href="./projects.html">项目管理</a></div>
-              <div id="profileProjectList" class="myProjectList"><div class="emptyHome">正在加载项目…</div></div>
-            </section>
-
-            <section class="glass myPanel">
-              <div class="myPanelHead"><div><span class="eyebrow">LATEST PROGRESS</span><h3>最近进度</h3></div><small id="profileLatestProgressTime">—</small></div>
-              <div id="profileLatestProgress"><div class="emptyHome">正在加载最近进度…</div></div>
-            </section>
-          </div>
-
-          <aside>
-            <section class="glass myPanel">
-              <div class="myPanelHead"><div><span class="eyebrow">ACTIVITY</span><h3>近期动态</h3></div></div>
-              <div id="profileActivityList" class="myActivityList"><div class="emptyHome">正在整理动态…</div></div>
-            </section>
-
-          </aside>
+      </article>
+      <div class="myGrid">
+        <div class="selfStack">
+          <section class="myPanel">
+            <div class="myPanelHead"><h3><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg> 最近进度</h3><small id="profileLatestProgressTime"></small></div>
+            <div id="profileLatestProgress"><div class="emptyHome">正在加载最近进度…</div></div>
+          </section>
+          <section class="myPanel">
+            <div class="myPanelHead"><h3><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 8l9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg> 我的项目</h3><a href="./projects.html">项目管理 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+            <div id="profileProjectList"><div class="emptyHome">正在加载项目…</div></div>
+          </section>
         </div>
-      </section>
+        <aside class="myPanel">
+          <div class="myPanelHead"><h3><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 3a9 9 0 1 1-.01 0ZM12 7v5l4 2"/></svg> 近期动态</h3></div>
+          <div id="profileActivityList"><div class="emptyHome">正在整理动态…</div></div>
+        </aside>
+      </div>
     </section>
   </main>
-
   <dialog id="profileEditDialog" class="dialog">
     <form id="profileForm" class="dialogbox profileEditBox">
       <div>
-        <span class="eyebrow">EDIT PROFILE</span>
+        
         <h2>编辑个人资料</h2>
-        <p class="profileHint">姓名和专业修改后会同步到管理员成员后台；邮箱和权限不可在此修改。</p>
+        <p class="profileHint">姓名和专业会同步到成员后台。邮箱和身份由管理员维护。</p>
       </div>
       <div class="profileEditGrid">
         <label>姓名<input id="profileName" maxlength="40" required></label>
@@ -180,6 +322,6 @@
   </dialog>
 
   <div id="siteFooter"></div>
-  <script src="./cache-loader.js?v=2026.12.12.ui-11"></script>
+  <script src="./cache-loader.js?v=2026.12.12.ui-12"></script>
 </body>
 </html>

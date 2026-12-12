@@ -389,7 +389,7 @@ async function load(){
   q("#memberEmail").innerHTML=email?'<a href="mailto:'+esc(email)+'">'+esc(email)+'</a>':"未填写";
   renderPhoto(target);
   document.title=(target.full_name||"成员")+" · 成员个人主页 | 机械创新实验室";
-  if(roleIsAdmin(me.role)){q("#backBtn").href="./admin-members.html?v=2026.12.12.ui-11";q("#backBtn").textContent="返回成员后台";}
+  if(roleIsAdmin(me.role)){q("#backBtn").href="./admin-members.html?v=2026.12.12.ui-12";q("#backBtn").textContent="返回成员后台";}
 
   const [personalReq,membershipReq,projectReq]=await Promise.all([
     supabase.from("progress_updates").select("*").eq("user_id",targetId).order("created_at",{ascending:false}),
@@ -508,6 +508,6 @@ try{
   showGate("成员主页加载失败","请检查网络后刷新页面。");
 }
 </script>
-<script src="./cache-loader.js?v=2026.12.12.ui-11" data-app="false"></script>
+<script src="./cache-loader.js?v=2026.12.12.ui-12" data-app="false"></script>
 </body>
 </html>
