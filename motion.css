@@ -524,3 +524,182 @@ html[data-lab-motion] #adminContent .adminDashGrid .adminDashCard b{margin-botto
  html[data-lab-motion=on] .lmHome .homeWorkItem .homeWorkIcon svg{animation:lmCheck .42s var(--lm-ease) .2s backwards}
  html[data-lab-motion=on] #adminContent .adminActionCard:active .adminActionIcon{scale:.88}
 }
+
+/* One announcement fits beside a single row of destinations. */
+html[data-lab-motion] .lmHome .lmLower:not(:has(#announcementList > .announcement ~ .announcement)) {
+  grid-template-columns: minmax(0, 1.2fr) minmax(395px, 1fr);
+  align-items: stretch;
+}
+html[data-lab-motion] .lmHome .lmLower:not(:has(#announcementList > .announcement ~ .announcement)) .section:not(.announcementSection) {
+  display: flex;
+  flex-direction: column;
+}
+html[data-lab-motion] .lmHome .lmLower:not(:has(#announcementList > .announcement ~ .announcement)) .moduleGrid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 6px;
+  gap: 2px;
+  min-height: 108px;
+  max-height: 146px;
+  flex: 1;
+}
+html[data-lab-motion] .lmHome .lmLower:not(:has(#announcementList > .announcement ~ .announcement)) .moduleCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border: none !important;
+  border-radius: 11px !important;
+}
+html[data-lab-motion] .lmHome .lmLower:not(:has(#announcementList > .announcement ~ .announcement)) .moduleCard p {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html[data-lab-motion] .lmHome .lmLower:not(:has(#announcementList > .announcement ~ .announcement)) .moduleCard:after {
+  content: none;
+}
+html[data-lab-motion] .lmHome .lmLower:not(:has(#announcementList > .announcement ~ .announcement)) .moduleCard h3 {
+  font-size: clamp(12px, 1.25vw, 14px);
+  text-align: center;
+  line-height: 1.5;
+}
+html[data-lab-motion] .lmHome .lmLower .moduleCard .icon {
+  display: inline-grid;
+  place-items: center;
+  color: var(--lm-blue) !important;
+  background: #2d80db12;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+html[data-lab-motion] .lmHome .lmLower:not(:has(#announcementList > .announcement ~ .announcement)) .moduleCard .icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+}
+html[data-lab-motion] .lmHome .lmLower .moduleCard:nth-child(2) .icon { color: var(--lm-amber) !important; background: #eba83918; }
+html[data-lab-motion] .lmHome .lmLower .moduleCard:nth-child(3) .icon { color: var(--lm-green) !important; background: #1aaf9816; }
+html[data-lab-motion] .lmHome .lmLower .moduleCard:nth-child(4) .icon { color: #8473dc !important; background: #8172ed18; }
+@media(max-width: 930px) {
+  html[data-lab-motion] .lmHome .lmLower:not(:has(#announcementList > .announcement ~ .announcement)) {
+    grid-template-columns: minmax(0,1fr);
+    gap: 4px;
+  }
+  html[data-lab-motion] .lmHome .lmLower:not(:has(#announcementList > .announcement ~ .announcement)) .moduleGrid {
+    min-height: 92px;
+    padding: 3px;
+    gap: 0;
+  }
+  html[data-lab-motion] .lmHome .lmLower:not(:has(#announcementList > .announcement ~ .announcement)) .moduleCard .icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+}
+
+/* Shared search, active route and account controls. */
+@media(min-width: 721px) {
+  html[data-lab-motion] .siteHeader.homeSearchHeader .headerInner > .nav {
+    justify-content: flex-start !important;
+    align-items: center;
+  }
+  html[data-lab-motion] .siteHeader.homeSearchHeader .headerInner .brand > img {
+    width: 52px !important;
+    height: 52px !important;
+    flex: 0 0 52px;
+    border-radius: 50% !important;
+    clip-path: circle(50%);
+  }
+}
+html[data-lab-motion] .siteHeader .nav > a.active,
+html[data-lab-motion] .siteHeader .nav > .uxMoreHasActive > summary {
+  color: var(--lm-blue) !important;
+  background: transparent !important;
+}
+html[data-lab-motion] .siteHeader #accountMenuPanel .accountMenuItem:not(.hidden) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+html[data-lab-motion] .siteHeader #notifyOpen svg { vertical-align: middle; }
+html[data-lab-motion] .siteHeader #globalSearchResults .globalSearchItem:focus-visible {
+  outline: 2px solid var(--lm-blue);
+  outline-offset: -2px;
+}
+html[data-lab-motion] .siteHeader .globalSearchInputWrap:focus-within {
+  border-color: var(--lm-blue) !important;
+  box-shadow: 0 0 0 3px #3184e820 !important;
+}
+
+/* Shared action hierarchy. Keep destructive and busy states distinct. */
+html[data-lab-motion] :is(main,dialog) .btn:is(.pri,.sec,.ghost):not(.danger) {
+  border-radius: 10px !important;
+  font-weight: 650;
+  line-height: 1.45;
+  letter-spacing: .01em;
+}
+html[data-lab-motion] :is(main,dialog) .btn.pri:not(.danger,[aria-busy=true]) {
+  background: linear-gradient(115deg,#0749b4,#106ad9) !important;
+  color: white !important;
+  border: 1px solid #135bb9 !important;
+  box-shadow: inset 0 1px 0 #ffffff30, 0 3px 8px #135eb523 !important;
+}
+html[data-lab-motion] :is(main,dialog) .btn.sec:not(.danger,[aria-busy=true],.active,[aria-pressed=true]) {
+  background: var(--lm-paper) !important;
+  color: var(--lm-blue) !important;
+  border: 1px solid var(--lm-frame) !important;
+  box-shadow: 0 2px 4px #102b4a08 !important;
+}
+html[data-lab-motion] :is(main,dialog) .btn.ghost:not(.danger,.active,[aria-pressed=true],[aria-busy=true]) {
+  color: var(--lm-muted) !important;
+  border: 1px solid var(--lm-line) !important;
+  background: transparent !important;
+}
+html[data-lab-motion] :is(main,dialog) :is(.btn,.spacePostActions button):disabled {
+  opacity: .58;
+  cursor: not-allowed;
+}
+html[data-lab-motion] :is(.btn,.homeWorkItem,.moduleCard,.spacePostActions button,.accountMenuItem):focus-visible {
+  outline: 2px solid var(--lm-blue) !important;
+  outline-offset: 3px;
+}
+html[data-lab-motion] body[data-page=space] .spacePostActions .spaceLike.isLiked {
+  color: #dc385f !important;
+  background: #ec487612 !important;
+  border-color: #ec487645 !important;
+}
+html[data-lab-motion][data-theme=dark] body[data-page=space] .spacePostActions .spaceLike.isLiked {
+  color: #ff94ac !important;
+}
+html[data-lab-motion] body[data-page=space] .spacePostActions .spaceCommentToggle[aria-expanded=true] {
+  color: var(--lm-blue) !important;
+  background: #2c81f014 !important;
+  border-color: #2c81f046 !important;
+}
+@media(hover:hover) and (pointer:fine) {
+  html[data-lab-motion] :is(main,dialog) .btn.pri:not(:disabled,.danger,[aria-disabled=true]):hover {
+    box-shadow: inset 0 1px 0 #ffffff44, 0 6px 15px #0a5acb35 !important;
+  }
+  html[data-lab-motion] :is(main,dialog) .btn:is(.sec,.ghost):not(:disabled,.danger,.active,[aria-pressed=true],[aria-disabled=true]):hover {
+    color: var(--lm-blue) !important;
+    background: #3484ef12 !important;
+    border-color: #448ee98c !important;
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html[data-lab-motion=on] .spacePost .spaceComments:not([hidden]) { animation: lmDock .24s var(--lm-ease); }
+  html[data-lab-motion=on] .siteHeader :is(.accountMenuItem,.globalSearchItem,.uxMorePanel a) {
+    transition: background-color .18s, color .18s, box-shadow .18s;
+  }
+  html[data-lab-motion=on] .siteHeader :is(.accountMenuItem svg,.globalSearchItemIcon,.globalSearchArrow) {
+    transition: transform .24s var(--lm-ease);
+  }
+  html[data-lab-motion=on] .siteHeader .globalSearchItem:is(:hover,:focus-visible) .globalSearchArrow { transform: translateX(3px); }
+  html[data-lab-motion=on] .siteHeader .accountMenuItem:is(:hover,:focus-visible) svg { transform: scale(1.12); }
+  html[data-lab-motion=on] .lmHome .lmLower .moduleCard:active .icon { transform: scale(.92); }
+}

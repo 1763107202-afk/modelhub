@@ -7,6 +7,10 @@ root.dataset.labMotion='on';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const enabled=()=>!reduce.matches && root.dataset.labMotion==='on';
 const icons={
+ bell:'M5 10a7 7 0 0 1 14 0v3l2 4H3l2-4ZM10 20q2 2 4 0',
+ lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3',
+ settings:'M4 6h5m4 0h7M4 18h9m4 0h3M4 12h1m4 0h11M13 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0M9 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0M17 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+ logout:'M10 4H4v16h6M9 12h12m-4-4 4 4-4 4',
  check:'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9Zm-13 0 3 3 5-6',
  clock:'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9ZM12 7v5l3 2',
  members:'M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM2 20a8 6 0 0 1 16 0M17 4a4 4 0 0 1 0 8m2 3q3 1 3 5',
@@ -56,11 +60,30 @@ for(const caption of document.querySelectorAll('.adminDrawerHeader small')){
 }
 for(const el of document.querySelectorAll('.uxBottomIcon,.homeWorkIcon,.moduleCard .icon')){
  const a=el.closest('a'); if(!a)continue;
- const key=a.dataset.uxBottomTab||a.getAttribute('href')?.match(/(?:^|\/)([a-z]+)(?:\.html|\/)/)?.[1];
+ const destination=a.pathname.split('/').filter(Boolean).pop() || 'home';
+ const key=a.dataset.uxBottomTab || destination.replace(/\.html$/i,'');
  if(Object.prototype.hasOwnProperty.call(icons,key))el.innerHTML=icon(key);
 }
 const search=$('.globalSearchIcon');
 if(search)search.innerHTML=icon('search',18);
+
+// Preserve the notification badge, visibility and existing account handlers.
+const bell=$('#notifyOpen');
+if(bell?.firstChild?.nodeType===3){
+ bell.firstChild.remove();
+ bell.insertAdjacentHTML('afterbegin',icon('bell',19));
+}
+for(const [selector,name] of [
+ ['#accountMenuPanel a[href*="profile.html"]','profile'],
+ ['#accountMenuAdmin','settings'],
+ ['#accountMenuPassword','lock'],
+ ['#accountMenuLogout','logout']
+]){
+ const item=$(selector);
+ if(!item)continue;
+ item.textContent=item.textContent.split('　').pop().trim();
+ item.insertAdjacentHTML('afterbegin',icon(name,17));
+}
 const launch=$('.homeHeroActions .btn.pri');
 launch?.insertAdjacentHTML('beforeend',icon('arrow',18));
 // One module for both pitch circles. Project the entire drive into a common plane.
@@ -326,7 +349,7 @@ function pop(el){
  if(!enabled()||!el.animate)return;
  el.animate([{scale:'1'},{scale:'1.16',offset:.38},{scale:'.97',offset:.75},{scale:'1'}],{duration:380,easing:'ease-out'});
 }
-const clickable='.adminActionCard,.adminLink,.btn,.spaceLike,.spaceCommentToggle,.homeWorkItem,.moduleCard,.uxBottomNav a,.nav>a';
+const clickable='.accountMenuItem,.globalSearchItem,.adminActionCard,.adminLink,.btn,.spaceLike,.spaceCommentToggle,.homeWorkItem,.moduleCard,.uxBottomNav a,.nav>a';
 // A finger sliding over a link is usually scrolling. Wait for a short tap before drawing ink.
 let touch=null,layer=null;
 function clearInk(){
@@ -392,7 +415,11 @@ if(nav){
   el.addEventListener('focus',()=>target(el));
  }
  nav.addEventListener('pointerleave',reset);nav.addEventListener('focusout',()=>queueMicrotask(reset));
- if(window.ResizeObserver)new ResizeObserver(reset).observe(nav);
+ if(window.ResizeObserver){
+  const resize=new ResizeObserver(reset);
+  resize.observe(nav);
+  for(const item of nav.querySelectorAll(':scope > a,summary'))resize.observe(item);
+ }
  window.addEventListener("resize",reset,{passive:true});
  reset();
 }
