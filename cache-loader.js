@@ -196,6 +196,28 @@
     refreshInternalRoutes(routeVersion);
   }
 
+
+  // Keep the optional presentation layer independent of authentication and API startup.
+  function prepareMotion(){
+    const standaloneMembers=!!document.querySelector("#adminView #memberBody");
+    if(!loadMainApp&&!standaloneMembers)return;
+    const css=document.createElement("link");
+    css.rel="stylesheet";
+    css.href=withVersion(new URL("motion.css",base).href,"lab-ui-20261212-1");
+    let styled=false,ready=standaloneMembers?document.readyState==="complete":!!globalThis.JUST_CHROME_READY;
+    const activate=()=>{
+      if(!styled||!ready||document.getElementById("labMotionScript"))return;
+      const script=document.createElement("script");
+      script.id="labMotionScript";
+      script.src=withVersion(new URL("motion.js",base).href,"lab-ui-20261212-1");
+      document.head.append(script);
+    };
+    css.addEventListener("load",()=>{styled=true;activate()},{once:true});
+    if(!ready)window.addEventListener(standaloneMembers?"load":"just:chrome-ready",()=>{ready=true;activate()},{once:true});
+    document.head.append(css);
+  }
+
   start();
+  prepareMotion();
 })();
 
