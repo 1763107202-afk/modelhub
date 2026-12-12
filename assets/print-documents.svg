@@ -1,0 +1,23 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="140" height="86" viewBox="0 0 140 86">
+ <style>
+ @media(prefers-reduced-motion:no-preference){
+   .left,.right{transform-origin:70px 78px;animation:fan .8s .1s cubic-bezier(.21,.78,.22,1) backwards}
+   .right{animation-name:fanRight}
+   @keyframes fan{from{transform:rotate(23deg) translateX(12px)}}
+   @keyframes fanRight{from{transform:rotate(-23deg) translateX(-12px)}}
+ }
+ </style>
+ <defs>
+  <linearGradient id="w" x2=".25" y2="1"><stop stop-color="#529fff"/><stop offset="1" stop-color="#1854c8"/></linearGradient>
+  <linearGradient id="p" x2=".25" y2="1"><stop stop-color="#ffad69"/><stop offset="1" stop-color="#e45322"/></linearGradient>
+  <linearGradient id="r" x2=".25" y2="1"><stop stop-color="#ff818b"/><stop offset="1" stop-color="#dd2e47"/></linearGradient>
+  <g id="paper">
+   <path d="M-24 28v-56q0-6 6-6H9l15 15v47q0 6-6 6h-36q-6 0-6-6" stroke="#fff" stroke-width="1.8"/>
+   <path d="M9-34v10q0 5 5 5h10" fill="#fff" opacity=".55"/>
+   <path d="M-12 18h24m-24 6H5" stroke="#fff" opacity=".55" stroke-width="2" stroke-linecap="round"/>
+  </g>
+ </defs>
+ <g class="left"><g transform="translate(39 46) rotate(-15)"><use xlink:href="#paper" fill="url(#w)"/><path stroke="white" fill="none" stroke-width="3.7" stroke-linejoin="round" d="m-13-10 5 18 6-15 5 15 6-18"/></g></g>
+ <g class="right"><g transform="translate(101 46) rotate(15)"><use xlink:href="#paper" fill="url(#p)"/><path stroke="white" fill="none" stroke-width="4" d="M-4 10V-9h7a6 6 0 0 1 0 12h-7"/></g></g>
+ <g transform="translate(70 36)"><use xlink:href="#paper" fill="url(#r)"/><text font-size="16" font-family="Arial,sans-serif" font-weight="700" y="7" text-anchor="middle" fill="#fff">PDF</text></g>
+</svg>

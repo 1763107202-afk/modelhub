@@ -6,7 +6,7 @@
   const loadMainApp=script?.dataset.app!=="false";
   const VERSION_KEY="justLabSiteVersionV1";
   const VERSION_CHECK_KEY="justLabSiteVersionCheckedAtV1";
-  const BOOTSTRAP_VERSION="2026.12.12.ui-7";
+  const BOOTSTRAP_VERSION="2026.12.12.ui-8";
   const VERSION_CHECK_INTERVAL=2*60*1000;
   let routeVersion=BOOTSTRAP_VERSION;
 
@@ -201,20 +201,26 @@
   function prepareMotion(){
     const standaloneMembers=!!document.querySelector("#adminView #memberBody");
     if(!loadMainApp&&!standaloneMembers)return;
-    const css=document.createElement("link");
-    css.rel="stylesheet";
-    css.href=withVersion(new URL("motion.css",base).href,"lab-ui-20261212-7");
-    let styled=false,ready=standaloneMembers?document.readyState==="complete":!!globalThis.JUST_CHROME_READY;
+    // Content pages include the release stylesheet in the head for first paint.
+    const linked=document.getElementById("labMotionStyle");
+    const css=linked||document.createElement("link");
+    if(!linked){
+      css.id="labMotionStyle";
+      css.rel="stylesheet";
+      css.href=withVersion(new URL("motion.css",base).href,BOOTSTRAP_VERSION);
+    }
+    let styled=!!css.sheet,ready=standaloneMembers?document.readyState==="complete":!!globalThis.JUST_CHROME_READY;
     const activate=()=>{
       if(!styled||!ready||document.getElementById("labMotionScript"))return;
       const script=document.createElement("script");
       script.id="labMotionScript";
-      script.src=withVersion(new URL("motion.js",base).href,"lab-ui-20261212-7");
+      script.src=withVersion(new URL("motion.js",base).href,BOOTSTRAP_VERSION);
       document.head.append(script);
     };
     css.addEventListener("load",()=>{styled=true;activate()},{once:true});
     if(!ready)window.addEventListener(standaloneMembers?"load":"just:chrome-ready",()=>{ready=true;activate()},{once:true});
-    document.head.append(css);
+    if(!linked)document.head.append(css);
+    activate();
   }
 
   start();

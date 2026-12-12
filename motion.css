@@ -1,6 +1,6 @@
 /* JUST Lab — keep role-gated visibility and all business state intact. */
-html[data-lab-motion] {--lm-ink:#e1efff;--lm-muted:#adc4dd;--lm-line:#324b68;--lm-blue:#83bdff;--lm-paper:#102037;--lm-base:#0c1829;--lm-ease:cubic-bezier(.19,.85,.28,1)}
-html[data-theme=light][data-lab-motion] {--lm-ink:#132e52;--lm-muted:#516783;--lm-line:#dae5f2;--lm-blue:#125dc7;--lm-paper:white;--lm-base:#f4f8fd}
+html:is([data-lab-motion],[data-lab-ui]) {--lm-ink:#e1efff;--lm-muted:#adc4dd;--lm-line:#324b68;--lm-blue:#83bdff;--lm-paper:#102037;--lm-base:#0c1829;--lm-ease:cubic-bezier(.19,.85,.28,1)}
+html[data-theme=light]:is([data-lab-motion],[data-lab-ui]) {--lm-ink:#132e52;--lm-muted:#516783;--lm-line:#dae5f2;--lm-blue:#125dc7;--lm-paper:white;--lm-base:#f4f8fd}
 html[data-lab-motion] body[data-page=home]{background:var(--lm-base)!important}
 html[data-lab-motion] body[data-page=home] .heroGrid .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;padding:20px 0}
 html[data-lab-motion] body[data-page=home] .heroGrid .stats .stat{padding:0 2px;min-width:0;background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important}
@@ -705,7 +705,7 @@ html[data-lab-motion] body[data-page=space] .spacePostActions .spaceCommentToggl
 }
 
 /* Laboratory spread */
-html[data-lab-motion] body:is([data-page=lab],[data-page=files],[data-page=tutorials]){background:var(--lm-base)!important}
+html:is([data-lab-motion],[data-lab-ui]) body:is([data-page=lab],[data-page=files],[data-page=tutorials]){background:var(--lm-base)!important}
 .mill.wrap{margin:clamp(16px,3vw,40px) auto 50px;color:var(--lm-ink)}
 .millHero{
   position:relative;isolation:isolate;display:grid;grid-template-columns:55% 45%;align-items:center;
@@ -757,102 +757,102 @@ html .mill .millHero p{font-size:clamp(14px,1.2vw,18px);color:var(--lm-muted)!im
 }
 @media(max-width:405px){.millCopy br{display:none}}
 /* Important notice */
-html[data-lab-motion] #importantAnnouncementDialog{width:fit-content!important;padding:0!important;background:transparent!important;border:none!important;border-radius:22px!important;box-shadow:0 22px 90px #071f4652!important}
-html[data-lab-motion] #importantAnnouncementDialog::backdrop{background:#0b224255!important;backdrop-filter:blur(8px)}
-html[data-lab-motion] #importantAnnouncementDialog .importantAnnouncementBox{
+html:is([data-lab-motion],[data-lab-ui]) #importantAnnouncementDialog{width:fit-content!important;padding:0!important;background:transparent!important;border:none!important;border-radius:22px!important;box-shadow:0 22px 90px #071f4652!important}
+html:is([data-lab-motion],[data-lab-ui]) #importantAnnouncementDialog::backdrop{background:#0b224255!important;backdrop-filter:blur(8px)}
+html:is([data-lab-motion],[data-lab-ui]) #importantAnnouncementDialog .importantAnnouncementBox{
  --inset:clamp(20px,4vw,32px);position:relative;width:min(460px,calc(100vw - 32px));max-height:85dvh;
  padding:var(--inset);display:flex;flex-direction:column;gap:0;overflow:auto;
  background:radial-gradient(ellipse at 90% -18%,#428fff49,transparent 47%),var(--lm-paper)!important;
  border:none!important;box-shadow:none!important;border-radius:0
 }
 #importantAnnouncementDialog .importantAnnouncementBox>*{flex-shrink:0}
-html[data-lab-motion] #importantAnnouncementDialog .importantAnnouncementIcon{
+html:is([data-lab-motion],[data-lab-ui]) #importantAnnouncementDialog .importantAnnouncementIcon{
  position:absolute;right:4%;top:10px;width:24%;height:95px;font-size:0;border:0!important;
  background:transparent url("./assets/horn.webp") no-repeat center/contain!important;box-shadow:none!important;pointer-events:none
 }
-html[data-lab-motion] #importantAnnouncementDialog .eyebrow{margin:0;color:var(--lm-blue)!important;font-size:0;letter-spacing:0}
+html:is([data-lab-motion],[data-lab-ui]) #importantAnnouncementDialog .eyebrow{margin:0;color:var(--lm-blue)!important;font-size:0;letter-spacing:0}
 #importantAnnouncementDialog .eyebrow:after{content:"重要公告";font-size:13px;letter-spacing:.1em;font-weight:650}
-html[data-lab-motion] #importantAnnouncementTitle{font-size:clamp(21px,4vw,26px);line-height:1.4;margin:9px 23% 22px 0;overflow-wrap:anywhere;color:var(--lm-ink)!important}
-html[data-lab-motion] #importantAnnouncementContent{font-size:15px;color:var(--lm-ink)!important;line-height:1.85}
-html[data-lab-motion] #importantAnnouncementMeta{font-size:12px;color:var(--lm-muted)!important;margin:16px 0 22px}
-html[data-lab-motion] #importantAnnouncementDialog .actions{margin:0}
-html[data-lab-motion] #closeImportantAnnouncement.btn{width:100%;background:#1460d5!important;color:white!important;border:none!important;min-height:46px;border-radius:11px!important;box-shadow:0 4px 12px #0c56c522!important}
-html[data-lab-motion] #closeImportantAnnouncement.btn:focus:not(:focus-visible){outline:0}
+html:is([data-lab-motion],[data-lab-ui]) #importantAnnouncementTitle{font-size:clamp(21px,4vw,26px);line-height:1.4;margin:9px 23% 22px 0;overflow-wrap:anywhere;color:var(--lm-ink)!important}
+html:is([data-lab-motion],[data-lab-ui]) #importantAnnouncementContent{font-size:15px;color:var(--lm-ink)!important;line-height:1.85}
+html:is([data-lab-motion],[data-lab-ui]) #importantAnnouncementMeta{font-size:12px;color:var(--lm-muted)!important;margin:16px 0 22px}
+html:is([data-lab-motion],[data-lab-ui]) #importantAnnouncementDialog .actions{margin:0}
+html:is([data-lab-motion],[data-lab-ui]) #closeImportantAnnouncement.btn{width:100%;background:#1460d5!important;color:white!important;border:none!important;min-height:46px;border-radius:11px!important;box-shadow:0 4px 12px #0c56c522!important}
+html:is([data-lab-motion],[data-lab-ui]) #closeImportantAnnouncement.btn:focus:not(:focus-visible){outline:0}
 /* Library and lessons */
-html[data-lab-motion] body:is([data-page=files],[data-page=tutorials]) .compactPageHero h1{font-size:clamp(26px,3vw,38px)!important;letter-spacing:-.025em;color:var(--lm-ink)!important}
-html[data-lab-motion] body:is([data-page=files],[data-page=tutorials]) .compactPageHero p{font-size:14px!important;color:var(--lm-muted)!important}
-html[data-lab-motion] body .fileToolbar.compactFileToolbar,html[data-lab-motion] body .tutorialToolbar{
+html:is([data-lab-motion],[data-lab-ui]) body:is([data-page=files],[data-page=tutorials]) .compactPageHero h1{font-size:clamp(26px,3vw,38px)!important;letter-spacing:-.025em;color:var(--lm-ink)!important}
+html:is([data-lab-motion],[data-lab-ui]) body:is([data-page=files],[data-page=tutorials]) .compactPageHero p{font-size:14px!important;color:var(--lm-muted)!important}
+html:is([data-lab-motion],[data-lab-ui]) body .fileToolbar.compactFileToolbar,html:is([data-lab-motion],[data-lab-ui]) body .tutorialToolbar{
  box-shadow:none!important;border:0!important;background:transparent!important;padding:0;margin-bottom:16px
 }
-html[data-lab-motion] body :is(#fileSearch,#fileFilter,#tutorialSearch,#fileRefresh){min-height:44px;border-radius:10px!important;font-size:14px}
-html[data-lab-motion] body :is(#fileSearch,#fileFilter,#tutorialSearch):focus{border-color:var(--lm-blue)!important;box-shadow:0 0 0 4px #1a76f018!important}
-html[data-lab-motion] #fileGrid{
+html:is([data-lab-motion],[data-lab-ui]) body :is(#fileSearch,#fileFilter,#tutorialSearch,#fileRefresh){min-height:44px;border-radius:10px!important;font-size:14px}
+html:is([data-lab-motion],[data-lab-ui]) body :is(#fileSearch,#fileFilter,#tutorialSearch):focus{border-color:var(--lm-blue)!important;box-shadow:0 0 0 4px #1a76f018!important}
+html:is([data-lab-motion],[data-lab-ui]) #fileGrid{
  display:block;background:var(--lm-paper);border:1px solid var(--lm-line);border-radius:16px;overflow:hidden;box-shadow:0 7px 20px #1b396706
 }
-html[data-lab-motion] #fileGrid .fileCard{
+html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileCard{
  display:grid;grid-template-columns:44px minmax(0,1fr);gap:20px;align-items:center;padding:21px clamp(16px,2vw,30px);
  background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;transform:none!important
 }
-html[data-lab-motion] #fileGrid .fileCard+.fileCard{border-top:1px solid var(--lm-line)!important}
-html[data-lab-motion] #fileGrid .fileCard:is(:hover,:focus-within){background:#438aee0b!important}
-html[data-lab-motion] #fileGrid .fileBody{
+html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileCard+.fileCard{border-top:1px solid var(--lm-line)!important}
+html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileCard:is(:hover,:focus-within){background:#438aee0b!important}
+html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileBody{
  display:grid;min-width:0;overflow:visible;align-items:center;grid-template-columns:minmax(0,1fr) minmax(140px,17%) auto;gap:4px 20px
 }
 #fileGrid .fileBody>*{grid-column:1;min-width:0;overflow-wrap:anywhere}
-html[data-lab-motion] #fileGrid .fileBody h3{font-size:17px;line-height:1.5;letter-spacing:0;margin:0;color:var(--lm-ink)!important}
-html[data-lab-motion] #fileGrid .fileBody p{font-size:14px;line-height:1.65;color:var(--lm-muted)!important}
-html[data-lab-motion] #fileGrid .fileBody :is(.fileTop,.fileMeta,.publisherMeta,.fileTop small){font-size:12px;margin:0;color:var(--lm-muted)!important;line-height:1.6}
+html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileBody h3{font-size:17px;line-height:1.5;letter-spacing:0;margin:0;color:var(--lm-ink)!important}
+html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileBody p{font-size:14px;line-height:1.65;color:var(--lm-muted)!important}
+html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileBody :is(.fileTop,.fileMeta,.publisherMeta,.fileTop small){font-size:12px;margin:0;color:var(--lm-muted)!important;line-height:1.6}
 #fileGrid .fileTop{grid-column:2;grid-row:1;justify-content:flex-start}
 #fileGrid .fileBody .publisherMeta{grid-column:2;grid-row:2}
 #fileGrid .fileTop .resourceType{display:none}
 #fileGrid .fileBody .actions{grid-column:3;grid-row:1/span 2;align-self:center;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin:0}
 #fileGrid .fileBody .actions:empty{display:none}
-html[data-lab-motion] #fileGrid .actions .btn,html[data-lab-motion] #videoGrid .actions .btn{border:0!important;border-radius:9px!important;font-size:14px;min-height:42px;padding:9px 15px;box-shadow:none!important;background:#448ef51a!important;color:var(--lm-blue)!important}
-html[data-lab-motion] :is(#fileGrid,#videoGrid) .actions .btn:is(.danger,.ghost){background:transparent!important;color:var(--lm-muted)!important;padding-inline:10px}
-html[data-lab-motion] :is(#fileGrid,#videoGrid) .actions .btn:is(:hover,:focus-visible){background:#155dd5!important;color:white!important}
-html[data-lab-motion] :is(#fileGrid,#videoGrid) .actions .btn.danger:is(:hover,:focus-visible){background:#b62e3b!important;color:white!important}
-html[data-lab-motion] :is(#fileGrid .fileIcon,#videoGrid .docIcon){
+html:is([data-lab-motion],[data-lab-ui]) #fileGrid .actions .btn,html:is([data-lab-motion],[data-lab-ui]) #videoGrid .actions .btn{border:0!important;border-radius:9px!important;font-size:14px;min-height:42px;padding:9px 15px;box-shadow:none!important;background:#448ef51a!important;color:var(--lm-blue)!important}
+html:is([data-lab-motion],[data-lab-ui]) :is(#fileGrid,#videoGrid) .actions .btn:is(.danger,.ghost){background:transparent!important;color:var(--lm-muted)!important;padding-inline:10px}
+html:is([data-lab-motion],[data-lab-ui]) :is(#fileGrid,#videoGrid) .actions .btn:is(:hover,:focus-visible){background:#155dd5!important;color:white!important}
+html:is([data-lab-motion],[data-lab-ui]) :is(#fileGrid,#videoGrid) .actions .btn.danger:is(:hover,:focus-visible){background:#b62e3b!important;color:white!important}
+html:is([data-lab-motion],[data-lab-ui]) :is(#fileGrid .fileIcon,#videoGrid .docIcon){
  --sheet:#1764db;position:relative;display:grid;place-items:center;flex-shrink:0;
  width:44px;height:54px;border-radius:7px;border:none!important;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);
  background:linear-gradient(160deg,#fff3,transparent 72%),var(--sheet)!important;color:white!important;font:700 12px/1 system-ui;letter-spacing:0;padding:10px 0 0
 }
 :is(#fileGrid .fileIcon,#videoGrid .docIcon):after{content:"";position:absolute;top:0;right:0;background:#ffffff87;border-radius:0 0 0 4px;width:14px;height:14px;box-shadow:-1px 2px 5px #131c5b20}
-html[data-lab-motion] :is(#fileGrid .fileIcon,#videoGrid .docIcon).archive{--sheet:#7751ce}
-html[data-lab-motion] :is(#fileGrid .fileIcon,#videoGrid .docIcon).pdf{--sheet:#de4551}
-html[data-lab-motion] :is(#fileGrid .fileIcon,#videoGrid .docIcon).ppt{--sheet:#dc602b}
-html[data-lab-motion] :is(#fileGrid .fileIcon,#videoGrid .docIcon):is(.sheet,.video){--sheet:#047f77}
-html[data-lab-motion] body[data-page=tutorials] .tutorialFilters{display:flex;flex-wrap:nowrap;overflow:auto;gap:clamp(15px,2vw,32px);border-bottom:1px solid var(--lm-line);max-width:100%}
-html[data-lab-motion] body[data-page=tutorials] .tutorialFilterBtn{
+html:is([data-lab-motion],[data-lab-ui]) :is(#fileGrid .fileIcon,#videoGrid .docIcon).archive{--sheet:#7751ce}
+html:is([data-lab-motion],[data-lab-ui]) :is(#fileGrid .fileIcon,#videoGrid .docIcon).pdf{--sheet:#de4551}
+html:is([data-lab-motion],[data-lab-ui]) :is(#fileGrid .fileIcon,#videoGrid .docIcon).ppt{--sheet:#dc602b}
+html:is([data-lab-motion],[data-lab-ui]) :is(#fileGrid .fileIcon,#videoGrid .docIcon):is(.sheet,.video){--sheet:#047f77}
+html:is([data-lab-motion],[data-lab-ui]) body[data-page=tutorials] .tutorialFilters{display:flex;flex-wrap:nowrap;overflow:auto;gap:clamp(15px,2vw,32px);border-bottom:1px solid var(--lm-line);max-width:100%}
+html:is([data-lab-motion],[data-lab-ui]) body[data-page=tutorials] .tutorialFilterBtn{
  flex:none;position:relative;border:none!important;border-radius:0!important;padding:0 2px;min-height:48px;background:transparent!important;color:var(--lm-muted)!important;box-shadow:none!important;font-size:15px;font-weight:550
 }
-html[data-lab-motion] body[data-page=tutorials] .tutorialFilterBtn:is(:hover,.active){color:var(--lm-blue)!important}
+html:is([data-lab-motion],[data-lab-ui]) body[data-page=tutorials] .tutorialFilterBtn:is(:hover,.active){color:var(--lm-blue)!important}
 .tutorialFilterBtn:after{position:absolute;content:"";inset:auto 0 0;height:3px;background:currentColor;border-radius:2px;transform:scaleX(0)}
 .tutorialFilterBtn.active:after{transform:scaleX(1)}
-html[data-lab-motion] .tutorialFilterBtn:focus-visible{outline-offset:-3px}
-html[data-lab-motion] #videoGrid .video{border-radius:16px!important;border:1px solid var(--lm-line)!important;box-shadow:0 6px 18px #10326907!important}
-html[data-lab-motion] #videoGrid .docPreview{
+html:is([data-lab-motion],[data-lab-ui]) .tutorialFilterBtn:focus-visible{outline-offset:-3px}
+html:is([data-lab-motion],[data-lab-ui]) #videoGrid .video{border-radius:16px!important;border:1px solid var(--lm-line)!important;box-shadow:0 6px 18px #10326907!important}
+html:is([data-lab-motion],[data-lab-ui]) #videoGrid .docPreview{
  --wash:#549fff29;background:linear-gradient(130deg,transparent 30%,var(--wash)),repeating-linear-gradient(115deg,transparent 0 14px,#6d8daf10 14px 15px),var(--lm-base);
  color:var(--lm-ink)!important;padding:20px;overflow-wrap:anywhere
 }
 #videoGrid .docPreview:has(.pdf){--wash:#fb53682b!important}
 #videoGrid .docPreview:has(.archive){--wash:#8860ff33!important}
 #videoGrid .docPreview:has(.ppt){--wash:#f89c4840!important}
-html[data-lab-motion] #videoGrid .docPreview :is(span,strong){max-width:100%;color:var(--lm-muted)!important}
-html[data-lab-motion] #videoGrid .docPreview strong{font-size:14px;color:var(--lm-ink)!important}
-html[data-lab-motion] #videoGrid .docIcon{width:56px;height:68px;font-size:15px;transform:rotate(-7deg)}
+html:is([data-lab-motion],[data-lab-ui]) #videoGrid .docPreview :is(span,strong){max-width:100%;color:var(--lm-muted)!important}
+html:is([data-lab-motion],[data-lab-ui]) #videoGrid .docPreview strong{font-size:14px;color:var(--lm-ink)!important}
+html:is([data-lab-motion],[data-lab-ui]) #videoGrid .docIcon{width:56px;height:68px;font-size:15px;transform:rotate(-7deg)}
 @media(max-width:900px){
- html[data-lab-motion] #fileGrid .fileCard{align-items:start;gap:13px;padding:16px;grid-template-columns:38px minmax(0,1fr)}
- html[data-lab-motion] #fileGrid .fileIcon{width:38px;height:48px;font-size:11px}
- html[data-lab-motion] #fileGrid .fileBody{display:flex;flex-direction:column;align-items:stretch}
- html[data-lab-motion] #fileGrid .fileBody h3{font-size:16px;order:-1}
+ html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileCard{align-items:start;gap:13px;padding:16px;grid-template-columns:38px minmax(0,1fr)}
+ html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileIcon{width:38px;height:48px;font-size:11px}
+ html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileBody{display:flex;flex-direction:column;align-items:stretch}
+ html:is([data-lab-motion],[data-lab-ui]) #fileGrid .fileBody h3{font-size:16px;order:-1}
  #fileGrid .fileBody .fileTop{order:1}
  #fileGrid .fileBody .actions{order:2}
  #fileGrid .fileTop{justify-content:flex-start}
  #fileGrid .fileBody .actions{margin-top:6px;align-self:stretch;justify-content:flex-start}
- html[data-lab-motion] #fileGrid .actions .btn{min-height:44px;padding-inline:10px}
- html[data-lab-motion] body .tutorialToolbar{flex-direction:column;align-items:stretch}
- html[data-lab-motion] body[data-page=tutorials] .tutorialFilters{justify-content:space-between;gap:10px}
- html[data-lab-motion] body[data-page=tutorials] .tutorialFilterBtn{font-size:14px}
+ html:is([data-lab-motion],[data-lab-ui]) #fileGrid .actions .btn{min-height:44px;padding-inline:10px}
+ html:is([data-lab-motion],[data-lab-ui]) body .tutorialToolbar{flex-direction:column;align-items:stretch}
+ html:is([data-lab-motion],[data-lab-ui]) body[data-page=tutorials] .tutorialFilters{justify-content:space-between;gap:10px}
+ html:is([data-lab-motion],[data-lab-ui]) body[data-page=tutorials] .tutorialFilterBtn{font-size:14px}
 }
 @keyframes millFloat{from{translate:0 1%;rotate:-1deg}to{translate:0 -1.3%;rotate:1deg}}
 @keyframes millTurn{to{transform:rotate(360deg)}}
@@ -872,4 +872,12 @@ html[data-lab-motion] #videoGrid .docIcon{width:56px;height:68px;font-size:15px;
  html[data-lab-motion=on] :is(#videoGrid .video,#fileGrid .fileCard):nth-child(2){animation-delay:50ms}
  html[data-lab-motion=on] :is(#videoGrid .video,#fileGrid .fileCard):nth-child(3){animation-delay:95ms}
  html[data-lab-motion=on] #videoGrid .video:hover .docIcon{transform:rotate(0) translateY(-4px)}
+}
+
+body[data-page=files] .compactPageHero h1{display:flex;align-items:center;gap:10px}
+body[data-page=files] .compactPageHero h1 svg{flex:none;width:1.12em;height:1.12em}
+@media(max-width:900px){
+ html[data-lab-ui] #fileGrid .fileBody{display:flex;flex-flow:row wrap;gap:5px 12px;align-items:center}
+ #fileGrid .fileBody>:not(.fileTop,.publisherMeta){flex:1 0 100%;max-width:100%}
+ #fileGrid .fileBody :is(.fileTop,.publisherMeta){order:1}
 }

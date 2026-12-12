@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 208" fill="none">
+ <defs>
+  <linearGradient id="shell" x2=".16" y2="1"><stop stop-color="#fff"/><stop offset=".38" stop-color="#f4f8ff"/><stop offset=".92" stop-color="#c8dafa"/><stop offset="1" stop-color="#a7bee9"/></linearGradient>
+  <linearGradient id="top" x2=".95" y2=".6"><stop stop-color="#b5caed"/><stop offset=".4" stop-color="#edf7ff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+  <linearGradient id="blue" x2=".4" y2="1"><stop stop-color="#438efa"/><stop offset="1" stop-color="#094cbf"/></linearGradient>
+  <linearGradient id="slot" x2="0" y2="1"><stop stop-color="#051833"/><stop offset="1" stop-color="#234781"/></linearGradient>
+  <linearGradient id="page" x2="0" y2="1"><stop stop-color="#94b2da"/><stop offset=".26" stop-color="#e5edfe"/><stop offset="1" stop-color="#fff"/></linearGradient>
+  <clipPath id="window"><path d="M44 144H205V204H44Z"/></clipPath>
+  <style>@media(prefers-reduced-motion:no-preference){#output{animation:feed 1.5s cubic-bezier(.2,.8,.2,1) both}@keyframes feed{0%,20%{transform:translateY(-45px)}55%{transform:translateY(-13px)}65%{transform:translateY(-13px)}100%{transform:translateY(0)}}}</style>
+ </defs>
+ <ellipse cx="124" cy="171" rx="99" ry="13" fill="#234f99" opacity=".08"/>
+ <rect x="39" y="140" width="170" height="29" rx="11" fill="#22477d"/>
+ <path d="M21 94 43 55q4-8 16-8h130q12 0 16 8l22 39z" fill="url(#top)" stroke="#aec2e5"/>
+ <path d="M54 74 60 57h128l6 17" fill="url(#slot)"/>
+ <path d="M67 62 61 17q-1-6 6-6h114q7 0 6 6l-6 45" fill="#bdd4f6"/>
+ <path d="M68 65 64 11q0-5 5-5h110q5 0 5 5l-4 54" fill="url(#top)" stroke="#b5cdf0"/>
+ <path d="M82 22h32" stroke="#4284ed" stroke-width="6" stroke-linecap="round"/>
+ <path d="M82 35h85m-85 9h67" stroke="#bdd2f2" stroke-width="4" stroke-linecap="round"/>
+ <path d="M57 61h134l4 11H53z" fill="url(#blue)"/>
+ <rect x="20" y="78" width="208" height="84" rx="18" fill="url(#shell)" stroke="#aec5e9"/>
+ <rect x="21" y="77" width="206" height="43" rx="15" fill="url(#blue)"/>
+ <path d="M39 79h170" stroke="#83c2ff" stroke-width="2"/>
+ <rect x="37" y="92" width="47" height="12" rx="6" fill="#0d3c94"/>
+ <path d="M44 98h16" stroke="#a3d1ff" stroke-width="3" stroke-linecap="round"/>
+ <circle cx="192" cy="98" r="10" fill="#0848a5"/><circle cx="192" cy="98" r="6.5" stroke="#d6edff" stroke-width="2"/>
+ <rect x="48" y="130" width="152" height="29" rx="9" fill="url(#slot)"/>
+ <rect x="54" y="135" width="140" height="9" rx="4.5" fill="#051527"/>
+ <path d="M61 149h126l11 22q2 6-6 6H56q-8 0-6-6Z" fill="#2c5590"/>
+ <g clip-path="url(#window)"><g id="output">
+ <path d="M70 144h108l12 39q2 7-5 7H63q-7 0-5-7z" fill="#aac2ea"/>
+ <path d="M70 144h108l12 36q2 7-5 7H63q-7 0-5-7z" fill="url(#page)"/>
+ <path d="M83 158h49m-51 8h64m-66 8h49" stroke="#acc5ed" stroke-width="3" stroke-linecap="round"/>
+ <path d="m153 163 2 11m4-16 3 16m3-9 2 9" stroke="#478af4" stroke-width="4"/>
+ </g></g>
+</svg>
