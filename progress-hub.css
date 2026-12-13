@@ -145,10 +145,50 @@ body[data-page=space] #spaceContent #spaceInboxOpen{
 #progressContent .personalStatusRow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;padding:6px 0}
 #progressContent .personalStatusRow b{text-align:right;overflow-wrap:anywhere}
 #progressContent .personalStatusPanel p{padding-top:10px;border-top:1px solid var(--line);margin-top:8px}
-#progressContent .progressReminderList{max-height:186px}
+#progressContent .progressReminderList{max-height:192px}
 #progressContent .hubRoster .progressSummary{border:0;padding:0;background:none;box-shadow:none}
-#progressContent .hubRoster .progressNameList{margin:0;max-height:160px}
-#progressContent .myProgressSection{margin:20px 0 0}
+/* The record stream and the overview have independent vertical flow. */
+#progressContent .progressPrimary{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0;align-content:start}
+#progressContent .myProgressSection{margin:0;min-width:0}
+#progressContent .myProgressSection .progressSectionHead{align-items:center;margin:0 2px 12px}
+#progressContent .progressSectionHead small{color:var(--quiet);white-space:nowrap}
+#myProgressList{grid-template-columns:minmax(0,1fr);gap:14px;overflow-wrap:anywhere}
+#myProgressList .progressCard{padding:var(--pad);border-radius:16px;border:1px solid var(--line)!important;background:var(--paper)!important;box-shadow:var(--elevation)!important}
+#myProgressList .progressCardTop>div,#myProgressList .progressColumns>section{min-width:0}
+#myProgressList .progressCardTop .resourceType{display:none}
+#myProgressList .progressCardTop h3{margin:0 0 5px;font-size:16px}
+#myProgressList .progressCardTop time{color:var(--quiet)}
+#myProgressList .progressColumns{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#myProgressList .progressColumns>section{border-radius:10px;padding:14px}
+#myProgressList .progressColumns>section>span{font-size:13px;letter-spacing:0}
+#myProgressList .progressColumns>section+section>span{color:var(--teal)!important}
+#myProgressList .progressColumns p{font-size:14px}
+#myProgressList .actions{flex-wrap:wrap;min-width:0}
+#myProgressList .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#progressContent .progressReminderList,#progressContent .hubRoster .progressNameList{
+ scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior:auto;scroll-snap-type:y proximity
+}
+#progressContent .progressOverview [tabindex="0"][role=region]:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+#progressContent .progressReminderItem{min-width:0;gap:8px;padding:8px 10px;min-height:58px;scroll-snap-align:start;overflow-wrap:anywhere}
+#progressContent .progressReminderItem>div{min-width:0}
+#progressContent .progressReminderItem b{font-size:14px;line-height:20px}
+#progressContent .progressReminderItem span{line-height:16px}
+#progressContent .progressReminderMeta{flex:1 1 44%;min-width:0}
+#progressContent .hubRoster .progressNameList{display:grid;margin:0;gap:8px;max-height:152px;grid-template-columns:minmax(0,1fr)}
+#progressContent .hubRoster #personalUpdatedNames{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+#progressContent .progressNoSubmitter{grid-column:1/-1}
+#progressContent .progressNameChip{
+ min-width:0;min-height:32px;padding:5px 8px;line-height:20px;font-size:13px;font-weight:600;
+ overflow-wrap:anywhere;scroll-snap-align:start;border-radius:8px;background:var(--wash)!important;
+ border:1px solid var(--line)!important;color:var(--ink)!important
+}
+#personalUpdatedNames .progressNameChip{justify-content:center;text-align:center;padding-inline:4px}
+@media(max-width:740px){
+ #progressContent .progressPrimary{gap:14px}
+ #myProgressList .progressCardTop{flex-direction:column;gap:5px}
+ #myProgressList .progressColumns{grid-template-columns:minmax(0,1fr)}
+ #progressContent .progressReminderMeta{flex:auto;text-align:left}
+}
 @media(min-width:940px){
  #spaceFeed .spacePostBody.hasGoal{grid-template-columns:minmax(0,1fr) minmax(0,40%)}
  #spaceFeed .spaceGoal{grid-column:2;grid-row:1}

@@ -168,7 +168,7 @@ html[data-theme="light"] .progressUx43ReviewCard>p{color:#647f97}
 .teamPickerFoot{margin:0;font-size:11px;color:#a2b8cb;line-height:1.65}
 html[data-theme="light"] .teamPickerDialog{background:#fff;color:#19344f}html[data-theme="light"] .teamPickerItem,html[data-theme="light"] .teamPickerOpen{background:#f3f8ff;color:#224365;border-color:#c6dae9}html[data-theme="light"] .teamPickerTabs button{background:#f0f6fb;color:#3c6384}html[data-theme="light"] .teamPickerTabs button.is-active{background:#2c6db4;color:white}
 @media(max-width:720px){.teamPickerDialog{margin:auto 0 0;width:100%;max-width:100%;max-height:84dvh;border-radius:22px 22px 0 0}.teamPickerPanel{max-height:84dvh;padding:19px 15px calc(18px + env(safe-area-inset-bottom))}.teamPickerItem{min-height:74px}}
-</style><link rel="stylesheet" data-cache-managed href="./compact-pages-v1.css"><link rel="stylesheet" data-cache-managed href="./progress-hub.css?v=2026.12.13.ui-13"></head><body data-page="progress"><div id="siteHeader"></div><main class="hubWrap"><header class="hubTitle">
+</style><link rel="stylesheet" data-cache-managed href="./compact-pages-v1.css"><link rel="stylesheet" data-cache-managed href="./progress-hub.css?v=2026.12.13.ui-14"></head><body data-page="progress"><div id="siteHeader"></div><main class="hubWrap"><header class="hubTitle">
  <div><h1>近期进度</h1><p>个人与团队进度分别计算，每 14 天更新一次。</p></div>
  <svg class="hubTrace" viewBox="0 0 360 64" fill="none" aria-hidden="true" focusable="false">
  <path stroke="currentColor" opacity=".25" stroke-dasharray="2 5" d="M0 32H360M110 0V64M178 0V64M246 0V64"/>
@@ -185,6 +185,7 @@ html[data-theme="light"] .teamPickerDialog{background:#fff;color:#19344f}html[da
   <section class="progressMetric"><span>团队进度逾期</span><div><strong id="teamReminderCount">0</strong><small>人</small></div></section>
 </div>
 <div class="progressTopGrid">
+<div class="progressPrimary">
 <section class="progressComposer glass" id="progressComposer" aria-label="提交进度">
   <div class="hubComposerHead"><h2>提交进度</h2>
   <div class="progressComposerTabs" role="tablist" aria-label="进度提交类型">
@@ -230,6 +231,8 @@ html[data-theme="light"] .teamPickerDialog{background:#fff;color:#19344f}html[da
   </form>
 </div>
 </section>
+<section class="myProgressSection"><div class="progressSectionHead"><div><h2>我的个人进度记录</h2></div><small>共 <b id="progressMineCount">0</b> 条</small></div><div id="myProgressList" class="progressList"></div></section>
+</div>
 <aside class="progressOverview" aria-label="成员状态与更新提醒">
     <div class="personalStatusPanel">
       <div><h4>我的更新状态</h4></div>
@@ -237,24 +240,22 @@ html[data-theme="light"] .teamPickerDialog{background:#fff;color:#19344f}html[da
       <div class="personalStatusRow"><span>个人最近更新</span><b id="personalStatusTime">—</b></div><div class="personalStatusRow"><span>团队周期</span><b id="teamStatusLabel">正在加载…</b></div><div class="personalStatusRow"><span>团队最近更新</span><b id="teamStatusTime">—</b></div>
       <p>每个项目分别保留你的最新一条个人进度；同一项目再次提交后会替换旧记录，并自动清理上一条附件。</p>
     </div>
-<section class="progressReminder glass"><div class="progressSummaryHead"><div><h2>逾期提醒</h2></div></div><div id="progressBulkActions" class="progressBulkActions" hidden><button id="progressBulkOpen" class="btn sec" type="button">批量提醒</button><small>仅老师手动触发，发送前可取消勾选</small></div><p class="progressReminderHint">个人和进行中的团队项目独立考核，未加入团队的成员只考核个人进度。</p><div id="progressReminderList" class="progressReminderList"><div class="empty">正在检查成员进度…</div></div></section><section class="hubRoster"><h2>本周期已更新成员</h2><div class="progressMemberSwitcher" role="tablist" aria-label="成员更新列表">
+<section class="progressReminder glass"><div class="progressSummaryHead"><div><h2>逾期提醒</h2></div></div><div id="progressBulkActions" class="progressBulkActions" hidden><button id="progressBulkOpen" class="btn sec" type="button">批量提醒</button><small>仅老师手动触发，发送前可取消勾选</small></div><p class="progressReminderHint">个人和进行中的团队项目独立考核，未加入团队的成员只考核个人进度。</p><div id="progressReminderList" tabindex="0" role="region" aria-label="逾期提醒名单" class="progressReminderList"><div class="empty">正在检查成员进度…</div></div></section><section class="hubRoster"><h2>本周期已更新成员</h2><div class="progressMemberSwitcher" role="tablist" aria-label="成员更新列表">
 <button type="button" id="progressMembersPersonal" class="progressMemberTab is-active" role="tab" aria-selected="true" aria-controls="progressMembersPersonalPanel">个人已更新</button>
 <button type="button" id="progressMembersTeam" class="progressMemberTab" role="tab" aria-selected="false" aria-controls="progressMembersTeamPanel">团队已更新</button>
 </div>
 <div class="progressStatusGrid">
 <section class="progressSummary" id="progressMembersPersonalPanel" role="tabpanel" aria-labelledby="progressMembersPersonal">
 
-  <div id="personalUpdatedNames" class="progressNameList"><span class="progressNoSubmitter">暂时还没有个人进度更新</span></div>
+  <div id="personalUpdatedNames" tabindex="0" role="region" aria-label="个人已更新成员" class="progressNameList"><span class="progressNoSubmitter">暂时还没有个人进度更新</span></div>
 </section>
 <section class="progressSummary" id="progressMembersTeamPanel" role="tabpanel" aria-labelledby="progressMembersTeam" hidden>
 
-  <div id="teamUpdatedNames" class="progressNameList"><span class="progressNoSubmitter">暂时还没有队伍进度更新</span></div>
+  <div id="teamUpdatedNames" tabindex="0" role="region" aria-label="团队已更新成员" class="progressNameList"><span class="progressNoSubmitter">暂时还没有队伍进度更新</span></div>
 </section>
 </div>
 </section></aside>
-</div>
-
-<section class="myProgressSection"><div class="progressSectionHead"><div><h2>我的个人进度记录</h2></div><small>共 <b id="progressMineCount">0</b> 条</small></div><div id="myProgressList" class="progressList"></div></section></div></section></main>
+</div></div></section></main>
 <dialog id="teamMergeDialog" class="dialog">
   <div class="dialogbox">
     <span class="eyebrow">TEAM PROJECT MATCH</span>
@@ -346,7 +347,7 @@ html[data-theme="light"] .teamPickerDialog{background:#fff;color:#19344f}html[da
   }
 })();
 </script>
-<div id="siteFooter"></div><script src="./cache-loader.js?v=2026.12.13.ui-13"></script><dialog id="progressBulkDialog" class="progressBulkDialog"><form id="progressBulkForm"><h2>一键提醒未更新成员</h2><p>仅列出超过 14 天未更新的正式成员。通知将逐人保存至站内，并由后台处理已授权成员的 QQ 私聊通知，同时向 QQ 群发送一条提醒汇总；本次操作不会自动定时推送。</p><div id="progressBulkChoices" class="progressBulkChoices"></div><p id="progressBulkStatus" role="status">请确认接收成员。</p><div class="progressBulkFooter"><button type="button" id="progressBulkCancel" class="btn sec">取消</button><button type="submit" id="progressBulkSend" class="btn pri">确认发送</button></div></form></dialog><style>
+<div id="siteFooter"></div><script src="./cache-loader.js?v=2026.12.13.ui-14"></script><dialog id="progressBulkDialog" class="progressBulkDialog"><form id="progressBulkForm"><h2>一键提醒未更新成员</h2><p>仅列出超过 14 天未更新的正式成员。通知将逐人保存至站内，并由后台处理已授权成员的 QQ 私聊通知，同时向 QQ 群发送一条提醒汇总；本次操作不会自动定时推送。</p><div id="progressBulkChoices" class="progressBulkChoices"></div><p id="progressBulkStatus" role="status">请确认接收成员。</p><div class="progressBulkFooter"><button type="button" id="progressBulkCancel" class="btn sec">取消</button><button type="submit" id="progressBulkSend" class="btn pri">确认发送</button></div></form></dialog><style>
 .progressBulkActions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}.progressBulkActions[hidden]{display:none}
 .progressBulkDialog{border:1px solid #6388a8;border-radius:16px;background:#112235;color:#edf6ff;width:min(590px,calc(100% - 30px));max-height:85vh;overflow:auto;padding:24px}.progressBulkDialog::backdrop{background:#0009}.progressBulkDialog form{display:flex;flex-direction:column;gap:13px}
 .progressBulkChoices{display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow:auto}.progressBulkChoices label{display:flex;gap:10px;align-items:center;padding:9px;border:1px solid #496583;border-radius:9px}
