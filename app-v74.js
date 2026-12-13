@@ -4796,7 +4796,7 @@ async function spaceRunRefresh(manual=false){
    console.warn("空间同步失败",err);
  }finally{
    spaceState.syncBusy=false;
-   if(button){button.disabled=false;button.textContent="↻ 刷新动态"}
+   if(button){button.disabled=false;button.textContent="↻ 刷新"}
  }
 }
 function spaceSafeLink(raw){try{const url=new URL(raw,location.href);return ["https:","http:"].includes(url.protocol)?url.href:""}catch(_e){return ""}}
@@ -5079,7 +5079,8 @@ function spaceRenderFeed(){
   const avatar=(x.type==="team"?"团":String(x.title||"成").slice(0,1));
   const avatarHref=avatarPublicUrl(memberAvatarCache.get(x.owner));
    const safeLink=spaceSafeLink(x.link_url);
-  return '<article class="spacePost" data-post-type="'+esc(x.type)+'" data-post-id="'+esc(x.id)+'"><div class="spacePostHead"><div class="spaceAvatar">'+(avatarHref?'<img src="'+esc(avatarHref)+'" alt="发布人头像" loading="lazy">'+esc(avatar):esc(avatar))+'</div><div><strong>'+esc(x.type==="team"?(x.created_by_name||"队伍成员"):x.title)+'</strong><small>'+(x.type==="team"?"团队动态 · "+esc(x.title):"个人动态")+' · '+fmt(x.created_at)+'</small></div></div><div class="spacePostBody"><p>'+esc(x.body||"")+'</p>'+(x.goal?'<div class="spaceGoal"><b>下一阶段目标</b><p>'+esc(x.goal)+'</p></div>':'')+(x.members?.length?'<small>队伍成员：'+esc(x.members.join("、"))+'</small>':'')+'</div>'+
+  return '<article class="spacePost" data-post-type="'+esc(x.type)+'" data-post-id="'+esc(x.id)+'"><div class="spacePostHead"><div class="spaceAvatar">'+(avatarHref?'<img src="'+esc(avatarHref)+'" alt="发布人头像" loading="lazy">'+esc(avatar):esc(avatar))+'</div><div><strong>'+esc(x.type==="team"?(x.created_by_name||"队伍成员"):x.title)+'</strong><small class="hubByline">'+(x.type==="team"?"团队 · "+esc(x.title):"个人进度")+'</small><small class="hubTime">'+fmt(x.created_at)+'</small></div></div>'+
+  '<div class="spacePostBody'+(x.goal?' hasGoal':'')+'"><p>'+esc(x.body||"")+'</p>'+(x.goal?'<div class="spaceGoal"><b>下一阶段目标</b><p>'+esc(x.goal)+'</p></div>':'')+(x.members?.length?'<small>队伍成员：'+esc(x.members.join("、"))+'</small>':'')+'</div>'+
   (safeLink?'<a class="spaceLink" href="'+esc(safeLink)+'" rel="noopener noreferrer" target="_blank">查看相关链接 ↗</a>':'')+
   spacePrivateFeedback(x)+
    (x.attachment_name?'<div class="spaceAttachment"><span class="spaceAttachmentLabel">附件：</span><span class="spaceAttachmentFilename" title="'+esc(x.attachment_name)+'">'+esc(x.attachment_name)+'</span></div><div class="spaceMedia" data-space-media="'+esc(x.type+':'+x.id)+'"></div>':'')+
